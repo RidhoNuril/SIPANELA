@@ -105,7 +105,7 @@ export default function ArsipSuratKasus({ inspectionId, onEdit, onDeleted }) {
 						const type = getCaseLetterType(letter.jenis_surat);
 						const data = letter.data_surat ?? {};
 						return (
-							<article key={letter.id_surat} className="flex flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+							<article key={letter.id_surat} className="flex flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
 								<div className="flex items-start justify-between gap-3">
 									<div className="min-w-0">
 										<span className="inline-flex rounded-full bg-[#EFF5FF] px-2.5 py-1 text-[11px] font-semibold text-[#0B3C65]">
@@ -116,15 +116,27 @@ export default function ArsipSuratKasus({ inspectionId, onEdit, onDeleted }) {
 									<span className="shrink-0 text-xs text-slate-500">{formatDate(letter.tanggal_surat)}</span>
 								</div>
 
-								<dl className="mt-4 grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-xs">
-									<dt className="text-slate-500">Tiket laporan / berita acara</dt>
-									<dd className="font-medium text-slate-700">{letter.idTiket || `BA-${letter.id_berita_acara}`}</dd>
+								<dl className="mt-4 mb-3 grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-xs">
 									<dt className="text-slate-500">Pihak Terlapor</dt>
 									<dd className="truncate font-medium text-slate-700" title={data.pihak_terkait || data.nama_mahasiswa}>
-										{data.pihak_terkait || data.nama_mahasiswa || '-'}
+										{data.nama_mahasiswa || '-'}
 									</dd>
-									<dt className="text-slate-500">Lokasi kasus</dt>
-									<dd className="truncate text-slate-700" title={letter.laporan?.lokasi}>{letter.laporan?.lokasi || '-'}</dd>
+									<dt className="text-slate-500">Npm / Prodi</dt>
+									<dd className="truncate text-slate-700" title={data.npm_prodi}>{data.npm_prodi || '-'}</dd>
+									{data.waktu_tempat_kejadian && (
+										<>
+											<dt className="text-slate-500">Lokasi sidak</dt>
+											<dd className="truncate text-slate-700" title={data.waktu_tempat_kejadian}>{data.waktu_tempat_kejadian || '-'}</dd>
+											<dt className="text-slate-500">Kategori</dt>
+											<dd className="truncate text-slate-700" title={data.kategori_temuan}>{data.kategori_temuan || '-'}</dd>
+										</>
+									)}
+									{data.waktu_wajib_lapor && (
+										<>
+											<dt className="text-slate-500">Waktu wajib lapor</dt>
+											<dd className="truncate text-slate-700" title={data.waktu_wajib_lapor}>{data.hari_wajib_lapor + ', ' + data.waktu_wajib_lapor || '-'}</dd>
+										</>
+									)}
 									{data.perihal && (
 										<>
 											<dt className="text-slate-500">Perihal</dt>

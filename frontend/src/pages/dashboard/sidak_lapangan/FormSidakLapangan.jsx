@@ -344,7 +344,7 @@ export default function FormSidakLapangan({ mode = 'create' }) {
 								<Field label="Anggota sidak (satu nama per baris)" name="anggota_sidak" errors={fieldErrors}>
 									<textarea id="anggota_sidak" required rows={3} value={form.anggota_sidak} onChange={(event) => updateField('anggota_sidak', event.target.value)} className={inputClass} placeholder={'Nama anggota 1\nNama anggota 2'} />
 								</Field>
-								<Field label="Pihak / pengurus yang ditemui" name="pihak_ditemui" errors={fieldErrors}>
+								<Field label="Terlapor / pihak yang ditemui" name="pihak_ditemui" errors={fieldErrors}>
 									<input id="pihak_ditemui" required maxLength={150} value={form.pihak_ditemui} onChange={(event) => updateField('pihak_ditemui', event.target.value)} className={inputClass} />
 								</Field>
 								<Field label="No. HP / kontak pihak" name="kontak_pihak" errors={fieldErrors}>

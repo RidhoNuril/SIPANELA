@@ -10,9 +10,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class SuratKasusController extends Controller
 {
@@ -33,7 +37,7 @@ class SuratKasusController extends Controller
         'surat_rujukan_konseling_rehab' => ['pihak_terkait', 'tujuan_rujukan', 'alamat_rujukan', 'catatan_rujukan', 'isi_surat', 'penandatangan', 'jabatan_penandatangan'],
         'surat_pemanggilan' => ['pihak_terkait', 'alasan_pemanggilan', 'tanggal_agenda', 'waktu_agenda', 'lokasi_agenda', 'isi_surat', 'penandatangan', 'jabatan_penandatangan'],
         'surat_berita_acara_pemeriksaan' => ['nomor_surat', 'nama_mahasiswa', 'npm_prodi', 'kategori_temuan', 'waktu_tempat_kejadian', 'keterangan_singkat', 'pernyataan'],
-        'surat_pernyataan_wajib_lapor' => ['nama_mahasiswa', 'npm_prodi', 'hari_wajib_lapor', 'waktu_wajib_lapor'],
+        'surat_pernyataan_wajib_lapor' => ['nomor_surat', 'nama_mahasiswa', 'npm_prodi', 'hari_wajib_lapor', 'waktu_wajib_lapor'],
     ];
 
     public function index(Request $request): JsonResponse
@@ -64,6 +68,40 @@ class SuratKasusController extends Controller
         ], 'Arsip surat kasus berhasil diambil.');
     }
 
+    public function nextLetterNumber(Request $request): JsonResponse
+    {
+        $this->authorizeStaff($request);
+        $validated = $request->validate([
+            'jenis_surat' => ['required', Rule::in([
+                'surat_berita_acara_pemeriksaan',
+                'surat_pernyataan_wajib_lapor',
+            ])],
+        ]);
+        $type = $validated['jenis_surat'];
+        $year = now()->year;
+        $pattern = $type === 'surat_berita_acara_pemeriksaan'
+            ? '/^(\d+)\/BAP\/SATGAS-AN\/'.$year.'$/'
+            : '/^SPN\/WL\/'.$year.'\/(\d+)$/';
+        $nextSequence = SuratKasus::query()
+            ->where('jenis_surat', $type)
+            ->pluck('nomor_surat')
+            ->map(function (?string $number) use ($pattern): int {
+                if ($number === null || preg_match($pattern, $number, $matches) !== 1) {
+                    return 0;
+                }
+
+                return (int) $matches[1];
+            })
+            ->max() + 1;
+        $number = $type === 'surat_berita_acara_pemeriksaan'
+            ? sprintf('%04d/BAP/SATGAS-AN/%d', $nextSequence, $year)
+            : sprintf('SPN/WL/%d/%04d', $year, $nextSequence);
+
+        return ApiResponse::success([
+            'nomor_surat' => $number,
+        ], 'Nomor surat berikutnya berhasil disiapkan.');
+    }
+
     public function show(Request $request, int $letter): JsonResponse
     {
         $letter = $this->visibleLettersQuery($request)
@@ -80,53 +118,86 @@ class SuratKasusController extends Controller
         ], 'Detail surat kasus berhasil diambil.');
     }
 
+    public function showPhoto(Request $request, int $letter, int $photo): StreamedResponse
+    {
+        $letter = $this->visibleLettersQuery($request)->findOrFail($letter);
+        $path = $letter->foto_bukti[$photo]['path'] ?? null;
+
+        abort_unless($path && Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path, null, [
+            'Content-Disposition' => 'inline; filename="'.basename($path).'"',
+            'Content-Type' => Storage::disk('local')->mimeType($path) ?: 'application/octet-stream',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     public function store(Request $request): JsonResponse
     {
         $this->authorizeStaff($request);
         $validated = $this->validatedInput($request);
+        $storedPhotoPaths = [];
 
-        $letter = DB::transaction(function () use ($request, $validated): SuratKasus {
-            $inspection = $this->findVisibleInspection($request, (int) $validated['id_berita_acara'], true);
-            $existingLetters = SuratKasus::query()
-                ->where('id_berita_acara', $inspection->id_berita_acara)
-                ->get(['jenis_surat']);
+        try {
+            $letter = DB::transaction(function () use ($request, $validated, &$storedPhotoPaths): SuratKasus {
+                $inspection = $this->findVisibleInspection($request, (int) $validated['id_berita_acara'], true);
+                $existingLetters = SuratKasus::query()
+                    ->where('id_berita_acara', $inspection->id_berita_acara)
+                    ->get(['jenis_surat']);
 
-            if ($existingLetters->count() >= self::MAX_LETTERS_PER_INSPECTION) {
-                throw ValidationException::withMessages([
-                    'id_berita_acara' => ['Berita acara ini sudah memiliki maksimal 6 surat. Edit surat yang ada melalui arsip.'],
+                if ($existingLetters->count() >= self::MAX_LETTERS_PER_INSPECTION) {
+                    throw ValidationException::withMessages([
+                        'id_berita_acara' => ['Berita acara ini sudah memiliki maksimal 6 surat. Edit surat yang ada melalui arsip.'],
+                    ]);
+                }
+
+                if ($existingLetters->contains('jenis_surat', $validated['jenis_surat'])) {
+                    throw ValidationException::withMessages([
+                        'jenis_surat' => ['Jenis surat ini sudah diterbitkan untuk berita acara tersebut. Silakan edit dari arsip.'],
+                    ]);
+                }
+
+                $photos = $validated['jenis_surat'] === 'surat_berita_acara_pemeriksaan'
+                    ? $this->resolveEvidencePhotos($request, $inspection, $validated['foto_bukti'] ?? [], null, $storedPhotoPaths)
+                    : [];
+                $letter = SuratKasus::query()->create([
+                    'id_berita_acara' => $inspection->id_berita_acara,
+                    'id_pembuat' => $request->user()->getKey(),
+                    'jenis_surat' => $validated['jenis_surat'],
+                    'nomor_surat' => in_array($validated['jenis_surat'], [
+                        'surat_berita_acara_pemeriksaan',
+                        'surat_pernyataan_wajib_lapor',
+                    ], true)
+                        ? $validated['data_surat']['nomor_surat']
+                        : 'DRAF-'.Str::uuid(),
+                    'tanggal_surat' => $validated['tanggal_surat'],
+                    'data_surat' => $validated['data_surat'],
+                    'foto_bukti' => $photos,
                 ]);
+
+                if (! in_array($validated['jenis_surat'], [
+                    'surat_berita_acara_pemeriksaan',
+                    'surat_pernyataan_wajib_lapor',
+                ], true)) {
+                    $letter->update([
+                        'nomor_surat' => $this->generatedNumber($letter),
+                    ]);
+                }
+
+                return $letter->load([
+                    'beritaAcara:id_berita_acara,id_laporan,id_pembuat,lokasi_sidak',
+                    'beritaAcara.laporan:id_laporan,id_jenis,id_user,id_petugas,nama_tempat,detail_tempat',
+                    'beritaAcara.laporan.jenis:id_jenis,nama_jenis',
+                    'pembuat:id_users,name,username',
+                ]);
+            });
+        } catch (Throwable $exception) {
+            if ($storedPhotoPaths !== [] && ! Storage::disk('local')->delete($storedPhotoPaths)) {
+                throw new RuntimeException('Foto bukti yang gagal disimpan tidak dapat dibersihkan.', previous: $exception);
             }
 
-            if ($existingLetters->contains('jenis_surat', $validated['jenis_surat'])) {
-                throw ValidationException::withMessages([
-                    'jenis_surat' => ['Jenis surat ini sudah diterbitkan untuk berita acara tersebut. Silakan edit dari arsip.'],
-                ]);
-            }
-
-            $letter = SuratKasus::query()->create([
-                'id_berita_acara' => $inspection->id_berita_acara,
-                'id_pembuat' => $request->user()->getKey(),
-                'jenis_surat' => $validated['jenis_surat'],
-                'nomor_surat' => $validated['jenis_surat'] === 'surat_berita_acara_pemeriksaan'
-                    ? $validated['data_surat']['nomor_surat']
-                    : 'DRAF-'.Str::uuid(),
-                'tanggal_surat' => $validated['tanggal_surat'],
-                'data_surat' => $validated['data_surat'],
-            ]);
-
-            if ($validated['jenis_surat'] !== 'surat_berita_acara_pemeriksaan') {
-                $letter->update([
-                    'nomor_surat' => $this->generatedNumber($letter),
-                ]);
-            }
-
-            return $letter->load([
-                'beritaAcara:id_berita_acara,id_laporan,id_pembuat,lokasi_sidak',
-                'beritaAcara.laporan:id_laporan,id_jenis,id_user,id_petugas,nama_tempat,detail_tempat',
-                'beritaAcara.laporan.jenis:id_jenis,nama_jenis',
-                'pembuat:id_users,name,username',
-            ]);
-        });
+            throw $exception;
+        }
 
         return ApiResponse::success([
             'surat' => $this->payload($letter),
@@ -137,35 +208,62 @@ class SuratKasusController extends Controller
     {
         $letter = $this->visibleLettersQuery($request)->findOrFail($letter);
         $validated = $this->validatedInput($request, true, $letter->id_surat);
+        $previousPhotoPaths = $this->storedPhotoPaths($letter->foto_bukti ?? []);
+        $storedPhotoPaths = [];
 
-        DB::transaction(function () use ($request, $letter, $validated): void {
-            $this->findVisibleInspection($request, $letter->id_berita_acara, true);
-            $duplicateType = SuratKasus::query()
-                ->where('id_berita_acara', $letter->id_berita_acara)
-                ->where('jenis_surat', $validated['jenis_surat'])
-                ->where('id_surat', '<>', $letter->id_surat)
-                ->exists();
+        try {
+            DB::transaction(function () use ($request, $letter, $validated, &$storedPhotoPaths): void {
+                $inspection = $this->findVisibleInspection($request, $letter->id_berita_acara, true);
+                $duplicateType = SuratKasus::query()
+                    ->where('id_berita_acara', $letter->id_berita_acara)
+                    ->where('jenis_surat', $validated['jenis_surat'])
+                    ->where('id_surat', '<>', $letter->id_surat)
+                    ->exists();
 
-            if ($duplicateType) {
-                throw ValidationException::withMessages([
-                    'jenis_surat' => ['Jenis surat tersebut sudah digunakan untuk berita acara ini. Pilih jenis lain.'],
-                ]);
+                if ($duplicateType) {
+                    throw ValidationException::withMessages([
+                        'jenis_surat' => ['Jenis surat tersebut sudah digunakan untuk berita acara ini. Pilih jenis lain.'],
+                    ]);
+                }
+
+                $previousType = $letter->jenis_surat;
+                $previousDate = $letter->tanggal_surat->format('Y-m-d');
+                $photos = [];
+                if ($validated['jenis_surat'] === 'surat_berita_acara_pemeriksaan') {
+                    $photos = array_key_exists('foto_bukti', $validated)
+                        ? $this->resolveEvidencePhotos($request, $inspection, $validated['foto_bukti'], $letter, $storedPhotoPaths)
+                        : ($letter->foto_bukti ?? []);
+                }
+
+                $letter->fill([
+                    'jenis_surat' => $validated['jenis_surat'],
+                    'tanggal_surat' => $validated['tanggal_surat'],
+                    'data_surat' => $validated['data_surat'],
+                    'foto_bukti' => $photos,
+                ])->save();
+
+                if (in_array($letter->jenis_surat, [
+                    'surat_berita_acara_pemeriksaan',
+                    'surat_pernyataan_wajib_lapor',
+                ], true)) {
+                    $letter->update(['nomor_surat' => $validated['data_surat']['nomor_surat']]);
+                } elseif ($previousType !== $letter->jenis_surat || $previousDate !== $letter->tanggal_surat->format('Y-m-d')) {
+                    $letter->update(['nomor_surat' => $this->generatedNumber($letter)]);
+                }
+            });
+        } catch (Throwable $exception) {
+            if ($storedPhotoPaths !== [] && ! Storage::disk('local')->delete($storedPhotoPaths)) {
+                throw new RuntimeException('Foto bukti yang gagal disimpan tidak dapat dibersihkan.', previous: $exception);
             }
 
-            $previousType = $letter->jenis_surat;
-            $previousDate = $letter->tanggal_surat->format('Y-m-d');
-            $letter->fill([
-                'jenis_surat' => $validated['jenis_surat'],
-                'tanggal_surat' => $validated['tanggal_surat'],
-                'data_surat' => $validated['data_surat'],
-            ])->save();
+            throw $exception;
+        }
 
-            if ($letter->jenis_surat === 'surat_berita_acara_pemeriksaan') {
-                $letter->update(['nomor_surat' => $validated['data_surat']['nomor_surat']]);
-            } elseif ($previousType !== $letter->jenis_surat || $previousDate !== $letter->tanggal_surat->format('Y-m-d')) {
-                $letter->update(['nomor_surat' => $this->generatedNumber($letter)]);
-            }
-        });
+        $remainingPhotoPaths = $this->storedPhotoPaths($letter->fresh()->foto_bukti ?? []);
+        $removedPhotoPaths = array_values(array_diff($previousPhotoPaths, $remainingPhotoPaths));
+        if ($removedPhotoPaths !== [] && ! Storage::disk('local')->delete($removedPhotoPaths)) {
+            throw new RuntimeException('Foto bukti yang tidak lagi digunakan gagal dihapus.');
+        }
 
         $letter->load([
             'beritaAcara:id_berita_acara,id_laporan,id_pembuat,lokasi_sidak',
@@ -182,18 +280,41 @@ class SuratKasusController extends Controller
     public function destroy(Request $request, int $letter): JsonResponse
     {
         $letter = $this->visibleLettersQuery($request)->findOrFail($letter);
+        $photoPaths = $this->storedPhotoPaths($letter->foto_bukti ?? []);
         $letter->delete();
+        if ($photoPaths !== [] && ! Storage::disk('local')->delete($photoPaths)) {
+            throw new RuntimeException('Foto bukti surat gagal dihapus dari penyimpanan.');
+        }
 
         return ApiResponse::success(null, 'Surat kasus berhasil dihapus.');
     }
 
     private function validatedInput(Request $request, bool $isUpdate = false, ?int $letterId = null): array
     {
+        foreach (['data_surat', 'foto_bukti'] as $field) {
+            $value = $request->input($field);
+            if (! is_string($value)) {
+                continue;
+            }
+
+            $decoded = json_decode($value, true);
+            if (json_last_error() === JSON_ERROR_NONE) {
+                $request->merge([$field => $decoded]);
+            }
+        }
+
         $rules = [
             'jenis_surat' => ['required', Rule::in(self::TYPES)],
             'tanggal_surat' => ['required', 'date_format:Y-m-d'],
             'data_surat' => ['required', 'array', 'max:30'],
             'data_surat.*' => ['nullable', 'string', 'max:5000'],
+            'foto_bukti' => ['sometimes', 'array', 'max:5'],
+            'foto_bukti.*' => ['required', 'array'],
+            'foto_bukti.*.source' => ['required', Rule::in(['berita_acara', 'existing'])],
+            'foto_bukti.*.index' => ['sometimes', 'integer', 'min:0'],
+            'foto_bukti.*.id' => ['sometimes', 'string', 'max:36'],
+            'foto_bukti_upload' => ['sometimes', 'array', 'max:5'],
+            'foto_bukti_upload.*' => ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ];
 
         if (! $isUpdate) {
@@ -229,7 +350,118 @@ class SuratKasusController extends Controller
 
         $request->validate($fieldRules);
 
+        foreach ($validated['foto_bukti'] ?? [] as $index => $photo) {
+            $field = "foto_bukti.{$index}";
+            if ($photo['source'] === 'berita_acara' && ! isset($photo['index'])) {
+                throw ValidationException::withMessages([
+                    "{$field}.index" => ['Pilih foto berita acara yang valid.'],
+                ]);
+            }
+            if ($photo['source'] === 'existing' && ! isset($photo['id'])) {
+                throw ValidationException::withMessages([
+                    "{$field}.id" => ['Foto surat yang dipilih tidak valid.'],
+                ]);
+            }
+        }
+
+        if (
+            count($validated['foto_bukti'] ?? []) + count($request->file('foto_bukti_upload', [])) > 5
+        ) {
+            throw ValidationException::withMessages([
+                'foto_bukti' => ['Maksimal 5 foto bukti dapat disertakan dalam surat BAP.'],
+            ]);
+        }
+
+        if (
+            $type !== 'surat_berita_acara_pemeriksaan'
+            && (($validated['foto_bukti'] ?? []) !== [] || $request->hasFile('foto_bukti_upload'))
+        ) {
+            throw ValidationException::withMessages([
+                'foto_bukti' => ['Foto bukti hanya dapat disertakan pada surat BAP.'],
+            ]);
+        }
+
         return $validated;
+    }
+
+    private function resolveEvidencePhotos(
+        Request $request,
+        BeritaAcaraSidak $inspection,
+        array $selections,
+        ?SuratKasus $currentLetter,
+        array &$storedPhotoPaths,
+    ): array {
+        $inspectionPhotos = $inspection->foto_hasil ?? [];
+        $existingPhotos = $currentLetter?->foto_bukti ?? [];
+        $resolvedPhotos = [];
+        $seenSelections = [];
+
+        foreach ($selections as $selection) {
+            if ($selection['source'] === 'berita_acara') {
+                $photoIndex = (int) $selection['index'];
+                $sourcePath = $inspectionPhotos[$photoIndex] ?? null;
+                $selectionKey = 'berita_acara:'.$photoIndex;
+
+                if (
+                    isset($seenSelections[$selectionKey])
+                    || ! $sourcePath
+                    || ! Storage::disk('local')->exists($sourcePath)
+                ) {
+                    throw ValidationException::withMessages([
+                        'foto_bukti' => ['Salah satu foto berita acara yang dipilih tidak tersedia.'],
+                    ]);
+                }
+                $seenSelections[$selectionKey] = true;
+
+                $photoId = (string) Str::uuid();
+                $resolvedPhotos[] = [
+                    'id' => $photoId,
+                    'source' => 'berita_acara',
+                    'index' => $photoIndex,
+                ];
+
+                continue;
+            }
+
+            $photoId = (string) $selection['id'];
+            $selectionKey = 'existing:'.$photoId;
+            $existingPhoto = collect($existingPhotos)->firstWhere('id', $photoId);
+            if (isset($seenSelections[$selectionKey]) || ! $existingPhoto) {
+                throw ValidationException::withMessages([
+                    'foto_bukti' => ['Salah satu foto surat yang dipilih tidak lagi tersedia.'],
+                ]);
+            }
+            $seenSelections[$selectionKey] = true;
+            $resolvedPhotos[] = $existingPhoto;
+        }
+
+        foreach ($request->file('foto_bukti_upload', []) as $upload) {
+            $photoId = (string) Str::uuid();
+            $path = $upload->storeAs(
+                'case-letter-evidence',
+                $photoId.'.'.$upload->extension(),
+                'local',
+            );
+            if (! $path) {
+                throw new RuntimeException('Foto bukti baru gagal disimpan.');
+            }
+            $storedPhotoPaths[] = $path;
+            $resolvedPhotos[] = [
+                'id' => $photoId,
+                'source' => 'upload',
+                'path' => $path,
+            ];
+        }
+
+        return $resolvedPhotos;
+    }
+
+    private function storedPhotoPaths(array $photos): array
+    {
+        return array_values(array_filter(array_map(
+            fn (array $photo): ?string => $photo['path'] ?? null,
+            $photos,
+        )));
     }
 
     private function findVisibleInspection(Request $request, int $inspectionId, bool $lockForUpdate = false): BeritaAcaraSidak
@@ -294,6 +526,31 @@ class SuratKasusController extends Controller
             'nomor_surat' => $letter->nomor_surat,
             'tanggal_surat' => $letter->tanggal_surat->format('Y-m-d'),
             'data_surat' => $letter->data_surat,
+            'foto_bukti' => collect($letter->foto_bukti ?? [])
+                ->values()
+                ->map(function (array $photo, int $index) use ($letter): array {
+                    $sourceIndex = $photo['source'] === 'berita_acara'
+                        ? ($photo['index'] ?? null)
+                        : null;
+                    $usesInspectionPhoto = $sourceIndex !== null && $letter->beritaAcara;
+
+                    return [
+                        'id' => $photo['id'],
+                        'source' => $photo['source'],
+                        'index' => $index,
+                        'source_index' => $sourceIndex,
+                        'url' => $usesInspectionPhoto
+                            ? route('field-inspections.photos.show', [
+                                'inspection' => $letter->id_berita_acara,
+                                'photo' => $sourceIndex,
+                            ])
+                            : route('case-letters.photos.show', [
+                                'letter' => $letter->id_surat,
+                                'photo' => $index,
+                            ]),
+                    ];
+                })
+                ->all(),
             'berita_acara' => $letter->beritaAcara ? [
                 'lokasi' => $letter->beritaAcara->lokasi_sidak,
                 'tingkat_pelanggaran' => $letter->beritaAcara->tingkat_pelanggaran,

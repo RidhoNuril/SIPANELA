@@ -55,6 +55,12 @@ function renderLetterhead() {
 
 function printBapLetter(documentWindow, letter) {
 	const data = letter.data_surat ?? {};
+	const evidencePhotos = (letter.foto_bukti ?? [])
+		.map((photo, index) => `<figure class="evidence-photo">
+			<img src="${escapeHtml(photo.url)}" alt="Foto barang bukti ${index + 1}">
+			<figcaption>Foto barang bukti ${index + 1}</figcaption>
+		</figure>`)
+		.join('');
 	const documentTitle = `Berita Acara Pemeriksaan ${letter.nomor_surat}`;
 	const box = (value, className = '') => `<div class="answer-box ${className}">${escapeHtml(value)}</div>`;
 
@@ -86,6 +92,10 @@ function printBapLetter(documentWindow, letter) {
 					.answer-box.evidence{min-height:27px}
 					.answer-box.note{min-height:32px}
 					.answer-box.statement{min-height:32px}
+					.evidence-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+					.evidence-photo{margin:0;break-inside:avoid;text-align:center}
+					.evidence-photo img{width:100%;max-height:85mm;object-fit:contain;border:1px solid #111}
+					.evidence-photo figcaption{margin-top:3px;font-size:10px}
 					.statement-intro{margin:0 0 10px 5px}
 					.signatures{display:grid;grid-template-columns:1fr 1fr;margin-top:24px;border:1px solid #111}
 					.signature-cell{position:relative;min-height:35mm;padding:7px 6px}
@@ -117,6 +127,7 @@ function printBapLetter(documentWindow, letter) {
 					${box(data.waktu_tempat_kejadian, 'event')}
 					<p class="field-label">- Barang Bukti (jika ada) :</p>
 					${box(data.barang_bukti || '-', 'evidence')}
+					${evidencePhotos ? `<p class="field-label">- Foto Barang Bukti :</p><div class="evidence-photos">${evidencePhotos}</div>` : ''}
 					<p class="field-label">- Keterangan Singkat:</p>
 					${box(data.keterangan_singkat, 'note')}
 				</section>

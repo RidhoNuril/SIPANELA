@@ -9,7 +9,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use RuntimeException;
 
 class UserManagementController extends Controller
 {
@@ -106,12 +108,31 @@ class UserManagementController extends Controller
             'Akun yang sedang digunakan tidak dapat dihapus.',
         );
 
-        DB::transaction(function () use ($user): void {
+        $caseLetterPhotoPaths = [];
+
+        DB::transaction(function () use ($user, &$caseLetterPhotoPaths): void {
             $userId = $user->getKey();
             $reportIds = DB::table('laporan')
                 ->select('id_laporan')
                 ->where('id_user', $userId)
                 ->orWhere('id_petugas', $userId);
+            $letters = DB::table('surat_kasus')
+                ->where('id_pembuat', $userId)
+                ->orWhereIn('id_berita_acara', DB::table('berita_acara_sidak')
+                    ->select('id_berita_acara')
+                    ->whereIn('id_laporan', $reportIds))
+                ->get(['foto_bukti']);
+
+            foreach ($letters as $letter) {
+                $photos = is_array($letter->foto_bukti)
+                    ? $letter->foto_bukti
+                    : json_decode($letter->foto_bukti ?? '[]', true);
+                foreach (is_array($photos) ? $photos : [] as $photo) {
+                    if (isset($photo['path'])) {
+                        $caseLetterPhotoPaths[] = $photo['path'];
+                    }
+                }
+            }
 
             DB::table('bukti_pendukung')->whereIn('id_laporan', $reportIds)->delete();
             DB::table('survey')
@@ -140,6 +161,10 @@ class UserManagementController extends Controller
             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
             $user->delete();
         });
+
+        if ($caseLetterPhotoPaths !== [] && ! Storage::disk('local')->delete($caseLetterPhotoPaths)) {
+            throw new RuntimeException('Foto bukti surat pengguna gagal dihapus dari penyimpanan.');
+        }
 
         return ApiResponse::success(null, 'Pengguna berhasil dihapus.');
     }

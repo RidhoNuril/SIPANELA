@@ -18,6 +18,7 @@ class SuratKasus extends Model
         'nomor_surat',
         'tanggal_surat',
         'data_surat',
+        'foto_bukti',
     ];
 
     protected function casts(): array
@@ -25,6 +26,7 @@ class SuratKasus extends Model
         return [
             'tanggal_surat' => 'date:Y-m-d',
             'data_surat' => 'array',
+            'foto_bukti' => 'array',
         ];
     }
 

@@ -8,7 +8,9 @@ use App\Models\Laporan;
 use App\Models\SuratKasus;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SuratKasusApiTest extends TestCase
@@ -188,6 +190,47 @@ class SuratKasusApiTest extends TestCase
             ->assertJsonPath('data.surat.nomor_surat', '0001/BAP/SATGAS-AN/2026');
     }
 
+    public function test_bap_number_suggestion_uses_the_next_available_sequence(): void
+    {
+        $staff = User::factory()->create(['role' => 'superadmin']);
+        $report = $this->createReport($staff);
+        $inspection = $this->createInspection($report, $staff);
+        $year = now()->year;
+        SuratKasus::query()->create([
+            'id_berita_acara' => $inspection->id_berita_acara,
+            'id_pembuat' => $staff->getKey(),
+            'jenis_surat' => 'surat_berita_acara_pemeriksaan',
+            'nomor_surat' => sprintf('0007/BAP/SATGAS-AN/%d', $year),
+            'tanggal_surat' => $year.'-12-04',
+            'data_surat' => [
+                ...$this->validData('surat_berita_acara_pemeriksaan'),
+                'nomor_surat' => sprintf('0007/BAP/SATGAS-AN/%d', $year),
+            ],
+        ]);
+
+        $this->actingAs($staff, 'web')
+            ->getJson('/api/case-letters/next-number?jenis_surat=surat_berita_acara_pemeriksaan')
+            ->assertOk()
+            ->assertJsonPath('data.nomor_surat', sprintf('0008/BAP/SATGAS-AN/%d', $year));
+
+        SuratKasus::query()->create([
+            'id_berita_acara' => $inspection->id_berita_acara,
+            'id_pembuat' => $staff->getKey(),
+            'jenis_surat' => 'surat_pernyataan_wajib_lapor',
+            'nomor_surat' => sprintf('SPN/WL/%d/0002', $year),
+            'tanggal_surat' => $year.'-12-04',
+            'data_surat' => [
+                ...$this->validData('surat_pernyataan_wajib_lapor'),
+                'nomor_surat' => sprintf('SPN/WL/%d/0002', $year),
+            ],
+        ]);
+
+        $this->actingAs($staff, 'web')
+            ->getJson('/api/case-letters/next-number?jenis_surat=surat_pernyataan_wajib_lapor')
+            ->assertOk()
+            ->assertJsonPath('data.nomor_surat', sprintf('SPN/WL/%d/0003', $year));
+    }
+
     public function test_bap_number_is_unique_and_can_be_edited(): void
     {
         $staff = User::factory()->create(['role' => 'superadmin']);
@@ -226,6 +269,80 @@ class SuratKasusApiTest extends TestCase
             ->assertJsonPath('data.surat.nomor_surat', '0002/BAP/SATGAS-AN/2026');
     }
 
+    public function test_bap_references_inspection_photos_and_cleans_up_removed_uploads(): void
+    {
+        Storage::fake('local');
+        $staff = User::factory()->create(['role' => 'superadmin']);
+        $report = $this->createReport($staff);
+        $inspection = $this->createInspection($report, $staff);
+        $sourcePath = UploadedFile::fake()->image('inspection.jpg')->store('field-inspection-photos', 'local');
+        $inspection->update(['foto_hasil' => [$sourcePath]]);
+        $payload = $this->validPayload($inspection->id_berita_acara, [
+            'jenis_surat' => 'surat_berita_acara_pemeriksaan',
+            'data_surat' => $this->validData('surat_berita_acara_pemeriksaan'),
+            'foto_bukti' => json_encode([['source' => 'berita_acara', 'index' => 0]]),
+            'foto_bukti_upload' => [UploadedFile::fake()->image('replacement.jpg')],
+        ]);
+
+        $created = $this->actingAs($staff, 'web')
+            ->post('/api/case-letters', $payload, ['Accept' => 'application/json'])
+            ->assertCreated()
+            ->assertJsonCount(2, 'data.surat.foto_bukti');
+
+        $letterId = $created->json('data.surat.id_surat');
+        $letter = SuratKasus::query()->findOrFail($letterId);
+        $inspectionPhoto = $letter->foto_bukti[0];
+        $uploadedPhoto = $letter->foto_bukti[1];
+        $this->assertSame('berita_acara', $inspectionPhoto['source']);
+        $this->assertSame(0, $inspectionPhoto['index']);
+        $this->assertArrayNotHasKey('path', $inspectionPhoto);
+        Storage::disk('local')->assertExists($sourcePath);
+        Storage::disk('local')->assertExists($uploadedPhoto['path']);
+
+        $this->actingAs($staff, 'web')
+            ->get($created->json('data.surat.foto_bukti.0.url'))
+            ->assertOk();
+
+        $updated = $this->actingAs($staff, 'web')
+            ->post('/api/case-letters/'.$letterId, [
+                '_method' => 'PUT',
+                'jenis_surat' => 'surat_berita_acara_pemeriksaan',
+                'tanggal_surat' => '2026-12-04',
+                'data_surat' => json_encode($this->validData('surat_berita_acara_pemeriksaan')),
+                'foto_bukti' => json_encode([['source' => 'existing', 'id' => $uploadedPhoto['id']]]),
+            ], ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertJsonCount(1, 'data.surat.foto_bukti');
+
+        Storage::disk('local')->assertExists($sourcePath);
+        Storage::disk('local')->assertExists($uploadedPhoto['path']);
+
+        $reselected = $this->actingAs($staff, 'web')
+            ->post('/api/case-letters/'.$letterId, [
+                '_method' => 'PUT',
+                'jenis_surat' => 'surat_berita_acara_pemeriksaan',
+                'tanggal_surat' => '2026-12-04',
+                'data_surat' => json_encode($this->validData('surat_berita_acara_pemeriksaan')),
+                'foto_bukti' => json_encode([['source' => 'berita_acara', 'index' => 0]]),
+            ], ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertJsonCount(1, 'data.surat.foto_bukti')
+            ->assertJsonPath('data.surat.foto_bukti.0.source', 'berita_acara');
+
+        $reselectedPhoto = SuratKasus::query()->findOrFail($letterId)->foto_bukti[0];
+        $this->assertSame('berita_acara', $reselectedPhoto['source']);
+        $this->assertSame(0, $reselectedPhoto['index']);
+        $this->assertArrayNotHasKey('path', $reselectedPhoto);
+        Storage::disk('local')->assertMissing($uploadedPhoto['path']);
+        Storage::disk('local')->assertExists($sourcePath);
+
+        $this->actingAs($staff, 'web')
+            ->deleteJson('/api/case-letters/'.$letterId)
+            ->assertOk();
+
+        Storage::disk('local')->assertExists($sourcePath);
+    }
+
     public function test_wajib_lapor_letter_can_be_created_with_its_template_fields(): void
     {
         $staff = User::factory()->create(['role' => 'superadmin']);
@@ -239,6 +356,7 @@ class SuratKasusApiTest extends TestCase
             ]))
             ->assertCreated()
             ->assertJsonPath('data.surat.jenis_surat', 'surat_pernyataan_wajib_lapor')
+            ->assertJsonPath('data.surat.nomor_surat', 'SPN/WL/'.now()->year.'/0001')
             ->assertJsonPath('data.surat.data_surat.hari_wajib_lapor', 'Senin dan Kamis')
             ->assertJsonPath('data.surat.data_surat.waktu_wajib_lapor', '09:00');
     }
@@ -311,16 +429,24 @@ class SuratKasusApiTest extends TestCase
         $this->assertSame('surat_pemanggilan', $summons->fresh()->jenis_surat);
     }
 
-    public function test_reporter_cannot_access_case_letters_and_type_fields_are_validated(): void
+    public function test_reporter_cannot_access_case_letters(): void
     {
         $reporter = User::factory()->create(['role' => 'pelapor']);
-        $staff = User::factory()->create(['role' => 'superadmin']);
-        $report = $this->createReport($reporter);
-        $inspection = $this->createInspection($report, $staff);
 
         $this->actingAs($reporter, 'web')
             ->getJson('/api/case-letters')
             ->assertForbidden();
+
+        $this->actingAs($reporter, 'web')
+            ->getJson('/api/case-letters/next-number?jenis_surat=surat_berita_acara_pemeriksaan')
+            ->assertForbidden();
+    }
+
+    public function test_case_letter_type_fields_are_validated(): void
+    {
+        $staff = User::factory()->create(['role' => 'superadmin']);
+        $report = $this->createReport($staff);
+        $inspection = $this->createInspection($report, $staff);
 
         $this->actingAs($staff, 'web')
             ->postJson('/api/case-letters', $this->validPayload($inspection->id_berita_acara, [
@@ -332,10 +458,13 @@ class SuratKasusApiTest extends TestCase
 
     public function test_deleting_a_user_removes_their_case_letters_before_their_reports(): void
     {
+        Storage::fake('local');
         $superadmin = User::factory()->create(['role' => 'superadmin']);
         $petugas = User::factory()->create(['role' => 'petugas']);
         $report = $this->createReport($petugas);
         $inspection = $this->createInspection($report, $superadmin);
+        $photoPath = 'case-letter-evidence/user-deletion.jpg';
+        Storage::disk('local')->put($photoPath, 'photo');
         $letter = SuratKasus::query()->create([
             'id_berita_acara' => $inspection->id_berita_acara,
             'id_pembuat' => $petugas->getKey(),
@@ -343,6 +472,11 @@ class SuratKasusApiTest extends TestCase
             'nomor_surat' => 'SPN/SP/2026/9999',
             'tanggal_surat' => '2026-12-04',
             'data_surat' => $this->validData(),
+            'foto_bukti' => [[
+                'id' => 'user-deletion-photo',
+                'source' => 'upload',
+                'path' => $photoPath,
+            ]],
         ]);
 
         $this->actingAs($superadmin, 'web')
@@ -351,6 +485,7 @@ class SuratKasusApiTest extends TestCase
 
         $this->assertDatabaseMissing('surat_kasus', ['id_surat' => $letter->id_surat]);
         $this->assertDatabaseMissing('laporan', ['id_laporan' => $report->id_laporan]);
+        Storage::disk('local')->assertMissing($photoPath);
     }
 
     private function createReport(User $assignee): Laporan
@@ -452,6 +587,7 @@ class SuratKasusApiTest extends TestCase
                 'pernyataan' => 'Terperiksa menjelaskan bahwa ...',
             ],
             'surat_pernyataan_wajib_lapor' => [
+                'nomor_surat' => 'SPN/WL/'.now()->year.'/0001',
                 'nama_mahasiswa' => 'Mahasiswa Contoh',
                 'npm_prodi' => '22141101 / Agribisnis',
                 'hari_wajib_lapor' => 'Senin dan Kamis',

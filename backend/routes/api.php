@@ -5,8 +5,8 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BeritaAcaraSidakController;
 use App\Http\Controllers\Api\KategoriArtikelController;
 use App\Http\Controllers\Api\ReportController;
-use App\Http\Controllers\Api\SurveyController;
 use App\Http\Controllers\Api\SuratKasusController;
+use App\Http\Controllers\Api\SurveyController;
 use App\Http\Controllers\Api\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
@@ -42,7 +42,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/field-inspections/{inspection}', [BeritaAcaraSidakController::class, 'update'])->whereNumber('inspection');
     Route::delete('/field-inspections/{inspection}', [BeritaAcaraSidakController::class, 'destroy'])->whereNumber('inspection');
     Route::get('/case-letters', [SuratKasusController::class, 'index']);
+    Route::get('/case-letters/next-number', [SuratKasusController::class, 'nextLetterNumber']);
     Route::post('/case-letters', [SuratKasusController::class, 'store']);
+    Route::get('/case-letters/{letter}/photos/{photo}', [SuratKasusController::class, 'showPhoto'])
+        ->whereNumber(['letter', 'photo'])
+        ->name('case-letters.photos.show');
     Route::get('/case-letters/{letter}', [SuratKasusController::class, 'show'])->whereNumber('letter');
     Route::put('/case-letters/{letter}', [SuratKasusController::class, 'update'])->whereNumber('letter');
     Route::delete('/case-letters/{letter}', [SuratKasusController::class, 'destroy'])->whereNumber('letter');

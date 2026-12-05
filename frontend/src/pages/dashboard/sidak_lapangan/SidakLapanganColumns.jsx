@@ -37,7 +37,7 @@ const columns = (onDelete, deletingId, onIssueLetter) => [
 	},
 	{
 		accessorKey: 'pihak_ditemui',
-		header: 'Pihak Ditemui',
+		header: 'Terlapor / Pihak ditemui',
 		cell: (info) => <span className="text-sm text-slate-700">{info.getValue()}</span>,
 	},
 	{

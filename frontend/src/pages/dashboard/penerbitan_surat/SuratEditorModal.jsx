@@ -1,9 +1,10 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Icon from '../../../components/common/Icon.jsx';
 import Toast from '../../../components/common/Toast.jsx';
 import {
 	createCaseLetter,
 	getCaseLetters,
+	getNextLetterNumber,
 	updateCaseLetter,
 } from '../../../services/caseLetterService.js';
 import ArsipSuratKasus from './ArsipSuratKasus.jsx';
@@ -13,6 +14,49 @@ import {
 	getCaseLetterType,
 	MAX_CASE_LETTERS_PER_INSPECTION,
 } from './caseLetterConfig.js';
+import FotoSidakPreview from '../sidak_lapangan/FotoSidakPreview.jsx';
+
+const BAP_TYPE = 'surat_berita_acara_pemeriksaan';
+const MAX_BAP_PHOTOS = 5;
+
+function inspectionDateTime(inspection) {
+	const date = inspection?.tanggal_sidak
+		? new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'Asia/Jakarta' })
+			.format(new Date(`${inspection.tanggal_sidak}T00:00:00`))
+		: '';
+	return [date, inspection?.waktu_sidak, inspection?.lokasi_sidak].filter(Boolean).join(', ');
+}
+
+function getPrefilledData(type, inspection) {
+	const name = inspection?.pihak_ditemui ?? '';
+	const description = inspection?.uraian_temuan ?? '';
+	const evidence = Array.isArray(inspection?.barang_bukti)
+		? inspection.barang_bukti.join('\n')
+		: inspection?.barang_bukti ?? '';
+	const category = inspection?.tingkat_pelanggaran
+		? `${inspection.tingkat_pelanggaran[0].toLocaleUpperCase('id-ID')}${inspection.tingkat_pelanggaran.slice(1)}`
+		: '';
+	const values = {
+		pihak_terkait: name,
+		nama_mahasiswa: name,
+		alasan_pemanggilan: description,
+		isi_surat: description,
+		keterangan_singkat: description,
+		pernyataan: description,
+		tanggal_agenda: inspection?.tanggal_sidak ?? '',
+		waktu_agenda: inspection?.waktu_sidak ?? '',
+		lokasi_agenda: inspection?.lokasi_sidak ?? '',
+		kategori_temuan: category,
+		waktu_tempat_kejadian: inspectionDateTime(inspection),
+		barang_bukti: evidence,
+	};
+
+	return Object.fromEntries(
+		getCaseLetterFields(type)
+			.filter((field) => Object.hasOwn(values, field.name))
+			.map((field) => [field.name, values[field.name]]),
+	);
+}
 
 function localDate() {
 	const date = new Date();
@@ -62,9 +106,17 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 	const [editingLetter, setEditingLetter] = useState(null);
 	const isEditing = Boolean(editingLetter);
 	const [type, setType] = useState(CASE_LETTER_TYPES[0].value);
+	const typeRef = useRef(CASE_LETTER_TYPES[0].value);
+	const numberRequestRef = useRef(0);
 	const [date, setDate] = useState(localDate());
-	const [data, setData] = useState({});
+	const [data, setData] = useState(() => getPrefilledData(CASE_LETTER_TYPES[0].value, inspection));
 	const [errors, setErrors] = useState({});
+	const [selectedInspectionPhotoIndices, setSelectedInspectionPhotoIndices] = useState(
+		() => (inspection?.foto_hasil ?? []).map((photo) => photo.index),
+	);
+	const [existingEvidencePhotos, setExistingEvidencePhotos] = useState([]);
+	const [selectedExistingPhotoIds, setSelectedExistingPhotoIds] = useState([]);
+	const [newEvidencePhotos, setNewEvidencePhotos] = useState([]);
 	const [isSaving, setIsSaving] = useState(false);
 	const [toast, setToast] = useState(null);
 	const [issuedLetters, setIssuedLetters] = useState([]);
@@ -83,6 +135,43 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 		? availabilityIssue?.message
 		: '';
 	const isInspectionAtLimit = reportLetters.length >= MAX_CASE_LETTERS_PER_INSPECTION;
+	const isBap = type === BAP_TYPE;
+	const selectedEvidenceCount = selectedExistingPhotoIds.length + selectedInspectionPhotoIndices.length;
+	const photoError = Object.entries(errors)
+		.find(([field]) => (
+			field === 'foto_bukti'
+			|| field.startsWith('foto_bukti.')
+			|| field.startsWith('foto_bukti_upload')
+		))?.[1];
+
+	const selectLetterType = useCallback((nextType, preserveCurrentData = true, autoFillNumber = true) => {
+		const typeChanged = typeRef.current !== nextType;
+		const hasNumberField = getCaseLetterFields(nextType).some((field) => field.name === 'nomor_surat');
+		const requestId = numberRequestRef.current + 1;
+		numberRequestRef.current = requestId;
+		typeRef.current = nextType;
+		setType(nextType);
+		setData((current) => ({
+			...getPrefilledData(nextType, inspection),
+			...(preserveCurrentData ? current : {}),
+			...(typeChanged && hasNumberField ? { nomor_surat: '' } : {}),
+		}));
+		if (hasNumberField && autoFillNumber) {
+			getNextLetterNumber(nextType)
+				.then(({ nomor_surat: number }) => {
+					if (numberRequestRef.current !== requestId || typeRef.current !== nextType) return;
+					setData((current) => current.nomor_surat ? current : { ...current, nomor_surat: number });
+				})
+				.catch((error) => {
+					if (numberRequestRef.current !== requestId || typeRef.current !== nextType) return;
+					setToast({
+						type: 'error',
+						title: 'Nomor surat gagal diisi otomatis',
+						message: error.response?.data?.message || 'Silakan isi nomor surat secara manual.',
+					});
+				});
+		}
+	}, [inspection]);
 
 	useEffect(() => {
 		const dialog = dialogRef.current;
@@ -102,9 +191,11 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 				setIssuedLetters(items.surat);
 				if (!editingLetter) {
 					const usedTypes = new Set(items.surat.map((letter) => letter.jenis_surat));
-					setType((current) => usedTypes.has(current)
-						? CASE_LETTER_TYPES.find((item) => !usedTypes.has(item.value))?.value ?? current
-						: current);
+					const currentType = typeRef.current;
+					const nextType = usedTypes.has(currentType)
+						? CASE_LETTER_TYPES.find((item) => !usedTypes.has(item.value))?.value ?? currentType
+						: currentType;
+					if (nextType !== currentType) selectLetterType(nextType);
 				}
 				setLoadedInspectionId(inspectionId);
 			})
@@ -120,7 +211,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 		return () => {
 			isActive = false;
 		};
-	}, [availabilityReloadKey, editingLetter, isOpen, inspectionId]);
+	}, [availabilityReloadKey, editingLetter, isOpen, inspectionId, selectLetterType]);
 
 	function updateValue(name, value) {
 		setData((current) => ({ ...current, [name]: value }));
@@ -129,15 +220,18 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 
 	function resetForm() {
 		setEditingLetter(null);
-		setType(CASE_LETTER_TYPES[0].value);
+		selectLetterType(CASE_LETTER_TYPES[0].value, false);
 		setDate(localDate());
-		setData({});
 		setErrors({});
+		setExistingEvidencePhotos([]);
+		setSelectedExistingPhotoIds([]);
+		setSelectedInspectionPhotoIndices((inspection?.foto_hasil ?? []).map((photo) => photo.index));
+		setNewEvidencePhotos([]);
 	}
 
 	function startEditingLetter(letterToEdit) {
 		setEditingLetter(letterToEdit);
-		setType(letterToEdit.jenis_surat);
+		selectLetterType(letterToEdit.jenis_surat, false, false);
 		setDate(letterToEdit.tanggal_surat);
 		setData({
 			...letterToEdit.data_surat,
@@ -145,8 +239,67 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 				? { nomor_surat: letterToEdit.data_surat?.nomor_surat || letterToEdit.nomor_surat }
 				: {}),
 		});
+		const photos = letterToEdit.foto_bukti ?? [];
+		const inspectionPhotos = photos.filter((photo) => photo.source === 'berita_acara');
+		const uploadedPhotos = photos.filter((photo) => photo.source !== 'berita_acara');
+		setExistingEvidencePhotos(uploadedPhotos);
+		setSelectedExistingPhotoIds(uploadedPhotos.map((photo) => photo.id));
+		setSelectedInspectionPhotoIndices(inspectionPhotos.map((photo) => photo.source_index ?? photo.index));
+		setNewEvidencePhotos([]);
 		setErrors({});
 		setActiveView('form');
+	}
+
+	function toggleInspectionPhoto(index) {
+		const selected = selectedInspectionPhotoIndices.includes(index);
+		if (!selected && selectedEvidenceCount + newEvidencePhotos.length >= MAX_BAP_PHOTOS) {
+			setErrors((current) => ({
+				...current,
+				foto_bukti: [`Maksimal ${MAX_BAP_PHOTOS} foto bukti dapat disertakan.`],
+			}));
+			return;
+		}
+
+		setSelectedInspectionPhotoIndices((current) => {
+			return selected ? current.filter((item) => item !== index) : [...current, index];
+		});
+		setErrors((current) => ({ ...current, foto_bukti: undefined }));
+	}
+
+	function toggleExistingPhoto(photoId) {
+		const selected = selectedExistingPhotoIds.includes(photoId);
+		if (!selected && selectedEvidenceCount + newEvidencePhotos.length >= MAX_BAP_PHOTOS) {
+			setErrors((current) => ({
+				...current,
+				foto_bukti: [`Maksimal ${MAX_BAP_PHOTOS} foto bukti dapat disertakan.`],
+			}));
+			return;
+		}
+
+		setSelectedExistingPhotoIds((current) => {
+			return selected ? current.filter((item) => item !== photoId) : [...current, photoId];
+		});
+		setErrors((current) => ({ ...current, foto_bukti: undefined }));
+	}
+
+	function addEvidencePhotos(files) {
+		const photosToAdd = Array.from(files);
+		const availableSlots = Math.max(0, MAX_BAP_PHOTOS - selectedEvidenceCount - newEvidencePhotos.length);
+		if (photosToAdd.length > availableSlots) {
+			setErrors((current) => ({
+				...current,
+				foto_bukti: [`Anda hanya dapat menambahkan ${availableSlots} foto lagi (maksimal ${MAX_BAP_PHOTOS} foto).`],
+			}));
+			return;
+		}
+
+		setNewEvidencePhotos((current) => [...current, ...photosToAdd]);
+		setErrors((current) => ({ ...current, foto_bukti: undefined }));
+	}
+
+	function removeEvidencePhoto(photo) {
+		setNewEvidencePhotos((current) => current.filter((item) => item !== photo));
+		setErrors((current) => ({ ...current, foto_bukti: undefined }));
 	}
 
 	function retryAvailabilityCheck() {
@@ -165,15 +318,22 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 			jenis_surat: type,
 			tanggal_surat: date,
 			data_surat: data,
+			foto_bukti: isBap
+					? [
+						...selectedExistingPhotoIds.map((id) => ({ source: 'existing', id })),
+						...selectedInspectionPhotoIndices.map((index) => ({ source: 'berita_acara', index })),
+					]
+				: [],
 			...(!isEditing ? { id_berita_acara: inspection.id_berita_acara } : {}),
 		};
+		const photoFiles = isBap ? newEvidencePhotos : [];
 
 		try {
 			let savedLetter;
 			if (isEditing) {
-				savedLetter = await updateCaseLetter(editingLetter.id_surat, payload);
+				savedLetter = await updateCaseLetter(editingLetter.id_surat, payload, photoFiles);
 			} else {
-				savedLetter = await createCaseLetter(payload);
+				savedLetter = await createCaseLetter(payload, photoFiles);
 			}
 			setIssuedLetters((current) => isEditing
 				? current.map((letter) => letter.id_surat === savedLetter.surat.id_surat ? savedLetter.surat : letter)
@@ -225,7 +385,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 							</span>
 							<div>
 								<h2 id={titleId} className="text-lg font-bold sm:text-xl">
-									{isArchiveVisible ? 'Arsip Surat Kasus' : isEditing ? 'Edit Surat Kasus' : 'Penerbitan Surat'}
+									{isArchiveVisible ? 'Arsip Surat' : isEditing ? 'Edit Surat' : 'Penerbitan Surat'}
 								</h2>
 								<p className="mt-1 text-xs text-slate-600">
 									{record?.idTiket ?? `BA-${inspectionId}`} · {reportContext?.kategori ?? 'Berita Acara Sidak'}
@@ -264,7 +424,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 									: 'text-slate-600 hover:bg-[#EFF5FF] hover:text-[#0B3C65]'
 								}`}
 						>
-							Arsip Surat Kasus ({reportLetters.length})
+							Arsip Surat ({reportLetters.length})
 						</button>
 					</nav>
 
@@ -321,7 +481,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 																		|| (availabilityUnknown && (!isEditing || item.value !== type))
 																	}
 																	onChange={() => {
-																		setType(item.value);
+																		selectLetterType(item.value);
 																		setErrors((current) => ({ ...current, jenis_surat: undefined }));
 																	}}
 																	className="mt-1 h-4 w-4 shrink-0 accent-[#0B3C65] disabled:cursor-not-allowed"
@@ -391,6 +551,154 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 										))}
 									</div>
 								</section>
+
+								{isBap && (
+									<section className="rounded-xl border border-slate-100 p-4 sm:p-5">
+										<div className="mb-4">
+											<h3 className="font-bold text-[#163B5B]">Foto Barang Bukti</h3>
+											<p className="mt-1 text-xs text-slate-500">
+												Pilih foto dari berita acara atau unggah foto pengganti. Maksimal 5 foto, 10 MB per foto.
+											</p>
+										</div>
+
+										{isEditing ? (
+											existingEvidencePhotos.length > 0 ? (
+												<div className="mb-4 rounded-lg border border-slate-100 bg-slate-50 p-3">
+													<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+														<p className="text-xs font-semibold text-slate-700">
+															Foto tersimpan ({existingEvidencePhotos.length})
+														</p>
+														<FotoSidakPreview
+															photos={existingEvidencePhotos}
+															buttonLabel={`Lihat ${existingEvidencePhotos.length} foto`}
+															className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-sky-700 hover:bg-slate-50"
+														/>
+													</div>
+													<ul className="space-y-2">
+														{existingEvidencePhotos.map((photo) => (
+															<li key={photo.id}>
+																<label className="flex items-center gap-2 text-xs text-slate-700">
+																	<input
+																		type="checkbox"
+																		checked={selectedExistingPhotoIds.includes(photo.id)}
+																		onChange={() => toggleExistingPhoto(photo.id)}
+																		className="h-4 w-4 accent-[#0B3C65]"
+																	/>
+																	<span>Gunakan foto {photo.index + 1}</span>
+																</label>
+															</li>
+														))}
+													</ul>
+												</div>
+											) : (
+												<p className="mb-4 text-xs text-slate-500">
+													Tidak ada foto unggahan tersimpan; foto berita acara dapat dipilih di bawah.
+												</p>
+											)
+										) : (
+											(inspection?.foto_hasil ?? []).length > 0 ? (
+												<div className="mb-4 rounded-lg border border-slate-100 bg-slate-50 p-3">
+													<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+														<p className="text-xs font-semibold text-slate-700">
+															Foto dari berita acara ({inspection.foto_hasil.length})
+														</p>
+														<FotoSidakPreview
+															photos={inspection.foto_hasil}
+															buttonLabel={`Lihat ${inspection.foto_hasil.length} foto`}
+															className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-sky-700 hover:bg-slate-50"
+														/>
+													</div>
+													<ul className="space-y-2">
+														{inspection.foto_hasil.map((photo) => (
+															<li key={photo.index}>
+																<label className="flex items-center gap-2 text-xs text-slate-700">
+																	<input
+																		type="checkbox"
+																		checked={selectedInspectionPhotoIndices.includes(photo.index)}
+																		onChange={() => toggleInspectionPhoto(photo.index)}
+																		className="h-4 w-4 accent-[#0B3C65]"
+																	/>
+																	<span>Gunakan foto {photo.index + 1} dari berita acara</span>
+																</label>
+															</li>
+														))}
+													</ul>
+												</div>
+											) : (
+												<p className="mb-4 text-xs text-slate-500">Berita acara ini belum memiliki foto.</p>
+											)
+										)}
+
+										{isEditing && (inspection?.foto_hasil ?? []).length > 0 && (
+											<div className="mb-4 rounded-lg border border-slate-100 bg-slate-50 p-3">
+												<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+													<p className="text-xs font-semibold text-slate-700">
+														Pilih kembali foto dari berita acara ({inspection.foto_hasil.length})
+													</p>
+													<FotoSidakPreview
+														photos={inspection.foto_hasil}
+														buttonLabel={`Lihat ${inspection.foto_hasil.length} foto`}
+														className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-sky-700 hover:bg-slate-50"
+													/>
+												</div>
+												<ul className="space-y-2">
+													{inspection.foto_hasil.map((photo) => (
+														<li key={photo.index}>
+															<label className="flex items-center gap-2 text-xs text-slate-700">
+																<input
+																	type="checkbox"
+																	checked={selectedInspectionPhotoIndices.includes(photo.index)}
+																	onChange={() => toggleInspectionPhoto(photo.index)}
+																	className="h-4 w-4 accent-[#0B3C65]"
+																/>
+																<span>Gunakan kembali foto {photo.index + 1} dari berita acara</span>
+															</label>
+														</li>
+													))}
+												</ul>
+											</div>
+										)}
+
+										<label className="block">
+											<span className="mb-1.5 block text-sm font-semibold text-[#163B5B]">Unggah foto baru</span>
+											<input
+												type="file"
+												accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+												multiple
+												disabled={selectedEvidenceCount + newEvidencePhotos.length >= MAX_BAP_PHOTOS}
+												onChange={(event) => {
+													const files = Array.from(event.target.files ?? []);
+													event.currentTarget.value = '';
+													if (files.length > 0) addEvidencePhotos(files);
+												}}
+												className={inputClass}
+											/>
+										</label>
+
+										{newEvidencePhotos.length > 0 && (
+											<ul className="mt-3 space-y-2 rounded-lg bg-[#EFF5FF] p-3 text-xs text-slate-700">
+												{newEvidencePhotos.map((photo) => (
+													<li key={`${photo.name}:${photo.size}:${photo.lastModified}`} className="flex items-center justify-between gap-3">
+														<span className="truncate">{photo.name}</span>
+														<button
+															type="button"
+															onClick={() => removeEvidencePhoto(photo)}
+															className="shrink-0 font-semibold text-rose-700 hover:underline"
+														>
+															Hapus
+														</button>
+													</li>
+												))}
+											</ul>
+										)}
+
+										<p className="mt-2 text-xs text-slate-500">
+											{selectedEvidenceCount + newEvidencePhotos.length}/{MAX_BAP_PHOTOS} foto dipilih.
+											Foto yang tidak dicentang tidak akan disertakan.
+										</p>
+										{photoError && <p className="mt-2 text-xs text-rose-700" role="alert">{photoError}</p>}
+									</section>
+								)}
 
 								{errors.id_berita_acara && <p className="text-sm text-rose-700" role="alert">{errors.id_berita_acara}</p>}
 							</div>
