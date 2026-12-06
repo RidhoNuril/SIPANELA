@@ -14,7 +14,7 @@ export default function Footer() {
 	return (
 		<footer className="w-full bg-[#F1F6FA]">
 			<div className="overflow-hidden border border-[#D7E5ED] bg-[#0B3C65] text-white shadow-[0_12px_35px_rgba(11,60,101,0.12)]">
-				<div className="max-w-7xl mx-auto z-10 grid grid-cols-1 gap-10 sm:px-0 px-6 py-8 sm:py-10 md:grid-cols-3 lg:gap-12">
+				<div className="max-w-7xl mx-auto z-10 grid grid-cols-1 gap-10 xl:px-0 px-6 py-8 sm:py-10 md:grid-cols-3 lg:gap-12">
 					<div className="max-w-full">
 						<Link to="/" className="inline-flex items-center gap-4" aria-label="SIPANELA Beranda">
 							<div className="bg-white rounded-lg p-1">

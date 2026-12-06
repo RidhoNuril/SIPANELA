@@ -36,12 +36,41 @@ function formatDateTime(value) {
 	}).format(new Date(value));
 }
 
-function ReadOnlyField({ label, value, icon, trailing }) {
+function getWhatsAppUrl(phone, reporterName) {
+	const digits = String(phone ?? '').replace(/\D/g, '');
+	const whatsappNumber = digits.startsWith('0') ? `62${digits.slice(1)}` : digits;
+	if (whatsappNumber.length < 9 || whatsappNumber.length > 15) return null;
+
+	const message = `*SATGAS ANTI NARKOBA*
+*POLITEKNIK NEGERI LAMPUNG*
+----------------------------------------
+
+Yth. Saudara/i *${reporterName}*,
+
+Dengan hormat,
+Kami telah menerima laporan yang Saudara/i sampaikan. Untuk keperluan proses verifikasi dan tindak lanjut, kami memohon kesediaan Saudara/i untuk dimintai keterangan tambahan.
+
+• *Status:* Menunggu konfirmasi pelapor
+• *Jaminan:* Kerahasiaan identitas pelapor dilindungi sepenuhnya
+
+Silakan membalas pesan ini apabila Saudara/i bersedia untuk penjadwalan lebih lanjut. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.
+
+Hormat kami,
+*Satgas Anti Narkoba*
+*Politeknik Negeri Lampung*`;
+		return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+	}
+
+function ReadOnlyField({ label, value, icon, trailing, action }) {
 	return (
 		<div>
 			<p className="mb-3 text-sm font-semibold text-[#163B5B]">{label}</p>
-			<div className="flex min-h-10 items-center justify-between gap-2 rounded-lg bg-[#EFF5FF] px-3 py-2 text-sm text-slate-700">
-				<span className="flex min-w-0 items-center gap-2">
+			<div
+				className={`flex min-h-10 items-center justify-between rounded-lg bg-[#EFF5FF] text-sm text-slate-700 ${
+					action ? 'p-0' : 'gap-2 px-3 py-2'
+				}`}
+			>
+				<span className={`flex min-w-0 items-center gap-2 ${action ? 'px-3 py-2' : ''}`}>
 					{icon && <Icon name={icon} className="shrink-0 text-slate-500" />}
 					<span className="truncate">{value || 'Tidak tersedia'}</span>
 				</span>
@@ -50,6 +79,7 @@ function ReadOnlyField({ label, value, icon, trailing }) {
 						{trailing}
 					</span>
 				)}
+				{action}
 			</div>
 		</div>
 	);
@@ -88,6 +118,7 @@ export default function DetailLaporanMasuk() {
 	const [isSaving, setIsSaving] = useState(false);
 	const [errorMessage, setErrorMessage] = useState('');
 	const [toast, setToast] = useState(null);
+	const whatsappUrl = report ? getWhatsAppUrl(report.no_hp, report.pelapor) : null;
 
 	useEffect(() => {
 		let isActive = true;
@@ -211,7 +242,32 @@ export default function DetailLaporanMasuk() {
 						<ReadOnlyField label="ID Tiket Aduan" value={report.idTiket} icon="lock-keyhole" trailing="Terkunci" />
 						<div className="grid gap-3 sm:grid-cols-2">
 							<ReadOnlyField label="Pelapor" value={report.pelapor} />
-							<ReadOnlyField label="Nomor Pelapor" value={report.no_hp} />
+							<div>
+								<ReadOnlyField
+									label="Nomor Pelapor"
+									value={report.no_hp}
+									action={
+										whatsappUrl && (
+											<a
+												href={whatsappUrl}
+												target="_blank"
+												rel="noopener noreferrer"
+												aria-label="Hubungi pelapor melalui WhatsApp"
+												title="Hubungi pelapor melalui WhatsApp"
+												className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-r-lg bg-green-600 px-2.5 text-xs font-semibold text-white hover:bg-green-700"
+											>
+												<Icon name="telephone" />
+												Hubungi Via WhatsApp
+											</a>
+										)
+									}
+								/>
+								{!whatsappUrl && (
+									<p className="mt-1 text-xs text-slate-500">
+										Nomor pelapor tidak valid untuk WhatsApp.
+									</p>
+								)}
+							</div>
 						</div>
 						<div className="rounded-lg bg-[#EFF5FF] px-3 py-2 text-[12px] leading-relaxed flex items-center text-slate-500 mb-5">
 							<Icon name="shield-check" className="mr-1.5 w-5 h-5 text-[#0B698B]" />
