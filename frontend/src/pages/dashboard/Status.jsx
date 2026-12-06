@@ -138,7 +138,8 @@ export default function Status() {
 	}
 
 	const content = isLoading ? (
-		<p className="rounded-xl border border-slate-100 bg-white p-6 text-sm text-slate-600" role="status">
+		<p className="rounded-xl border border-slate-100 bg-white p-6 text-sm text-slate-600 flex items-center gap-2" role="status">
+			<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
 			Memuat status laporan...
 		</p>
 	) : errorMessage ? (

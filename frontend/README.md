@@ -91,7 +91,11 @@ Contoh file `.env`:
 VITE_API_URL=http://localhost:3000/api
 ```
 
-Pemanggilan HTTP menggunakan instance di `src/api/axiosConfig.js`. Instance tersebut mengirim token Bearer dari `localStorage` (`token` atau `accessToken`) dan menghapus token serta memancarkan event `auth:unauthorized` saat menerima respons 401.
+Pemanggilan HTTP menggunakan instance di `src/api/axiosConfig.js`. GET JSON pada service menggunakan `getCached`, yang menyimpan data dan ETag di memori selama 60 detik secara default, mengirim `If-None-Match` saat revalidasi, serta memakai data tersimpan jika server mengembalikan 304. Artikel edukasi publik menggunakan TTL 5 menit, sedangkan daftar/detail laporan admin 12 detik. Gunakan `getCached(url, { revalidate: true })` untuk memaksa revalidasi atau `getCached(url, { ttl: 60_000 })` untuk mengatur TTL dalam milidetik; `invalidateCache()` membersihkan cache setelah mutasi, dan cache juga dibersihkan saat logout/login atau respons 401. Cache hanya bekerja untuk endpoint yang mengirim ETag.
+
+Gambar dan media tidak masuk cache React. Browser mengelolanya lewat URL dan header HTTP: gambar artikel publik menggunakan `Cache-Control: public, max-age=86400`, `ETag`, dan `Last-Modified`; URL gambar artikel membawa versi berbasis file agar berubah saat thumbnail diganti. Foto bukti rahasia menggunakan `Cache-Control: private, no-store`. Mutasi API yang berhasil memperbarui satu versi ETag global; observer model artikel, kategori, dan penulis juga memperbarui versi endpoint edukasi publik. Proses di luar rute API/observer (misalnya bulk update) perlu memanggil `App\Support\ApiEtagVersion::invalidate()` dan `App\Support\PublicArticleEtagVersion::invalidate()` setelah mengubah data yang relevan.
+
+Untuk akses lintas origin, backend Laravel perlu mengizinkan origin frontend melalui `FRONTEND_URL`; header `ETag` dan `Last-Modified` telah ditambahkan ke `exposed_headers` CORS agar Axios dapat membacanya.
 
 Data contoh dan fungsi pemanggilan dikelompokkan di `src/services/`. Setiap service domain memiliki `USE_MOCK = true`; mode mock mengembalikan data yang sama seperti sebelumnya dengan jeda 500 ms, sementara komponen tetap merender data awal agar tidak menampilkan loading baru. Saat endpoint backend siap, ubah flag `USE_MOCK` pada service yang digunakan menjadi `false` dan sesuaikan path endpoint jika kontrak backend berbeda.
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Artikel;
 use App\Support\ApiResponse;
+use App\Support\MediaResponse;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -34,17 +35,14 @@ class ArtikelController extends Controller
         ], 'Artikel publik berhasil diambil.');
     }
 
-    public function publicImage(int $article): StreamedResponse
+    public function publicImage(Request $request, int $article): StreamedResponse
     {
         $article = Artikel::query()
             ->where('is_public', true)
             ->findOrFail($article);
-        $disk = Storage::disk('local');
-        abort_unless($disk->exists($article->file_foto), 404, 'Thumbnail artikel tidak ditemukan.');
+        abort_unless(Storage::disk('local')->exists($article->file_foto), 404, 'Thumbnail artikel tidak ditemukan.');
 
-        return $disk->response($article->file_foto, null, [
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        return MediaResponse::fromLocalDisk($request, $article->file_foto, public: true);
     }
 
     public function publicShow(int $article): JsonResponse
@@ -98,12 +96,9 @@ class ArtikelController extends Controller
     {
         $this->authorizeManager($request);
         $article = $this->visibleArticles($request)->findOrFail($article);
-        $disk = Storage::disk('local');
-        abort_unless($disk->exists($article->file_foto), 404, 'Thumbnail artikel tidak ditemukan.');
+        abort_unless(Storage::disk('local')->exists($article->file_foto), 404, 'Thumbnail artikel tidak ditemukan.');
 
-        return $disk->response($article->file_foto, null, [
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        return MediaResponse::fromLocalDisk($request, $article->file_foto);
     }
 
     public function store(Request $request): JsonResponse
@@ -271,7 +266,7 @@ class ArtikelController extends Controller
             'deskripsi' => $article->deskripsi,
             'visibility' => $article->is_public ? 'publik' : 'privasi',
             'tanggal_upload' => $article->tanggal_upload?->toIso8601String(),
-            'image_url' => '/articles/'.$article->id_artikel.'/image',
+            'image_url' => $this->imageUrl($article),
         ];
     }
 
@@ -284,7 +279,14 @@ class ArtikelController extends Controller
             'penulis' => $article->penulis?->name ?: $article->penulis?->username,
             'deskripsi' => $article->deskripsi,
             'tanggal_upload' => $article->tanggal_upload?->toIso8601String(),
-            'image_url' => '/public/articles/'.$article->id_artikel.'/image',
+            'image_url' => $this->imageUrl($article, public: true),
         ];
+    }
+
+    private function imageUrl(Artikel $article, bool $public = false): string
+    {
+        $path = $public ? '/public/articles/' : '/articles/';
+
+        return $path.$article->id_artikel.'/image?v='.substr(hash('sha256', $article->file_foto), 0, 16);
     }
 }

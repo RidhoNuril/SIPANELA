@@ -1,4 +1,4 @@
-import api from '../api/axiosConfig.js';
+import api, { getCached } from '../api/axiosConfig.js';
 import DOMPurify from 'dompurify';
 import { withMockDelay } from './mockUtils.js';
 import HeroImage1 from '../assets/images/hero_image1.jpg';
@@ -11,6 +11,8 @@ import ImageSymptomsCounseling from '../assets/images/edukasi-gejala-konseling.j
 import ImageSymptomsHealthCare from '../assets/images/edukasi-gejala-tenaga-kesehatan.jpg';
 import ImageImpactAcademic from '../assets/images/edukasi-dampak-akademik.jpg';
 import ImageImpactPeerSupport from '../assets/images/edukasi-dampak-dukungan-teman.jpg';
+
+const PUBLIC_ARTICLE_CACHE_TTL = 5 * 60 * 1000;
 
 export const PREVENTION_PILLARS = [
 	{
@@ -93,12 +95,12 @@ function mapEducationArticle(article) {
 }
 
 export function getEducationArticles() {
-	return api.get('/public/articles')
+	return getCached('/public/articles', { ttl: PUBLIC_ARTICLE_CACHE_TTL })
 		.then((response) => response.data.articles.map(mapEducationArticle));
 }
 
 export function getEducationArticle(id) {
-	return api.get(`/public/articles/${encodeURIComponent(id)}`)
+	return getCached(`/public/articles/${encodeURIComponent(id)}`, { ttl: PUBLIC_ARTICLE_CACHE_TTL })
 		.then((response) => mapEducationArticle(response.data.article));
 }
 

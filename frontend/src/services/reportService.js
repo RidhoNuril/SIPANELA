@@ -1,7 +1,8 @@
-import api from '../api/axiosConfig.js';
+import api, { getCached } from '../api/axiosConfig.js';
 import { withMockDelay } from './mockUtils.js';
 
-const USE_MOCK = false;
+const USE_MOCK = true;
+export const ADMIN_REPORT_CACHE_TTL = 12_000;
 
 export const INITIAL_REPORTS = [
 	{
@@ -95,15 +96,17 @@ export function getReportFormCategories() {
 }
 
 export function getIncomingReports() {
-	return api.get('/reports').then((response) => response.data.reports);
+	return getCached('/reports', { ttl: ADMIN_REPORT_CACHE_TTL })
+		.then((response) => response.data.reports);
 }
 
 export function getReportById(id) {
-	return api.get(`/reports/${encodeURIComponent(id)}`).then((response) => response.data.report);
+	return getCached(`/reports/${encodeURIComponent(id)}`, { ttl: ADMIN_REPORT_CACHE_TTL })
+		.then((response) => response.data.report);
 }
 
 export function getReportAssignees() {
-	return api.get('/reports/assignees').then((response) => response.data.users);
+	return getCached('/reports/assignees').then((response) => response.data.users);
 }
 
 export function createReport(report) {
@@ -119,7 +122,7 @@ export function createReport(report) {
 }
 
 export function getMyLatestReport() {
-	return api.get('/my-reports').then((response) => response.data);
+	return getCached('/my-reports').then((response) => response.data);
 }
 
 export function getReportEvidenceUrl(evidenceId) {
@@ -129,7 +132,14 @@ export function getReportEvidenceUrl(evidenceId) {
 export function getReportFilterCategories() {
 	return USE_MOCK
 		? withMockDelay(REPORT_FILTER_CATEGORIES)
-		: api.get('/reports/categories').then((response) => response.data);
+		: getCached('/reports/categories').then((response) => response.data);
+}
+
+
+export function getReportArchives() {
+	return USE_MOCK
+		? withMockDelay(REPORT_ARCHIVES)
+		: getCached('/reports/archives').then((response) => response.data);
 }
 
 export function updateReport(id, updates) {

@@ -1,23 +1,26 @@
-import api, { getCsrfCookie } from '../api/axiosConfig.js';
+import api, { getCached, getCsrfCookie, invalidateCache } from '../api/axiosConfig.js';
 
 export async function login(credentials) {
+	invalidateCache();
 	await getCsrfCookie();
 	const response = await api.post('/login', credentials);
 	return response.data;
 }
 
 export async function register(userData) {
+	invalidateCache();
 	await getCsrfCookie();
 	const response = await api.post('/register', userData);
 	return response.data;
 }
 
 export async function getCurrentUser() {
-	const response = await api.get('/user');
+	const response = await getCached('/user');
 	return response.data;
 }
 
 export async function logout() {
+	invalidateCache();
 	await getCsrfCookie();
 	const response = await api.post('/logout');
 	return response.data;

@@ -1,11 +1,11 @@
-import api from '../api/axiosConfig.js';
+import api, { getCached } from '../api/axiosConfig.js';
 
 export function getCategories() {
-	return api.get('/categories').then((response) => response.data.categories);
+	return getCached('/categories').then((response) => response.data.categories);
 }
 
 export function getCategoryById(id) {
-	return api.get(`/categories/${encodeURIComponent(id)}`).then((response) => response.data.category);
+	return getCached(`/categories/${encodeURIComponent(id)}`).then((response) => response.data.category);
 }
 
 export function createCategory(category) {

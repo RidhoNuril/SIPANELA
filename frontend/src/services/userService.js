@@ -1,11 +1,11 @@
-import api from '../api/axiosConfig.js';
+import api, { getCached } from '../api/axiosConfig.js';
 
 export function getUsers() {
-	return api.get('/users').then((response) => response.data.users);
+	return getCached('/users').then((response) => response.data.users);
 }
 
 export function getUserById(id) {
-	return api.get(`/users/${encodeURIComponent(id)}`).then((response) => response.data.user);
+	return getCached(`/users/${encodeURIComponent(id)}`).then((response) => response.data.user);
 }
 
 export function createUser(user) {

@@ -1,7 +1,7 @@
-import api from '../api/axiosConfig.js';
+import api, { getCached } from '../api/axiosConfig.js';
 
 export function getNotifications() {
-    return api.get('/notifications').then((response) => response.data);
+    return getCached('/notifications').then((response) => response.data);
 }
 
 export function markNotificationsAsRead() {

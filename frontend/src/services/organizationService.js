@@ -1,4 +1,4 @@
-import api from '../api/axiosConfig.js';
+import { getCached } from '../api/axiosConfig.js';
 import { withMockDelay } from './mockUtils.js';
 
 const USE_MOCK = true;
@@ -30,5 +30,5 @@ export const ORGANIZATION = {
 export function getOrganization() {
 	return USE_MOCK
 		? withMockDelay(ORGANIZATION)
-		: api.get('/organization').then((response) => response.data);
+		: getCached('/organization').then((response) => response.data);
 }

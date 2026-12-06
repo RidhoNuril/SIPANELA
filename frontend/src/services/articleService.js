@@ -1,4 +1,4 @@
-import api from '../api/axiosConfig.js';
+import api, { getCached } from '../api/axiosConfig.js';
 import { getCategories } from './categoryService.js';
 
 function mapArticle(article) {
@@ -31,7 +31,7 @@ function toFormData(article) {
 }
 
 export function getArticles() {
-	return api.get('/articles')
+	return getCached('/articles')
 		.then((response) => response.data.articles.map(mapArticle));
 }
 
@@ -44,7 +44,7 @@ export function getArticleFormCategories() {
 }
 
 export function getArticleById(id) {
-	return api.get(`/articles/${encodeURIComponent(id)}`)
+	return getCached(`/articles/${encodeURIComponent(id)}`)
 		.then((response) => mapArticle(response.data.article));
 }
 

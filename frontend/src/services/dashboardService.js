@@ -1,15 +1,17 @@
-import api from '../api/axiosConfig.js';
+import { getCached } from '../api/axiosConfig.js';
+import { ADMIN_REPORT_CACHE_TTL } from './reportService.js';
 
 export const DASHBOARD_PERIODS = ['Mingguan', 'Bulanan', 'Tahunan'];
 
 const activeStatuses = new Set(['menunggu', 'diverifikasi', 'investigasi']);
 
 export function getDashboardReports() {
-	return api.get('/reports').then((response) => response.data.reports || []);
+	return getCached('/reports', { ttl: ADMIN_REPORT_CACHE_TTL })
+		.then((response) => response.data.reports || []);
 }
 
 export function getDashboardAssignees() {
-	return api.get('/reports/assignees').then((response) => response.data.users || []);
+	return getCached('/reports/assignees').then((response) => response.data.users || []);
 }
 
 export function buildDashboardData(reports, period, now = new Date()) {

@@ -9,6 +9,7 @@ use App\Models\Laporan;
 use App\Models\Notifikasi;
 use App\Models\User;
 use App\Support\ApiResponse;
+use App\Support\MediaResponse;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -192,12 +193,9 @@ class ReportController extends Controller
             })
             ->firstOrFail();
 
-        $disk = Storage::disk('local');
-        abort_unless($disk->exists($file->file_path), 404);
+        abort_unless(Storage::disk('local')->exists($file->file_path), 404);
 
-        return $disk->response($file->file_path, null, [
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        return MediaResponse::fromLocalDisk($request, $file->file_path, noStore: true);
     }
 
     public function store(Request $request): JsonResponse

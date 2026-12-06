@@ -380,10 +380,13 @@ function Dashboard() {
 									</span>
 								</div>
 								<div className="mt-2 text-[26px] font-extrabold leading-none text-[#17314D]">{stat.value}</div>
-								<p className={`mt-2 text-[12px] font-semibold ${stat.noteClass}`}>
+								<p className={`mt-2 text-[12px] font-semibold flex items-center gap-2 ${stat.noteClass}`}>
 									{stat.label === 'TOTAL ADUAN' && <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#315EAF]" />}
+									{isLoadingReporterData && (
+										<span className="h-4 w-4 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
+									)}
 									{isLoadingReporterData
-										? 'Memuat data akun...'
+										? 'Memuat data...'
 										: stat.label === 'DALAM PROSES' && latestReport
 											? `Tahap ${latestReport.status}`
 											: stat.label === 'TOTAL ADUAN' && latestReport

@@ -71,11 +71,19 @@ class MyReportApiTest extends TestCase
         $report = $this->createReport($user, $jenis, '2026-11-29 18:00:00');
         $evidence = $this->createEvidence($report);
 
-        $this->actingAs($user, 'web')
+        $response = $this->actingAs($user, 'web')
             ->get('/api/my-reports/evidence/'.$evidence->id_bukti)
             ->assertOk()
             ->assertHeader('content-type', 'image/jpeg')
             ->assertHeader('x-content-type-options', 'nosniff');
+        $this->assertStringContainsString('private', $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+
+        $this->actingAs($user, 'web')
+            ->get('/api/my-reports/evidence/'.$evidence->id_bukti, [
+                'If-None-Match' => $response->headers->get('ETag'),
+            ])
+            ->assertOk();
     }
 
     public function test_user_cannot_read_another_users_evidence(): void
