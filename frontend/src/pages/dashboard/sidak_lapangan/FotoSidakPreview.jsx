@@ -129,7 +129,10 @@ export default function FotoSidakPreview({ photos = [], buttonLabel = 'Lihat fot
 								) : failedRequest === requestKey ? (
 									<p className="text-sm text-white" role="alert">Foto gagal dimuat. Tutup lalu coba lagi.</p>
 								) : isLoading ? (
-									<p className="text-sm text-white" role="status">Memuat foto...</p>
+									<p className="text-sm text-white flex items-center gap-2" role="status">
+									<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
+										Memuat foto...
+									</p>
 								) : null}
 							</div>
 							{photos.length > 1 && (

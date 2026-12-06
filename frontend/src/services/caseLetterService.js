@@ -1,4 +1,4 @@
-import api from '../api/axiosConfig.js';
+import api, { getCached } from '../api/axiosConfig.js';
 
 function toFormData(letter, photoFiles = [], isUpdate = false) {
 	const formData = new FormData();
@@ -18,7 +18,7 @@ function toFormData(letter, photoFiles = [], isUpdate = false) {
 
 export function getCaseLetters(inspectionId) {
 	const config = inspectionId ? { params: { id_berita_acara: inspectionId } } : undefined;
-	return api.get('/case-letters', config).then((response) => response.data);
+	return getCached('/case-letters', config).then((response) => response.data);
 }
 
 export function createCaseLetter(letter, photoFiles = []) {

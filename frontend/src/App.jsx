@@ -36,68 +36,75 @@ const SUPERADMIN = ['superadmin'];
 const REPORTER = ['pelapor'];
 
 function protect(element, allowedRoles = ALL_ROLES) {
-  return <ProtectedRoute allowedRoles={allowedRoles}>{element}</ProtectedRoute>;
+	return <ProtectedRoute allowedRoles={allowedRoles}>{element}</ProtectedRoute>;
 }
 
 function protectLazy(element, allowedRoles) {
-  return (
-    <Suspense fallback={<p className="p-5 text-sm text-slate-600" role="status">Memuat formulir...</p>}>
-      {protect(element, allowedRoles)}
-    </Suspense>
-  );
+	return (
+		<Suspense fallback={
+			<>
+				<p className="p-5 text-sm text-slate-600 flex items-center gap-2" role="status">
+					<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
+					Memuat formulir...
+				</p>
+			</>
+		}>
+			{protect(element, allowedRoles)}
+		</Suspense>
+	);
 }
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+	const { pathname } = useLocation();
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  }, [pathname]);
+	useEffect(() => {
+		window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+	}, [pathname]);
 
-  return null;
+	return null;
 }
 
 export default function App() {
-  return (
-    <AuthProvider>
-      <BrowserRouter>
-        <ScrollToTop />
-        <Routes>
-          <Route path="/" element={<Beranda />} />
-          <Route path="/artikel" element={<Edukasi />} />
-          <Route path="/artikel/:id" element={<ArtikelDetail />} />
-          <Route path="/lapor" element={protect(<Lapor />)} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/lupa-password" element={<LupaPassword />} />
-          <Route path="/verifikasi-otp" element={<VerifikasiOtp />} />
-          <Route path="/password-baru" element={<PasswordBaru />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/tentang" element={<Tentang />} />
+	return (
+		<AuthProvider>
+			<BrowserRouter>
+				<ScrollToTop />
+				<Routes>
+					<Route path="/" element={<Beranda />} />
+					<Route path="/artikel" element={<Edukasi />} />
+					<Route path="/artikel/:id" element={<ArtikelDetail />} />
+					<Route path="/lapor" element={protect(<Lapor />)} />
+					<Route path="/login" element={<Login />} />
+					<Route path="/lupa-password" element={<LupaPassword />} />
+					<Route path="/verifikasi-otp" element={<VerifikasiOtp />} />
+					<Route path="/password-baru" element={<PasswordBaru />} />
+					<Route path="/register" element={<Register />} />
+					<Route path="/tentang" element={<Tentang />} />
 
-          <Route path="/dashboard" element={protect(<Dashboard />, ALL_ROLES)} />
-          <Route path="/dashboard/profil" element={protect(<Profil />)} />
-          <Route path="/dashboard/ubah-password" element={protect(<UbahPassword />)} />
-          <Route path="/dashboard/status" element={protect(<Status />, REPORTER)} />
-          <Route path="/dashboard/survey" element={protect(<SurveyKepuasan />, ALL_ROLES)} />
-          <Route path="/dashboard/survey/:ticketId" element={protect(<DetailSurveyKepuasan />, ALL_ROLES)} />
-          <Route path="/dashboard/laporan" element={protect(<LaporanMasuk />, ADMIN_AND_STAFF)} />
-          <Route path="/dashboard/laporan/:ticketId" element={protect(<DetailLaporanMasuk />, ADMIN_AND_STAFF)} />
-          <Route path="/dashboard/sidak-lapangan" element={protect(<SidakLapangan />, ADMIN_AND_STAFF)} />
-          <Route path="/dashboard/sidak-lapangan/tambah" element={protect(<FormSidakLapangan />, ADMIN_AND_STAFF)} />
-          <Route path="/dashboard/sidak-lapangan/:id/edit" element={protect(<FormSidakLapangan mode="edit" />, ADMIN_AND_STAFF)} />
-          <Route path="/dashboard/rekapitulasi" element={protect(<Rekapitulasi />, ADMIN_AND_STAFF)} />
-          <Route path="/dashboard/kategori" element={protect(<KelolaKategori />, SUPERADMIN)} />
-          <Route path="/dashboard/kategori/tambah" element={protect(<FormKategori />, SUPERADMIN)} />
-          <Route path="/dashboard/kategori/:id/edit" element={protect(<FormKategori mode="edit" />, SUPERADMIN)} />
-          <Route path="/dashboard/pengguna" element={protect(<KelolaPengguna />, SUPERADMIN)} />
-          <Route path="/dashboard/pengguna/tambah" element={protect(<FormPengguna mode="create" />, SUPERADMIN)} />
-          <Route path="/dashboard/pengguna/:id/edit" element={protect(<FormPengguna mode="edit" />, SUPERADMIN)} />
-          <Route path="/dashboard/artikel" element={protect(<KelolaArtikel />, ADMIN_AND_STAFF)} />
-          <Route path="/dashboard/artikel/tambah" element={protectLazy(<FormArtikel />, ADMIN_AND_STAFF)} />
-          <Route path="/dashboard/artikel/:id/edit" element={protectLazy(<FormArtikel mode="edit" />, ADMIN_AND_STAFF)} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
-  );
+					<Route path="/dashboard" element={protect(<Dashboard />, ALL_ROLES)} />
+					<Route path="/dashboard/profil" element={protect(<Profil />)} />
+					<Route path="/dashboard/ubah-password" element={protect(<UbahPassword />)} />
+					<Route path="/dashboard/status" element={protect(<Status />, REPORTER)} />
+					<Route path="/dashboard/survey" element={protect(<SurveyKepuasan />, ALL_ROLES)} />
+					<Route path="/dashboard/survey/:ticketId" element={protect(<DetailSurveyKepuasan />, ALL_ROLES)} />
+					<Route path="/dashboard/laporan" element={protect(<LaporanMasuk />, ADMIN_AND_STAFF)} />
+					<Route path="/dashboard/laporan/:ticketId" element={protect(<DetailLaporanMasuk />, ADMIN_AND_STAFF)} />
+					<Route path="/dashboard/sidak-lapangan" element={protect(<SidakLapangan />, ADMIN_AND_STAFF)} />
+					<Route path="/dashboard/sidak-lapangan/tambah" element={protect(<FormSidakLapangan />, ADMIN_AND_STAFF)} />
+					<Route path="/dashboard/sidak-lapangan/:id/edit" element={protect(<FormSidakLapangan mode="edit" />, ADMIN_AND_STAFF)} />
+					<Route path="/dashboard/rekapitulasi" element={protect(<Rekapitulasi />, ADMIN_AND_STAFF)} />
+					<Route path="/dashboard/kategori" element={protect(<KelolaKategori />, SUPERADMIN)} />
+					<Route path="/dashboard/kategori/tambah" element={protect(<FormKategori />, SUPERADMIN)} />
+					<Route path="/dashboard/kategori/:id/edit" element={protect(<FormKategori mode="edit" />, SUPERADMIN)} />
+					<Route path="/dashboard/pengguna" element={protect(<KelolaPengguna />, SUPERADMIN)} />
+					<Route path="/dashboard/pengguna/tambah" element={protect(<FormPengguna mode="create" />, SUPERADMIN)} />
+					<Route path="/dashboard/pengguna/:id/edit" element={protect(<FormPengguna mode="edit" />, SUPERADMIN)} />
+					<Route path="/dashboard/artikel" element={protect(<KelolaArtikel />, ADMIN_AND_STAFF)} />
+					<Route path="/dashboard/artikel/tambah" element={protectLazy(<FormArtikel />, ADMIN_AND_STAFF)} />
+					<Route path="/dashboard/artikel/:id/edit" element={protectLazy(<FormArtikel mode="edit" />, ADMIN_AND_STAFF)} />
+					<Route path="*" element={<Navigate to="/" replace />} />
+				</Routes>
+			</BrowserRouter>
+		</AuthProvider>
+	);
 }

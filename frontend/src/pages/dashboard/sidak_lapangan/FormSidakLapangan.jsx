@@ -264,7 +264,7 @@ export default function FormSidakLapangan({ mode = 'create' }) {
 	}
 
 	if (isLoading) {
-		return <DashboardLayout><p className="rounded-xl bg-white p-5 text-sm text-slate-600" role="status">Memuat formulir...</p></DashboardLayout>;
+		return <DashboardLayout><p className="rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status"><span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />Memuat formulir...</p></DashboardLayout>;
 	}
 
 	if (loadError) {

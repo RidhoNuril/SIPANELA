@@ -1,11 +1,11 @@
-import api from '../api/axiosConfig.js';
+import api, {getCached} from '../api/axiosConfig.js';
 
 export function getFieldInspections() {
-	return api.get('/field-inspections').then((response) => response.data.berita_acara);
+	return getCached('/field-inspections').then((response) => response.data.berita_acara);
 }
 
 export function getFieldInspectionById(id) {
-	return api.get(`/field-inspections/${encodeURIComponent(id)}`)
+	return getCached(`/field-inspections/${encodeURIComponent(id)}`)
 		.then((response) => response.data.berita_acara);
 }
 
