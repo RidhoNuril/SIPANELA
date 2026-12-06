@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const DEFAULT_CACHE_TTL = 60_000;
+const DEFAULT_CACHE_TTL = 300_000;
 const conditionalGetCache = new Map();
 let cacheGeneration = 0;
 

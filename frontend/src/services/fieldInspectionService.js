@@ -1,11 +1,12 @@
 import api, {getCached} from '../api/axiosConfig.js';
+import { ADMIN_REPORT_CACHE_TTL } from './reportService.js';
 
 export function getFieldInspections() {
-	return getCached('/field-inspections').then((response) => response.data.berita_acara);
+	return getCached('/field-inspections', { ttl: ADMIN_REPORT_CACHE_TTL }).then((response) => response.data.berita_acara);
 }
 
 export function getFieldInspectionById(id) {
-	return getCached(`/field-inspections/${encodeURIComponent(id)}`)
+	return getCached(`/field-inspections/${encodeURIComponent(id)}`, { ttl: ADMIN_REPORT_CACHE_TTL })
 		.then((response) => response.data.berita_acara);
 }
 
