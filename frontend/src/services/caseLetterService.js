@@ -21,11 +21,6 @@ export function getCaseLetters(inspectionId) {
 	return api.get('/case-letters', config).then((response) => response.data);
 }
 
-export function getNextLetterNumber(type) {
-	return api.get('/case-letters/next-number', { params: { jenis_surat: type } })
-		.then((response) => response.data);
-}
-
 export function createCaseLetter(letter, photoFiles = []) {
 	return api.post('/case-letters', toFormData(letter, photoFiles)).then((response) => response.data);
 }

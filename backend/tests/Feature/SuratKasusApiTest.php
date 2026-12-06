@@ -190,47 +190,6 @@ class SuratKasusApiTest extends TestCase
             ->assertJsonPath('data.surat.nomor_surat', '0001/BAP/SATGAS-AN/2026');
     }
 
-    public function test_bap_number_suggestion_uses_the_next_available_sequence(): void
-    {
-        $staff = User::factory()->create(['role' => 'superadmin']);
-        $report = $this->createReport($staff);
-        $inspection = $this->createInspection($report, $staff);
-        $year = now()->year;
-        SuratKasus::query()->create([
-            'id_berita_acara' => $inspection->id_berita_acara,
-            'id_pembuat' => $staff->getKey(),
-            'jenis_surat' => 'surat_berita_acara_pemeriksaan',
-            'nomor_surat' => sprintf('0007/BAP/SATGAS-AN/%d', $year),
-            'tanggal_surat' => $year.'-12-04',
-            'data_surat' => [
-                ...$this->validData('surat_berita_acara_pemeriksaan'),
-                'nomor_surat' => sprintf('0007/BAP/SATGAS-AN/%d', $year),
-            ],
-        ]);
-
-        $this->actingAs($staff, 'web')
-            ->getJson('/api/case-letters/next-number?jenis_surat=surat_berita_acara_pemeriksaan')
-            ->assertOk()
-            ->assertJsonPath('data.nomor_surat', sprintf('0008/BAP/SATGAS-AN/%d', $year));
-
-        SuratKasus::query()->create([
-            'id_berita_acara' => $inspection->id_berita_acara,
-            'id_pembuat' => $staff->getKey(),
-            'jenis_surat' => 'surat_pernyataan_wajib_lapor',
-            'nomor_surat' => sprintf('SPN/WL/%d/0002', $year),
-            'tanggal_surat' => $year.'-12-04',
-            'data_surat' => [
-                ...$this->validData('surat_pernyataan_wajib_lapor'),
-                'nomor_surat' => sprintf('SPN/WL/%d/0002', $year),
-            ],
-        ]);
-
-        $this->actingAs($staff, 'web')
-            ->getJson('/api/case-letters/next-number?jenis_surat=surat_pernyataan_wajib_lapor')
-            ->assertOk()
-            ->assertJsonPath('data.nomor_surat', sprintf('SPN/WL/%d/0003', $year));
-    }
-
     public function test_bap_number_is_unique_and_can_be_edited(): void
     {
         $staff = User::factory()->create(['role' => 'superadmin']);
@@ -436,10 +395,6 @@ class SuratKasusApiTest extends TestCase
         $this->actingAs($reporter, 'web')
             ->getJson('/api/case-letters')
             ->assertForbidden();
-
-        $this->actingAs($reporter, 'web')
-            ->getJson('/api/case-letters/next-number?jenis_surat=surat_berita_acara_pemeriksaan')
-            ->assertForbidden();
     }
 
     public function test_case_letter_type_fields_are_validated(): void
@@ -585,6 +540,7 @@ class SuratKasusApiTest extends TestCase
                 'barang_bukti' => 'Tidak ada.',
                 'keterangan_singkat' => 'Keterangan hasil pemeriksaan.',
                 'pernyataan' => 'Terperiksa menjelaskan bahwa ...',
+                'penandatangan' => 'Petugas Contoh',
             ],
             'surat_pernyataan_wajib_lapor' => [
                 'nomor_surat' => 'SPN/WL/'.now()->year.'/0001',
@@ -592,6 +548,7 @@ class SuratKasusApiTest extends TestCase
                 'npm_prodi' => '22141101 / Agribisnis',
                 'hari_wajib_lapor' => 'Senin dan Kamis',
                 'waktu_wajib_lapor' => '09:00',
+                'penandatangan' => 'Petugas Contoh',
             ],
             default => [],
         };

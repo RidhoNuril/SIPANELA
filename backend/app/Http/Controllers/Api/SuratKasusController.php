@@ -32,10 +32,10 @@ class SuratKasusController extends Controller
     ];
 
     private const REQUIRED_FIELDS = [
-        'surat_peringatan' => ['pihak_terkait', 'tingkat_peringatan', 'tindakan_perbaikan', 'isi_surat', 'penandatangan'],
-        'surat_panggilan_klarifikasi' => ['pihak_terkait', 'alasan_pemanggilan', 'tanggal_agenda', 'waktu_agenda', 'lokasi_agenda', 'isi_surat', 'penandatangan'],
-        'surat_rujukan_konseling_rehab' => ['pihak_terkait', 'tujuan_rujukan', 'alamat_rujukan', 'catatan_rujukan', 'isi_surat', 'penandatangan'],
-        'surat_pemanggilan' => ['pihak_terkait', 'alasan_pemanggilan', 'tanggal_agenda', 'waktu_agenda', 'lokasi_agenda', 'isi_surat', 'penandatangan'],
+        'surat_peringatan' => ['nomor_surat', 'pihak_terkait', 'tingkat_peringatan', 'tindakan_perbaikan', 'isi_surat', 'penandatangan'],
+        'surat_panggilan_klarifikasi' => ['nomor_surat', 'pihak_terkait', 'alasan_pemanggilan', 'tanggal_agenda', 'waktu_agenda', 'lokasi_agenda', 'isi_surat', 'penandatangan'],
+        'surat_rujukan_konseling_rehab' => ['nomor_surat', 'pihak_terkait', 'tujuan_rujukan', 'alamat_rujukan', 'catatan_rujukan', 'isi_surat', 'penandatangan'],
+        'surat_pemanggilan' => ['nomor_surat', 'pihak_terkait', 'alasan_pemanggilan', 'tanggal_agenda', 'waktu_agenda', 'lokasi_agenda', 'isi_surat', 'penandatangan'],
         'surat_berita_acara_pemeriksaan' => ['nomor_surat', 'nama_mahasiswa', 'npm_prodi', 'kategori_temuan', 'waktu_tempat_kejadian', 'keterangan_singkat', 'pernyataan', 'penandatangan'],
         'surat_pernyataan_wajib_lapor' => ['nomor_surat', 'nama_mahasiswa', 'npm_prodi', 'hari_wajib_lapor', 'waktu_wajib_lapor', 'penandatangan'],
     ];
@@ -66,40 +66,6 @@ class SuratKasusController extends Controller
         return ApiResponse::success([
             'surat' => $letters->map(fn (SuratKasus $letter): array => $this->payload($letter)),
         ], 'Arsip surat kasus berhasil diambil.');
-    }
-
-    public function nextLetterNumber(Request $request): JsonResponse
-    {
-        $this->authorizeStaff($request);
-        $validated = $request->validate([
-            'jenis_surat' => ['required', Rule::in([
-                'surat_berita_acara_pemeriksaan',
-                'surat_pernyataan_wajib_lapor',
-            ])],
-        ]);
-        $type = $validated['jenis_surat'];
-        $year = now()->year;
-        $pattern = $type === 'surat_berita_acara_pemeriksaan'
-            ? '/^(\d+)\/BAP\/SATGAS-AN\/'.$year.'$/'
-            : '/^SPN\/WL\/'.$year.'\/(\d+)$/';
-        $nextSequence = SuratKasus::query()
-            ->where('jenis_surat', $type)
-            ->pluck('nomor_surat')
-            ->map(function (?string $number) use ($pattern): int {
-                if ($number === null || preg_match($pattern, $number, $matches) !== 1) {
-                    return 0;
-                }
-
-                return (int) $matches[1];
-            })
-            ->max() + 1;
-        $number = $type === 'surat_berita_acara_pemeriksaan'
-            ? sprintf('%04d/BAP/SATGAS-AN/%d', $nextSequence, $year)
-            : sprintf('SPN/WL/%d/%04d', $year, $nextSequence);
-
-        return ApiResponse::success([
-            'nomor_surat' => $number,
-        ], 'Nomor surat berikutnya berhasil disiapkan.');
     }
 
     public function show(Request $request, int $letter): JsonResponse

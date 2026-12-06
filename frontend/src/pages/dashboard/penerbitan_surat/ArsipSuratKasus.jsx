@@ -123,11 +123,11 @@ export default function ArsipSuratKasus({ inspectionId, onEdit, onDeleted }) {
 									<div className="mb-2">
 										<h4 className="mt-2 wrap-break-words text-sm font-bold text-[#163B5B]">{letter.nomor_surat}</h4>
 										<dl className="mt-4 mb-3 grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-xs">
-											<dt className="text-slate-500">Pihak Terlapor</dt>
+											<dt className="text-slate-500">Nama Terlapor</dt>
 											<dd className="truncate font-medium text-slate-700" title={data.pihak_terkait || data.nama_mahasiswa}>
 												{data.nama_mahasiswa || data.pihak_terkait || '-'}
 											</dd>
-											<dt className="text-slate-500">Npm / Prodi</dt>
+											<dt className="text-slate-500">NPM / NIP</dt>
 											<dd className="truncate text-slate-700" title={data.npm_prodi}>{data.npm_prodi || '-'}</dd>
 											{type.value == "surat_pernyataan_wajib_lapor" && (
 												<>

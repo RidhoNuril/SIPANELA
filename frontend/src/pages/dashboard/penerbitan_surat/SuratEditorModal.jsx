@@ -4,7 +4,6 @@ import Toast from '../../../components/common/Toast.jsx';
 import {
 	createCaseLetter,
 	getCaseLetters,
-	getNextLetterNumber,
 	updateCaseLetter,
 } from '../../../services/caseLetterService.js';
 import ArsipSuratKasus from './ArsipSuratKasus.jsx';
@@ -27,6 +26,17 @@ function inspectionDateTime(inspection) {
 	return [date, inspection?.waktu_sidak, inspection?.lokasi_sidak].filter(Boolean).join(', ');
 }
 
+function getDefaultLetterNumber(type) {
+	const year = new Date().getFullYear();
+	if (type === BAP_TYPE) return `0001/BAP/SATGAS-AN/${year}`;
+	if (type === 'surat_pernyataan_wajib_lapor') return `0001/SPWL/SATGAS-AN/${year}`;
+	if (type === 'surat_pemanggilan') return `0001/SPO/SATGAS-AN/${year}`;
+	if (type === 'surat_rujukan_konseling_rehab') return `0001/SRK/SATGAS-AN/${year}`;
+	if (type === 'surat_panggilan_klarifikasi') return `0001/SPK/SATGAS-AN/${year}`;
+	if (type === 'surat_peringatan') return `0001/SP/SATGAS-AN/${year}`;
+	return '';
+}
+
 function getPrefilledData(type, inspection) {
 	const name = inspection?.pihak_ditemui ?? '';
 	const description = inspection?.uraian_temuan ?? '';
@@ -37,6 +47,7 @@ function getPrefilledData(type, inspection) {
 		? `${inspection.tingkat_pelanggaran[0].toLocaleUpperCase('id-ID')}${inspection.tingkat_pelanggaran.slice(1)}`
 		: '';
 	const values = {
+		nomor_surat: '0001/SP/SATGAS-AN/2026',
 		pihak_terkait: name,
 		nama_mahasiswa: name,
 		alasan_pemanggilan: description,
@@ -49,6 +60,7 @@ function getPrefilledData(type, inspection) {
 		kategori_temuan: category,
 		waktu_tempat_kejadian: inspectionDateTime(inspection),
 		barang_bukti: evidence,
+		penandatangan: 'Ketua Satgas'
 	};
 
 	return Object.fromEntries(
@@ -107,7 +119,6 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 	const isEditing = Boolean(editingLetter);
 	const [type, setType] = useState(CASE_LETTER_TYPES[0].value);
 	const typeRef = useRef(CASE_LETTER_TYPES[0].value);
-	const numberRequestRef = useRef(0);
 	const [date, setDate] = useState(localDate());
 	const [data, setData] = useState(() => getPrefilledData(CASE_LETTER_TYPES[0].value, inspection));
 	const [errors, setErrors] = useState({});
@@ -118,7 +129,6 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 	const [selectedExistingPhotoIds, setSelectedExistingPhotoIds] = useState([]);
 	const [newEvidencePhotos, setNewEvidencePhotos] = useState([]);
 	const [isSaving, setIsSaving] = useState(false);
-	const [isNumberLoading, setIsNumberLoading] = useState(false);
 	const [toast, setToast] = useState(null);
 	const [issuedLetters, setIssuedLetters] = useState([]);
 	const [loadedInspectionId, setLoadedInspectionId] = useState(null);
@@ -145,37 +155,18 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 			|| field.startsWith('foto_bukti_upload')
 		))?.[1];
 
-	const selectLetterType = useCallback((nextType, preserveCurrentData = true, autoFillNumber = true) => {
+	const selectLetterType = useCallback((nextType, preserveCurrentData = true) => {
 		const typeChanged = typeRef.current !== nextType;
 		const hasNumberField = getCaseLetterFields(nextType).some((field) => field.name === 'nomor_surat');
-		const requestId = numberRequestRef.current + 1;
-		numberRequestRef.current = requestId;
-		setIsNumberLoading(hasNumberField && autoFillNumber);
 		typeRef.current = nextType;
 		setType(nextType);
 		setData((current) => ({
 			...getPrefilledData(nextType, inspection),
 			...(preserveCurrentData ? current : {}),
-			...(typeChanged && hasNumberField ? { nomor_surat: '' } : {}),
+			...(typeChanged && hasNumberField && preserveCurrentData
+				? { nomor_surat: getDefaultLetterNumber(nextType) }
+				: {}),
 		}));
-		if (hasNumberField && autoFillNumber) {
-			getNextLetterNumber(nextType)
-				.then(({ nomor_surat: number }) => {
-					if (numberRequestRef.current !== requestId || typeRef.current !== nextType) return;
-					setData((current) => current.nomor_surat ? current : { ...current, nomor_surat: number });
-				})
-				.catch((error) => {
-					if (numberRequestRef.current !== requestId || typeRef.current !== nextType) return;
-					setToast({
-						type: 'error',
-						title: 'Nomor surat gagal diisi otomatis',
-						message: error.response?.data?.message || 'Silakan isi nomor surat secara manual.',
-					});
-				})
-				.finally(() => {
-					if (numberRequestRef.current === requestId) setIsNumberLoading(false);
-				});
-		}
 	}, [inspection]);
 
 	useEffect(() => {
@@ -236,7 +227,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 
 	function startEditingLetter(letterToEdit) {
 		setEditingLetter(letterToEdit);
-		selectLetterType(letterToEdit.jenis_surat, false, false);
+		selectLetterType(letterToEdit.jenis_surat, false);
 		setDate(letterToEdit.tanggal_surat);
 		setData({
 			...letterToEdit.data_surat,
@@ -383,7 +374,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 				className="m-auto max-h-[92vh] w-[calc(100%-1rem)] max-w-4xl overflow-hidden rounded-2xl border-0 bg-transparent p-0 text-[#163B5B] shadow-2xl backdrop:bg-[#082b49]/55 sm:w-[calc(100%-2rem)]"
 			>
 				<div
-					aria-busy={isAvailabilityLoading || isNumberLoading || isSaving}
+					aria-busy={isAvailabilityLoading || isSaving}
 					className="flex max-h-[92vh] flex-col overflow-hidden rounded-2xl bg-white"
 				>
 					<header className="flex items-start justify-between gap-4 border-b border-slate-100 bg-[#EFF5FF] px-5 py-4 sm:px-7">
@@ -713,7 +704,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 								{errors.id_berita_acara && <p className="text-sm text-rose-700" role="alert">{errors.id_berita_acara}</p>}
 
 								{/* Loading form */}
-								{(isAvailabilityLoading || isNumberLoading) && (
+								{isAvailabilityLoading && (
 									<div
 										className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-white/85 px-6 text-center backdrop-blur-[5px]"
 										role="status"
@@ -721,9 +712,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 									>
 										<span className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
 										<span className="text-sm font-semibold text-[#163B5B]">
-											{isAvailabilityLoading
-												? 'Memuat informasi surat dan memeriksa jenis yang tersedia...'
-												: 'Menyiapkan nomor surat...'}
+											Memuat informasi surat dan memeriksa jenis yang tersedia...
 										</span>
 									</div>
 								)}

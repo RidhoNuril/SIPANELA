@@ -42,7 +42,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/field-inspections/{inspection}', [BeritaAcaraSidakController::class, 'update'])->whereNumber('inspection');
     Route::delete('/field-inspections/{inspection}', [BeritaAcaraSidakController::class, 'destroy'])->whereNumber('inspection');
     Route::get('/case-letters', [SuratKasusController::class, 'index']);
-    Route::get('/case-letters/next-number', [SuratKasusController::class, 'nextLetterNumber']);
     Route::post('/case-letters', [SuratKasusController::class, 'store']);
     Route::get('/case-letters/{letter}/photos/{photo}', [SuratKasusController::class, 'showPhoto'])
         ->whereNumber(['letter', 'photo'])
