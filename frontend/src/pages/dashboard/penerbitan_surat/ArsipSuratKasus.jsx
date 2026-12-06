@@ -98,81 +98,113 @@ export default function ArsipSuratKasus({ inspectionId, onEdit, onDeleted }) {
 					</button>
 				</div>
 			) : isLoading ? (
-				<p className="rounded-xl bg-white p-5 text-sm text-slate-600" role="status">Memuat arsip surat...</p>
+				<div className="flex items-center gap-3">
+					<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
+					<p className="rounded-xl bg-white text-sm text-slate-600" role="status">Memuat arsip surat...</p>
+				</div>
 			) : letters.length ? (
 				<div className="grid gap-4 lg:grid-cols-2">
 					{letters.map((letter) => {
 						const type = getCaseLetterType(letter.jenis_surat);
+						// ambil data surat
 						const data = letter.data_surat ?? {};
 						return (
-							<article key={letter.id_surat} className="flex flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-								<div className="flex items-start justify-between gap-3">
+							<article key={letter.id_surat} className="flex flex-col rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm">
+								<div className="flex items-center flex-wrap justify-between gap-3 bg-[#0B3C65] py-3 px-6">
 									<div className="min-w-0">
-										<span className="inline-flex rounded-full bg-[#EFF5FF] px-2.5 py-1 text-[11px] font-semibold text-[#0B3C65]">
+										<span className="inline-flex text-sm font-semibold text-white">
 											{type.label}
 										</span>
-										<h4 className="mt-2 wrap-break-words text-sm font-bold text-[#163B5B]">{letter.nomor_surat}</h4>
 									</div>
-									<span className="shrink-0 text-xs text-slate-500">{formatDate(letter.tanggal_surat)}</span>
+									<span className="shrink-0 text-xs text-white">{formatDate(letter.tanggal_surat)}</span>
 								</div>
 
-								<dl className="mt-4 mb-3 grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-xs">
-									<dt className="text-slate-500">Pihak Terlapor</dt>
-									<dd className="truncate font-medium text-slate-700" title={data.pihak_terkait || data.nama_mahasiswa}>
-										{data.nama_mahasiswa || '-'}
-									</dd>
-									<dt className="text-slate-500">Npm / Prodi</dt>
-									<dd className="truncate text-slate-700" title={data.npm_prodi}>{data.npm_prodi || '-'}</dd>
-									{data.waktu_tempat_kejadian && (
-										<>
-											<dt className="text-slate-500">Lokasi sidak</dt>
-											<dd className="truncate text-slate-700" title={data.waktu_tempat_kejadian}>{data.waktu_tempat_kejadian || '-'}</dd>
-											<dt className="text-slate-500">Kategori</dt>
-											<dd className="truncate text-slate-700" title={data.kategori_temuan}>{data.kategori_temuan || '-'}</dd>
-										</>
-									)}
-									{data.waktu_wajib_lapor && (
-										<>
-											<dt className="text-slate-500">Waktu wajib lapor</dt>
-											<dd className="truncate text-slate-700" title={data.waktu_wajib_lapor}>{data.hari_wajib_lapor + ', ' + data.waktu_wajib_lapor || '-'}</dd>
-										</>
-									)}
-									{data.perihal && (
-										<>
-											<dt className="text-slate-500">Perihal</dt>
-											<dd className="truncate text-slate-700" title={data.perihal}>{data.perihal}</dd>
-										</>
-									)}
-								</dl>
+								<div className="p-6 flex flex-col justify-between h-full">
+									<div className="mb-2">
+										<h4 className="mt-2 wrap-break-words text-sm font-bold text-[#163B5B]">{letter.nomor_surat}</h4>
+										<dl className="mt-4 mb-3 grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-xs">
+											<dt className="text-slate-500">Pihak Terlapor</dt>
+											<dd className="truncate font-medium text-slate-700" title={data.pihak_terkait || data.nama_mahasiswa}>
+												{data.nama_mahasiswa || data.pihak_terkait || '-'}
+											</dd>
+											<dt className="text-slate-500">Npm / Prodi</dt>
+											<dd className="truncate text-slate-700" title={data.npm_prodi}>{data.npm_prodi || '-'}</dd>
+											{type.value == "surat_pernyataan_wajib_lapor" && (
+												<>
+													<dt className="text-slate-500">Waktu wajib lapor</dt>
+													<dd className="truncate text-slate-700" title={data.waktu_wajib_lapor}>{data.hari_wajib_lapor + ', ' + data.waktu_wajib_lapor || '-'}</dd>
+												</>
+											)}
+											{type.value == "surat_berita_acara_pemeriksaan" && (
+												<>
+													<dt className="text-slate-500">Lokasi sidak</dt>
+													<dd className="truncate text-slate-700" title={data.waktu_tempat_kejadian}>{data.waktu_tempat_kejadian || '-'}</dd>
+													<dt className="text-slate-500">Kategori</dt>
+													<dd className="truncate text-slate-700" title={data.kategori_temuan}>{data.kategori_temuan || '-'}</dd>
+												</>
+											)}
+											{type.value == "surat_peringatan" && (
+												<>
+													<dt className="text-slate-500">Peringatan</dt>
+													<dd className="truncate text-slate-700" title={data.tingkat_peringatan}>{data.tingkat_peringatan || '-'}</dd>
+												</>
+											)}
+											{(type.value == "surat_panggilan_klarifikasi" || type.value == "surat_pemanggilan") && (
+												<>
+													<dt className="text-slate-500">
+														{(type.value == "surat_pemanggilan") ? "Waktu Panggilan" : 'Waktu Klarifikasi'}
+														</dt>
+													<dd className="truncate text-slate-700" title={data.tanggal_agenda}>
+														{formatDate(data.tanggal_agenda) + ', Pukul '  + data.waktu_agenda || '-'}
+													</dd>
+													<dt className="text-slate-500">
+														{(type.value == "surat_pemanggilan") ? "Lokasi Panggilan" : 'Lokasi Klarifikasi'}
+													</dt>
+													<dd className="truncate text-slate-700" title={data.lokasi_agenda}>
+														{ data.lokasi_agenda || '-'}
+													</dd>
+												</>
+											)}
+											{type.value == "surat_rujukan_konseling_rehab" && (
+												<>
+													<dt className="text-slate-500">Tempat Rehab</dt>
+													<dd className="truncate text-slate-700" title={data.tujuan_rujukan}>{data.tujuan_rujukan || '-'}</dd>
+													<dt className="text-slate-500">Alamat Rehab</dt>
+													<dd className="truncate text-slate-700" title={data.alamat_rujukan}>{data.alamat_rujukan || '-'}</dd>
+												</>
+											)}
+										</dl>
+									</div>
 
-								<div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
-									<div className="flex items-center gap-3">
+									<div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
+										<div className="flex items-center gap-3">
+											<button
+												type="button"
+												onClick={() => onEdit(letter)}
+												className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B3C65] hover:underline"
+											>
+												<Icon name="pencil" />
+												Edit
+											</button>
+											<button
+												type="button"
+												disabled={deletingId === letter.id_surat}
+												onClick={() => setPendingDelete(letter)}
+												className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 hover:underline disabled:opacity-50"
+											>
+												<Icon name="trash" />
+												Hapus
+											</button>
+										</div>
 										<button
 											type="button"
-											onClick={() => onEdit(letter)}
-											className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B3C65] hover:underline"
+											onClick={() => handlePrint(letter)}
+											className="inline-flex items-center gap-2 rounded-lg bg-[#0B3C65] px-3 py-2 text-xs font-semibold text-white hover:bg-[#082F50]"
 										>
-											<Icon name="pencil" />
-											Edit
-										</button>
-										<button
-											type="button"
-											disabled={deletingId === letter.id_surat}
-											onClick={() => setPendingDelete(letter)}
-											className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 hover:underline disabled:opacity-50"
-										>
-											<Icon name="trash" />
-											Hapus
+											<Icon name="download" />
+											Unduh Surat
 										</button>
 									</div>
-									<button
-										type="button"
-										onClick={() => handlePrint(letter)}
-										className="inline-flex items-center gap-2 rounded-lg bg-[#0B3C65] px-3 py-2 text-xs font-semibold text-white hover:bg-[#082F50]"
-									>
-										<Icon name="download" />
-										Unduh Surat
-									</button>
 								</div>
 							</article>
 						);

@@ -142,12 +142,12 @@ function printBapLetter(documentWindow, letter) {
 					<div class="signature-cell">
 						<span>Tanda Tangan</span>
 						<div class="signature-space"></div>
-						<span class="signature-role">(Mahasiswa)</span>
+						<span class="signature-role">(${escapeHtml(data.nama_mahasiswa)})</span>
 					</div>
 					<div class="signature-cell">
 						<span>Mengetahui,</span>
 						<div class="signature-space"></div>
-						<span class="signature-role">(Pemeriksa/Bidang Organisasi)</span>
+						<span class="signature-role">(${escapeHtml(data.penandatangan)})</span>
 					</div>
 				</div>
 				<script>window.onload=()=>window.print()</script>
@@ -209,7 +209,7 @@ function printWajibLaporLetter(documentWindow, letter) {
 					<div class="signature-cell">
 						<span>Mengetahui,</span>
 						<div class="signature-space"></div>
-						<span class="signature-role">(Ketua Satgas)</span>
+						<span class="signature-role">(${escapeHtml(data.penandatangan)})</span>
 					</div>
 				</div>
 				</section>

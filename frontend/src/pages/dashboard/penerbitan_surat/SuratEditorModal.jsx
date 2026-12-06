@@ -118,6 +118,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 	const [selectedExistingPhotoIds, setSelectedExistingPhotoIds] = useState([]);
 	const [newEvidencePhotos, setNewEvidencePhotos] = useState([]);
 	const [isSaving, setIsSaving] = useState(false);
+	const [isNumberLoading, setIsNumberLoading] = useState(false);
 	const [toast, setToast] = useState(null);
 	const [issuedLetters, setIssuedLetters] = useState([]);
 	const [loadedInspectionId, setLoadedInspectionId] = useState(null);
@@ -149,6 +150,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 		const hasNumberField = getCaseLetterFields(nextType).some((field) => field.name === 'nomor_surat');
 		const requestId = numberRequestRef.current + 1;
 		numberRequestRef.current = requestId;
+		setIsNumberLoading(hasNumberField && autoFillNumber);
 		typeRef.current = nextType;
 		setType(nextType);
 		setData((current) => ({
@@ -169,6 +171,9 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 						title: 'Nomor surat gagal diisi otomatis',
 						message: error.response?.data?.message || 'Silakan isi nomor surat secara manual.',
 					});
+				})
+				.finally(() => {
+					if (numberRequestRef.current === requestId) setIsNumberLoading(false);
 				});
 		}
 	}, [inspection]);
@@ -377,7 +382,10 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 				}}
 				className="m-auto max-h-[92vh] w-[calc(100%-1rem)] max-w-4xl overflow-hidden rounded-2xl border-0 bg-transparent p-0 text-[#163B5B] shadow-2xl backdrop:bg-[#082b49]/55 sm:w-[calc(100%-2rem)]"
 			>
-				<div className="flex max-h-[92vh] flex-col overflow-hidden rounded-2xl bg-white">
+				<div
+					aria-busy={isAvailabilityLoading || isNumberLoading || isSaving}
+					className="flex max-h-[92vh] flex-col overflow-hidden rounded-2xl bg-white"
+				>
 					<header className="flex items-start justify-between gap-4 border-b border-slate-100 bg-[#EFF5FF] px-5 py-4 sm:px-7">
 						<div className="flex items-start gap-3">
 							<span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#0B3C65]">
@@ -417,7 +425,12 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 						</button>
 						<button
 							type="button"
-							onClick={() => setActiveView('archive')}
+							onClick={() => {
+								setActiveView('archive')
+								if (isEditing) {
+									resetForm();
+								}
+							}}
 							aria-current={isArchiveVisible ? 'page' : undefined}
 							className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${isArchiveVisible
 									? 'bg-[#0B3C65] text-white'
@@ -440,14 +453,14 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 						</div>
 					) : (
 						<form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-							<div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-7">
+							<div className="relative min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-7">
 								
 								{/* Pilihan template surat tidak muncul jika proses edit */}
 								{!isEditing && (
 									<section className="rounded-xl border border-slate-100 p-4 sm:p-5">
-										<div className="mb-4 flex justify-between flex-wrap">
+										<div className="mb-5 flex justify-between flex-wrap">
 											<div>
-												<h3 className="font-bold text-[#163B5B]">Jenis dan Identitas Surat</h3>
+												<h3 className="font-bold text-[#163B5B] text-lg">Jenis dan Identitas Surat</h3>
 												<p className="mt-1 text-xs text-slate-500">Nomor surat dibuat otomatis setelah surat disimpan.</p>
 											</div>
 											<p className="mt-1 text-xs font-medium text-[#0B3C65]">
@@ -466,7 +479,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 														return (
 															<label
 																key={item.value}
-																className={`flex items-start gap-3 rounded-xl border p-3 transition-colors ${type === item.value
+																className={`flex items-start gap-3 rounded-xl border p-3 transition-colors ${(type === item.value && !isInspectionAtLimit)
 																		? 'border-[#0B3C65] bg-[#EFF5FF]'
 																		: 'border-slate-200 bg-white hover:border-sky-200 hover:bg-slate-50'
 																	}`}
@@ -475,7 +488,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 																	type="radio"
 																	name="jenis_surat"
 																	value={item.value}
-																	checked={type === item.value}
+																	checked={type === item.value && !isInspectionAtLimit}
 																	disabled={
 																		isAlreadyIssued
 																		|| (availabilityUnknown && (!isEditing || item.value !== type))
@@ -508,8 +521,8 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 													</div>
 												)}
 												{!isEditing && isInspectionAtLimit && !isAvailabilityLoading && !availabilityError && (
-													<p className="mt-2 text-xs font-semibold text-amber-700" role="status">
-														Maksimal 6 surat sudah diterbitkan. Lakukan perubahan melalui arsip surat.
+													<p className="mt-4 text-xs font-semibold text-rose-700" role="status">
+														Maksimal 6 surat sudah diterbitkan. Lakukan perubahan atau penghapusan melalui arsip surat.
 													</p>
 												)}
 											</fieldset>
@@ -517,40 +530,37 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 									</section>
 								)}
 
-								<section className="rounded-xl border border-slate-100 p-4 sm:p-5">
-									<div className="mb-4">
-										<h3 className="font-bold text-[#163B5B]">Informasi Surat</h3>
-										<p className="mt-1 text-xs text-slate-500">Lengkapi field bertanda * untuk menerbitkan surat.</p>
-									</div>
-									<div className="mb-5">
-										<div className="rounded-lg bg-[#EFF5FF] px-3 py-2.5 text-sm text-slate-600">
-											<span className="block text-xs font-semibold text-[#163B5B]">Berita acara terkait</span>
-											<span className="mt-1 block">{inspection.lokasi_sidak ?? reportContext?.lokasi ?? 'Berita acara terhubung'}</span>
+								{/* Tampilkan form jika surat tidak limit atau sedang proses edit */}
+								{(!isInspectionAtLimit || isEditing) && (
+									<section className="rounded-xl border border-slate-100 p-4 sm:p-5">
+										<div className="mb-5">
+											<h3 className="font-bold text-[#163B5B] text-lg">{isEditing ? 'Edit' : ''} Informasi {currentType.label}</h3>
+											<p className="mt-1 text-xs text-amber-700">Beberapa input terisi otomatis, dapat diubah sebelum menerbitkan atau setelah diterbitkan.</p>
 										</div>
-									</div>
-									<div className="grid gap-4 sm:grid-cols-2">
-										<label className="block">
-											<span className="mb-1.5 block text-sm font-semibold text-[#163B5B]">Tanggal Surat</span>
-											<input
-												required
-												type="date"
-												value={date}
-												onChange={(event) => setDate(event.target.value)}
-												className={inputClass}
-											/>
-										</label>
-										{fields.map((field) => (
-											<div key={field.name} className={field.type === 'textarea' ? 'sm:col-span-2' : ''}>
-												<Field
-													field={field}
-													value={data[field.name]}
-													error={errors[`data_surat.${field.name}`]}
-													onChange={updateValue}
+										<div className="grid gap-4 sm:grid-cols-2">
+											<label className="block">
+												<span className="mb-1.5 block text-sm font-semibold text-[#163B5B]">Tanggal Surat<span className="text-rose-600"> *</span></span>
+												<input
+													required
+													type="date"
+													value={date}
+													onChange={(event) => setDate(event.target.value)}
+													className={inputClass}
 												/>
-											</div>
-										))}
-									</div>
-								</section>
+											</label>
+											{fields.map((field) => (
+												<div key={field.name} className={field.type === 'textarea' ? 'sm:col-span-2' : ''}>
+													<Field
+														field={field}
+														value={data[field.name]}
+														error={errors[`data_surat.${field.name}`]}
+														onChange={updateValue}
+													/>
+												</div>
+											))}
+										</div>
+									</section>
+								)}
 
 								{isBap && (
 									<section className="rounded-xl border border-slate-100 p-4 sm:p-5">
@@ -651,7 +661,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 																	onChange={() => toggleInspectionPhoto(photo.index)}
 																	className="h-4 w-4 accent-[#0B3C65]"
 																/>
-																<span>Gunakan kembali foto {photo.index + 1} dari berita acara</span>
+																<span>Gunakan foto {photo.index + 1} dari berita acara</span>
 															</label>
 														</li>
 													))}
@@ -701,6 +711,22 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 								)}
 
 								{errors.id_berita_acara && <p className="text-sm text-rose-700" role="alert">{errors.id_berita_acara}</p>}
+
+								{/* Loading form */}
+								{(isAvailabilityLoading || isNumberLoading) && (
+									<div
+										className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-white/85 px-6 text-center backdrop-blur-[5px]"
+										role="status"
+										aria-live="polite"
+									>
+										<span className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
+										<span className="text-sm font-semibold text-[#163B5B]">
+											{isAvailabilityLoading
+												? 'Memuat informasi surat dan memeriksa jenis yang tersedia...'
+												: 'Menyiapkan nomor surat...'}
+										</span>
+									</div>
+								)}
 							</div>
 
 							<footer className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-7">
@@ -727,7 +753,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 									}
 									className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0B3C65] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#082F50] disabled:cursor-not-allowed disabled:opacity-60"
 								>
-									<Icon name="file-check" />
+									<Icon name="mail" />
 									{isSaving ? 'Menyimpan...' : isEditing ? 'Simpan Perubahan' : `Terbitkan ${currentType.label}`}
 								</button>
 							</footer>

@@ -32,12 +32,12 @@ class SuratKasusController extends Controller
     ];
 
     private const REQUIRED_FIELDS = [
-        'surat_peringatan' => ['pihak_terkait', 'tingkat_peringatan', 'tindakan_perbaikan', 'isi_surat'],
-        'surat_panggilan_klarifikasi' => ['pihak_terkait', 'alasan_pemanggilan', 'tanggal_agenda', 'waktu_agenda', 'lokasi_agenda', 'isi_surat', 'penandatangan', 'jabatan_penandatangan'],
-        'surat_rujukan_konseling_rehab' => ['pihak_terkait', 'tujuan_rujukan', 'alamat_rujukan', 'catatan_rujukan', 'isi_surat', 'penandatangan', 'jabatan_penandatangan'],
-        'surat_pemanggilan' => ['pihak_terkait', 'alasan_pemanggilan', 'tanggal_agenda', 'waktu_agenda', 'lokasi_agenda', 'isi_surat', 'penandatangan', 'jabatan_penandatangan'],
-        'surat_berita_acara_pemeriksaan' => ['nomor_surat', 'nama_mahasiswa', 'npm_prodi', 'kategori_temuan', 'waktu_tempat_kejadian', 'keterangan_singkat', 'pernyataan'],
-        'surat_pernyataan_wajib_lapor' => ['nomor_surat', 'nama_mahasiswa', 'npm_prodi', 'hari_wajib_lapor', 'waktu_wajib_lapor'],
+        'surat_peringatan' => ['pihak_terkait', 'tingkat_peringatan', 'tindakan_perbaikan', 'isi_surat', 'penandatangan'],
+        'surat_panggilan_klarifikasi' => ['pihak_terkait', 'alasan_pemanggilan', 'tanggal_agenda', 'waktu_agenda', 'lokasi_agenda', 'isi_surat', 'penandatangan'],
+        'surat_rujukan_konseling_rehab' => ['pihak_terkait', 'tujuan_rujukan', 'alamat_rujukan', 'catatan_rujukan', 'isi_surat', 'penandatangan'],
+        'surat_pemanggilan' => ['pihak_terkait', 'alasan_pemanggilan', 'tanggal_agenda', 'waktu_agenda', 'lokasi_agenda', 'isi_surat', 'penandatangan'],
+        'surat_berita_acara_pemeriksaan' => ['nomor_surat', 'nama_mahasiswa', 'npm_prodi', 'kategori_temuan', 'waktu_tempat_kejadian', 'keterangan_singkat', 'pernyataan', 'penandatangan'],
+        'surat_pernyataan_wajib_lapor' => ['nomor_surat', 'nama_mahasiswa', 'npm_prodi', 'hari_wajib_lapor', 'waktu_wajib_lapor', 'penandatangan'],
     ];
 
     public function index(Request $request): JsonResponse
