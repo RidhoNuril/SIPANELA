@@ -12,7 +12,7 @@ export default function ProtectedRoute({ allowedRoles, children }) {
 	const location = useLocation();
 
 	if (isLoading) {
-		return <div className="flex min-h-screen items-center justify-center">Memeriksa sesi...</div>;
+		return <div className="flex min-h-screen items-center justify-center gap-2"><span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" /> Memeriksa sesi...</div>;
 	}
 
 	if (authError) {

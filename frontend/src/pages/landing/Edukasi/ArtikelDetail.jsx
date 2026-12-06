@@ -66,7 +66,8 @@ export default function ArtikelDetail() {
                     </Link>
 
                     {isLoading ? (
-                        <p role="status" className="mt-7 rounded-xl bg-white p-5 text-sm text-slate-600">
+                        <p role="status" className="mt-7 rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2">
+					        <span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
                             Memuat artikel...
                         </p>
                     ) : loadError ? (

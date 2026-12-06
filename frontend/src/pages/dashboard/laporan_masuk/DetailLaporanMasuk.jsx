@@ -43,15 +43,10 @@ function getWhatsAppUrl(phone, reporterName) {
 
 	const message = `*SATGAS ANTI NARKOBA*
 *POLITEKNIK NEGERI LAMPUNG*
-----------------------------------------
 
 Yth. Saudara/i *${reporterName}*,
 
-Dengan hormat,
 Kami telah menerima laporan yang Saudara/i sampaikan. Untuk keperluan proses verifikasi dan tindak lanjut, kami memohon kesediaan Saudara/i untuk dimintai keterangan tambahan.
-
-• *Status:* Menunggu konfirmasi pelapor
-• *Jaminan:* Kerahasiaan identitas pelapor dilindungi sepenuhnya
 
 Silakan membalas pesan ini apabila Saudara/i bersedia untuk penjadwalan lebih lanjut. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.
 
@@ -118,6 +113,8 @@ export default function DetailLaporanMasuk() {
 	const [isSaving, setIsSaving] = useState(false);
 	const [errorMessage, setErrorMessage] = useState('');
 	const [toast, setToast] = useState(null);
+	const [selectedImage, setSelectedImage] = useState(null);
+	const [imageZoom, setImageZoom] = useState(1);
 	const whatsappUrl = report ? getWhatsAppUrl(report.no_hp, report.pelapor) : null;
 
 	useEffect(() => {
@@ -151,6 +148,17 @@ export default function DetailLaporanMasuk() {
 			isActive = false;
 		};
 	}, [isSuperAdmin, reportKey, ticketId]);
+
+	useEffect(() => {
+		if (!selectedImage) return;
+
+		const handleKeyDown = (event) => {
+			if (event.key === 'Escape') setSelectedImage(null);
+		};
+
+		window.addEventListener('keydown', handleKeyDown);
+		return () => window.removeEventListener('keydown', handleKeyDown);
+	}, [selectedImage]);
 
 	const handleSubmit = async (event) => {
 		event.preventDefault();
@@ -192,7 +200,10 @@ export default function DetailLaporanMasuk() {
 	return (
 		<DashboardLayout>
 			{isLoading ? (
-				<p className="text-sm text-slate-500">Memuat detail laporan...</p>
+				<p className="text-sm text-slate-500 flex items-center gap-2">
+					<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
+					Memuat detail laporan...
+				</p>
 			) : !report ? (
 				<div>
 					<p role="alert" className="mb-4 text-sm text-rose-600">
@@ -257,7 +268,7 @@ export default function DetailLaporanMasuk() {
 												className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-r-lg bg-green-600 px-2.5 text-xs font-semibold text-white hover:bg-green-700"
 											>
 												<Icon name="telephone" />
-												Hubungi Via WhatsApp
+												Hubungi
 											</a>
 										)
 									}
@@ -384,13 +395,26 @@ export default function DetailLaporanMasuk() {
 						{report.bukti_pendukung?.length ? (
 							<div className="grid gap-3 sm:grid-cols-2">
 								{report.bukti_pendukung.map((evidence, index) => (
-									<img
+									<button
 										key={evidence.id_bukti}
-										crossOrigin="use-credentials"
-										src={getReportEvidenceUrl(evidence.id_bukti)}
-										alt={`Bukti laporan ${index + 1}`}
-										className="max-h-72 w-full rounded-lg border border-slate-100 bg-slate-50 object-contain"
-									/>
+										type="button"
+										onClick={() => {
+											setSelectedImage({
+												src: getReportEvidenceUrl(evidence.id_bukti),
+												alt: `Bukti laporan ${index + 1}`,
+											});
+											setImageZoom(1);
+										}}
+										aria-label={`Lihat bukti laporan ${index + 1} dalam ukuran besar`}
+										className="flex max-h-72 w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-lg border border-slate-100 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500"
+									>
+										<img
+											crossOrigin="use-credentials"
+											src={getReportEvidenceUrl(evidence.id_bukti)}
+											alt={`Bukti laporan ${index + 1}`}
+											className="max-h-72 w-full object-contain"
+										/>
+									</button>
 								))}
 							</div>
 						) : (
@@ -419,6 +443,60 @@ export default function DetailLaporanMasuk() {
 			</footer>
 			</form>
 		</>
+		)}
+		{selectedImage && (
+			<div
+				role="presentation"
+				onClick={() => setSelectedImage(null)}
+				className="fixed inset-0 z-50 flex items-center justify-center overflow-auto bg-[#082b49]/50 p-4"
+			>
+				<div
+					role="dialog"
+					aria-modal="true"
+					aria-label="Pratinjau bukti foto"
+					onClick={(event) => event.stopPropagation()}
+					className="relative flex max-h-full max-w-full flex-col items-center gap-3"
+				>
+					<button
+						type="button"
+						onClick={() => setSelectedImage(null)}
+						aria-label="Tutup pratinjau foto"
+						className="absolute right-2 top-2 z-10 rounded-lg bg-black/40 p-2 text-white hover:bg-black/80 transition-colors"
+					>
+						<Icon name="x" />
+					</button>
+					<img
+						crossOrigin="use-credentials"
+						src={selectedImage.src}
+						alt={selectedImage.alt}
+						style={{ transform: `scale(${imageZoom})` }}
+						className="max-h-[calc(100vh-15rem)] max-w-[calc(100vw-2rem)] rounded-lg object-contain transition-transform"
+					/>
+					<div className="z-10 flex items-center gap-2 rounded-lg bg-white p-2 shadow-lg">
+						<button
+							type="button"
+							onClick={() => setImageZoom((zoom) => Math.max(1, zoom - 0.5))}
+							disabled={imageZoom <= 1}
+							aria-label="Perkecil foto"
+							className="rounded px-3 py-1 text-lg font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+						>
+							−
+						</button>
+						<span className="min-w-12 text-center text-sm text-slate-600">
+							{Math.round(imageZoom * 100)}%
+						</span>
+						<button
+							type="button"
+							onClick={() => setImageZoom((zoom) => Math.min(2, zoom + 0.5))}
+							disabled={imageZoom >= 2}
+							aria-label="Perbesar foto"
+							className="rounded px-3 py-1 text-lg font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+						>
+							+
+						</button>
+					</div>
+				</div>
+			</div>
 		)}
 		<Toast
 			isOpen={Boolean(toast)}
