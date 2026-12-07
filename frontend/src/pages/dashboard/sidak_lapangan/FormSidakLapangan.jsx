@@ -293,7 +293,7 @@ export default function FormSidakLapangan({ mode = 'create' }) {
 						<h2 className="mt-3 text-2xl font-bold tracking-tight text-[#0B3C65]">
 							{isEditing ? 'Edit Berita Acara Sidak' : 'Buat Berita Acara Sidak'}
 						</h2>
-						<p className="mt-1 text-sm text-slate-500">Pilih laporan jika sidak menindaklanjuti laporan masuk, atau biarkan kosong untuk sidak mandiri.</p>
+						<p className="mt-1 text-sm text-slate-600">Pilih laporan jika sidak menindaklanjuti laporan masuk, atau biarkan kosong untuk sidak mandiri.</p>
 					</div>
 					{isEditing && inspection && (
 						<button

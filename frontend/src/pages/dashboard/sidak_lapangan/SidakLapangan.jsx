@@ -101,7 +101,7 @@ export default function SidakLapangan() {
 			<div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
 				<div>
 					<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">Berita Acara Sidak</h2>
-					<p className="mt-1 text-sm text-gray-500">
+					<p className="mt-1 text-sm text-slate-600">
 						Kelola hasil sidak yang terkait laporan masuk maupun sidak mandiri.
 					</p>
 				</div>
