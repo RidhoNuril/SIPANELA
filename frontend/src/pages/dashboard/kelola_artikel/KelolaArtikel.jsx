@@ -112,7 +112,7 @@ export default function KelolaArtikel() {
 			<div className="flex flex-wrap items-center justify-between mb-6">
 				<div className="mb-6 lg:mb-0">
 					<h2 className="text-2xl font-bold text-[#0B3C65] tracking-tight">Kelola Artikel</h2>
-					<p className="text-sm text-gray-500 mt-1">Pengelolaan artikel edukasi di lingkungan kampus.</p>
+					<p className="text-sm text-slate-600 mt-1">Pengelolaan artikel edukasi di lingkungan kampus.</p>
 				</div>
 					<Link to="/dashboard/artikel/tambah" className="flex items-center px-4 py-3 bg-[#0B3C65] text-white rounded-xl text-sm font-medium hover:bg-[#0A2E4D] transition-colors">
 						<Icon name="plus-lg" className="me-2" /> Tambah Artikel Baru
@@ -124,7 +124,7 @@ export default function KelolaArtikel() {
 					{/* Card 1 */}
 					<div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-xs relative overflow-hidden flex flex-col justify-between">
 						<div className="flex justify-between items-start">
-							<span className="text-xs font-bold text-gray-400 tracking-wider">TOTAL ARTIKEL TERBIT</span>
+							<span className="text-xs font-bold text-gray-600 tracking-wider">TOTAL ARTIKEL TERBIT</span>
 							<div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600">
 								<Icon name="box-arrow-in-down" />
 							</div>
@@ -137,7 +137,7 @@ export default function KelolaArtikel() {
 					{/* Card 2 */}
 					<div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-xs relative overflow-hidden flex flex-col justify-between">
 						<div className="flex justify-between items-start">
-							<span className="text-xs font-bold text-gray-400 tracking-wider">DRAF ARTIKEL</span>
+							<span className="text-xs font-bold text-gray-600 tracking-wider">DRAF ARTIKEL</span>
 							<div className="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600">
 								<Icon name="check-circle-fill" />
 							</div>
@@ -150,7 +150,7 @@ export default function KelolaArtikel() {
 					{/* Card 3 */}
 					<div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-xs relative overflow-hidden flex flex-col justify-between">
 						<div className="flex justify-between items-start">
-							<span className="text-xs font-bold text-gray-400 tracking-wider">KATEGORI ARTIKEL</span>
+							<span className="text-xs font-bold text-gray-600 tracking-wider">KATEGORI ARTIKEL</span>
 							<div className="w-8 h-8 rounded-full bg-amber-50 flex items-center justify-center text-amber-600">
 								<Icon name="exclamation-triangle-fill" />
 							</div>

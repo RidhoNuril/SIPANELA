@@ -42,7 +42,11 @@ const columns = () => [
 				<div className="flex">
 					<Link
 						to={`/dashboard/survey/${reportId}`}
-						className={`rounded-lg px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors ${canSubmit ? 'bg-[#0B3C65] hover:bg-[#092f50]' : 'bg-emerald-600 hover:bg-emerald-700'}`}
+						className={`rounded-lg px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors ${
+							canSubmit
+								? 'bg-[#0B3C65] hover:bg-[#092f50]'
+								: 'bg-emerald-700 hover:bg-emerald-800'
+						}`}
 					>
 						{canSubmit ? 'Isi Survei' : 'Lihat Hasil'}
 					</Link>

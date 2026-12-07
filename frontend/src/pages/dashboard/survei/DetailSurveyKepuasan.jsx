@@ -119,7 +119,7 @@ export default function DetailSurveyKepuasan() {
 					<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">
 						Survei Kepuasan Pelaporan
 					</h2>
-					<p className="mt-1 text-sm text-[#8292a5]">Berikan penilaian Anda terhadap layanan pelaporan dan penanganan Satgas Anti Narkoba POLINELA.
+					<p className="mt-1 text-sm text-slate-600">Berikan penilaian Anda terhadap layanan pelaporan dan penanganan Satgas Anti Narkoba POLINELA.
 					</p>
 				</div>
 
@@ -148,7 +148,7 @@ export default function DetailSurveyKepuasan() {
 						type="text"
 						value={surveyData.report.idTiket}
 						readOnly
-						className="w-full rounded-lg bg-[#edf4ff] px-3 py-2 text-xs font-semibold text-[#91a2ba] outline-none"
+						className="w-full rounded-lg bg-[#edf4ff] px-3 py-2 text-xs font-semibold text-slate-600 outline-none"
 					/>
 
 					{surveyData.survey && (

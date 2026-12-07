@@ -145,7 +145,7 @@ export default function FormPengguna({ mode = 'create' }) {
 						<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">
 							{isEditing ? 'Edit Pengguna' : 'Tambah Pengguna'}
 						</h2>
-						<p className="mt-1 text-sm text-gray-500">
+						<p className="mt-1 text-sm text-slate-600">
 							{isEditing ? 'Perbarui data akun pengguna.' : 'Buat akun pengguna baru untuk sistem.'}
 						</p>
 					</div>

@@ -77,7 +77,7 @@ export default function LaporanMasuk() {
 		<DashboardLayout>
 			<div className="mb-6">
 				<h2 className="text-2xl font-bold text-[#0B3C65] tracking-tight">Laporan Masuk</h2>
-				<p className="text-sm text-gray-500 mt-1">Pemantauan laporan di lingkungan kampus.</p>
+				<p className="text-sm text-slate-600 mt-1">Pemantauan laporan di lingkungan kampus.</p>
 			</div>
 
 			<div className="flex flex-wrap items-center gap-2 mb-6">

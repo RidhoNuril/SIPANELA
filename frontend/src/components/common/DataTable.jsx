@@ -64,13 +64,16 @@ export default function DataTable({
 				{/* Tampilkan Dropdown */}
 				{pageSizeOptions.length > 0 && (
 					<div className="flex items-center space-x-3 text-sm text-gray-500 mb-5">
-						<span>Tampilkan:</span>
+						<label htmlFor="per-page-select" className="text-sm text-gray-600">
+							Tampilkan
+						</label>
 						<select
 							value={table.getState().pagination.pageSize}
 							onChange={(e) => {
 								table.setPageSize(Number(e.target.value));
 								table.setPageIndex(0); // Reset ke halaman pertama agar langsung menyesuaikan
 							}}
+							id='per-page-select'
 							className="border border-gray-200 rounded-lg px-3 py-1.5 text-gray-700 focus:outline-none focus:border-[#0B3C65] bg-white"
 						>
 							{pageSizeOptions.map((size) => (
@@ -155,6 +158,7 @@ export default function DataTable({
 						<button
 							onClick={() => table.previousPage()}
 							disabled={!table.getCanPreviousPage()}
+							aria-label="Halaman sebelumnya"
 							className="w-8 h-8 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
 						>
 							<Icon name="chevron-left" className="text-xs" />
@@ -175,6 +179,7 @@ export default function DataTable({
 						<button
 							onClick={() => table.nextPage()}
 							disabled={!table.getCanNextPage()}
+							aria-label="Halaman setelahnya"
 							className="w-8 h-8 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
 						>
 							<Icon name="chevron-right" className="text-xs" />

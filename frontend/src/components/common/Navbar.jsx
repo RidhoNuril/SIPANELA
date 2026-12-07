@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import Logo from '../../assets/logo_sipanela.svg';
 import Icon from './Icon';
 import Toast from './Toast';
 import Modal from './Modal.jsx';
@@ -66,7 +65,7 @@ export default function Navbar({ activePage }) {
             <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
                 {/* Logo Brand */}
                 <Link to="/" className="flex items-center gap-3" aria-label="SIPANELA Beranda">
-                    <img src={Logo} alt="Logo" className="h-10 w-auto" />
+                    <img src="/logo_sipanela.svg" alt="Logo" className="h-10 w-auto" />
                     <div>
                         <div className="flex items-center gap-1.5">
                             <span className="text-lg font-bold tracking-tight text-[#0B3C65]">SIPANELA</span>

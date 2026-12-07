@@ -198,9 +198,9 @@ export default function DashboardNavbar() {
                         </div>
                         <div className="hidden sm:block text-left">
                             <p className="text-sm font-bold text-gray-800 leading-none">{displayName}</p>
-                            <p className="text-xs text-gray-400 mt-1">{user?.jabatan}</p>
+                            <p className="text-xs text-gray-600 mt-1">{user?.jabatan}</p>
                         </div>
-                        <Icon name="chevron-down" className={`w-4 h-4 text-gray-400 ml-1 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                        <Icon name="chevron-down" className={`w-4 h-4 text-gray-600 ml-1 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
                     </button>
 
                     {/* Pop-up Dropdown Menu */}

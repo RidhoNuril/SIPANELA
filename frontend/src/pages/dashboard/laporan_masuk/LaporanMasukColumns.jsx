@@ -9,11 +9,11 @@ const statusLabels = {
 };
 
 const statusClasses = {
-	menunggu: 'bg-gray-100 text-gray-700',
-	diverifikasi: 'bg-sky-100 text-sky-700',
-	investigasi: 'bg-amber-100 text-amber-700',
-	selesai: 'bg-emerald-100 text-emerald-700',
-	ditolak: 'bg-rose-100 text-rose-700',
+	menunggu: 'bg-slate-100 text-slate-800',
+	diverifikasi: 'bg-sky-100 text-sky-900',
+	investigasi: 'bg-amber-100 text-amber-900',
+	selesai: 'bg-emerald-100 text-emerald-900',
+	ditolak: 'bg-rose-100 text-rose-900',
 };
 
 const columns = (onOpen) => [

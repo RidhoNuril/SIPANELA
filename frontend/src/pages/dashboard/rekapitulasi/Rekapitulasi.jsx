@@ -5,7 +5,7 @@ import RekapitulasiColumns from './RekapitulasiColumns';
 import Toast from '../../../components/common/Toast.jsx';
 import Icon from '../../../components/common/Icon';
 import { getIncomingReports } from '../../../services/reportService.js';
-import { exportRekapitulasi} from './rekapitulasiExport.js';
+import { exportRekapitulasi } from './rekapitulasiExport.js';
 
 export default function Rekapitulasi() {
     const [allReports, setAllReports] = useState([]);
@@ -100,7 +100,7 @@ export default function Rekapitulasi() {
             <div className="space-y-5">
                 <div>
                     <h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">Rekapitulasi</h2>
-                    <p className="mt-1 text-xs text-[#8292a5]">Rekapitulasi laporan di lingkungan kampus</p>
+                    <p className="mt-1 text-sm text-slate-600">Rekapitulasi laporan di lingkungan kampus</p>
                 </div>
 
                 <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">

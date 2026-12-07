@@ -17,7 +17,7 @@ function ArticleCard({ article }) {
                 <img
                     src={article.image}
                     alt={article.imageAlt}
-                    loading="lazy"
+                    fetchPriority="high"
                     className={`h-full w-full ${article.imageClass}`}
                 />
                 <span className="absolute left-3 top-3 rounded-md bg-[#0B3C65]/85 px-2 py-1 text-[10px] font-medium text-white shadow-sm">

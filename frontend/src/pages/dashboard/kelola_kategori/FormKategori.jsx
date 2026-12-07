@@ -118,7 +118,7 @@ export default function FormKategori({ mode = 'create', initialValues = {} }) {
 					<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">
 						{isEditing ? 'Edit Kategori' : 'Tambah Kategori'}
 					</h2>
-					<p className="mt-1 max-w-2xl text-sm text-gray-500">
+					<p className="mt-1 max-w-2xl text-sm text-slate-600">
 						Manajemen publikasi berita, edukasi bahaya narkoba, dan sosialisasi kampus POLINELA.
 					</p>
 				</div>

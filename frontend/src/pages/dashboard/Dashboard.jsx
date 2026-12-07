@@ -228,7 +228,7 @@ function Dashboard() {
 						{/* Card 1 */}
 						<div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-xs relative overflow-hidden flex flex-col justify-between">
 							<div className="flex justify-between items-start">
-								<span className="text-xs font-bold text-gray-400 tracking-wider">TOTAL LAPORAN MASUK</span>
+								<span className="text-xs font-bold text-gray-600 tracking-wider">TOTAL LAPORAN MASUK</span>
 								<div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600">
 									<Icon name="box-arrow-in-down" />
 								</div>
@@ -241,7 +241,7 @@ function Dashboard() {
 						{/* Card 2 */}
 						<div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-xs relative overflow-hidden flex flex-col justify-between">
 							<div className="flex justify-between items-start">
-								<span className="text-xs font-bold text-gray-400 tracking-wider">TOTAL LAPORAN SELESAI</span>
+								<span className="text-xs font-bold text-gray-600 tracking-wider">TOTAL LAPORAN SELESAI</span>
 								<div className="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600">
 									<Icon name="check-circle-fill" />
 								</div>
@@ -254,7 +254,7 @@ function Dashboard() {
 						{/* Card 3 */}
 						<div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-xs relative overflow-hidden flex flex-col justify-between">
 							<div className="flex justify-between items-start">
-								<span className="text-xs font-bold text-gray-400 tracking-wider">TOTAL KESELURUHAN LAPORAN</span>
+								<span className="text-xs font-bold text-gray-600 tracking-wider">TOTAL KESELURUHAN LAPORAN</span>
 								<div className="w-8 h-8 rounded-full bg-amber-50 flex items-center justify-center text-amber-600">
 									<Icon name="exclamation-triangle-fill" />
 								</div>
@@ -269,8 +269,8 @@ function Dashboard() {
 					<div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-xs">
 						<div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 gap-4">
 							<div>
-								<h3 className="font-bold text-[#0B3C65] text-lg">Tren Laporan {activeTab}</h3>
-								<p className="text-xs text-gray-400 mt-0.5">Perbandingan laporan yang masih ditangani dengan laporan selesai pada periode ini.</p>
+								<h1 className="font-bold text-[#0B3C65] text-lg">Tren Laporan {activeTab}</h1>
+								<p className="text-xs text-gray-600 mt-0.5">Perbandingan laporan yang masih ditangani dengan laporan selesai pada periode ini.</p>
 							</div>
 
 							{/* Legend */}
@@ -317,7 +317,7 @@ function Dashboard() {
 												></div>
 											)}
 										</div>
-										<span className="text-xs font-semibold text-gray-400 mt-3">{item.label}</span>
+										<span className="text-xs font-semibold text-gray-600 mt-3">{item.label}</span>
 									</div>
 								))}
 							</div>
@@ -325,7 +325,7 @@ function Dashboard() {
 							{/* Bottom Baseline */}
 							<div className="border-t border-gray-200 mt-2 flex justify-between items-center pt-2">
 								<span className="text-[10px] text-transparent">0</span>
-								<span className="text-[10px] text-gray-400 font-semibold">0</span>
+								<span className="text-[10px] text-gray-600 font-semibold">0</span>
 							</div>
 						</div>
 					</div>

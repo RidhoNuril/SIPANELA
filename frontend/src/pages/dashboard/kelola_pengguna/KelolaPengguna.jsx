@@ -86,7 +86,7 @@ export default function KelolaPengguna() {
 			<div className="mb-6 flex flex-wrap items-center justify-between gap-4">
 				<div>
 					<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">Kelola Pengguna</h2>
-					<p className="mt-1 text-sm text-gray-500">Manajemen akun admin, satgas, dan pengguna sistem.</p>
+					<p className="mt-1 text-sm text-slate-600">Manajemen akun admin, satgas, dan pengguna sistem.</p>
 				</div>
 				<Link
 					to="/dashboard/pengguna/tambah"

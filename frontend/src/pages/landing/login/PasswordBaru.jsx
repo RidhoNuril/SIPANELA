@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import Logo from '../../../assets/logo_sipanela.svg';
 import Icon from '../../../components/common/Icon.jsx';
 import Toast from '../../../components/common/Toast.jsx';
 import { resetPassword } from '../../../services/authService.js';
@@ -74,7 +73,7 @@ export default function PasswordBaru() {
                 className="absolute left-6 top-6 z-10 flex items-center gap-2.5 sm:left-16 sm:top-7"
                 aria-label="Kembali ke beranda"
             >
-                <img src={Logo} alt="Logo SIPANELA" className="h-9 w-9" />
+                <img src="/logo_sipanela.svg" alt="Logo SIPANELA" className="h-9 w-9" />
                 <span className="text-[11px] font-semibold text-[#17212B] sm:text-xs">
                     Politeknik Negeri Lampung
                 </span>

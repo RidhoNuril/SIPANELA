@@ -93,7 +93,7 @@ export default function KelolaKategori() {
 			<div className="flex flex-wrap items-center justify-between mb-6">
 				<div className="mb-6 lg:mb-0">
 					<h2 className="text-2xl font-bold text-[#0B3C65] tracking-tight">Kelola Kategori</h2>
-					<p className="text-sm text-gray-500 mt-1">Pengelolaan kategori kasus di lingkungan kampus.</p>
+					<p className="text-sm text-slate-600 mt-1">Pengelolaan kategori kasus di lingkungan kampus.</p>
 				</div>
 					<Link to="/dashboard/kategori/tambah" className="flex items-center px-4 py-3 bg-[#0B3C65] text-white rounded-xl text-sm font-medium hover:bg-[#0A2E4D] transition-colors">
 						<Icon name="plus-lg" className="me-2" /> Tambah Kategori Baru

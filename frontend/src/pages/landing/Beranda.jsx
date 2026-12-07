@@ -21,6 +21,10 @@ function HeroSection({ heroImages, activeImage, changeImage }) {
                                 <img
                                     src={image.src}
                                     alt={image.alt}
+                                    width={1200}
+                                    height={800}
+                                    fetchPriority='high'
+                                    decoding='async'
                                     className="w-full h-full object-cover object-center"
                                 />
                             </div>
@@ -191,6 +195,7 @@ function EdukasiNarkobaSection({ educationImages }) {
                             <button
                                 key={tab.id}
                                 onClick={() => setActiveTab(tab.id)}
+                                aria-pressed={activeTab === tab.id}
                                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
                                     activeTab === tab.id
                                         ? 'bg-[#0B3C65] text-white shadow-sm'
@@ -239,11 +244,15 @@ function EdukasiNarkobaSection({ educationImages }) {
                                 <img
                                     src={educationImages.imageJenis.img1}
                                     alt="Ilustrasi zat terlarang dan alat suntik untuk edukasi bahaya narkoba"
+                                    loading="lazy"
+                                    decoding="async"
                                     className="absolute left-0 top-0 h-85 sm:h-97.5 w-[78%] rounded-2xl object-cover"
                                 />
                                 <img
                                     src={educationImages.imageJenis.img2}
                                     alt="Ilustrasi bahaya narkotika dan zat terlarang"
+                                    loading="lazy"
+                                    decoding="async"
                                     className="absolute right-0 bottom-0 h-38.75 w-[58%] rounded-xl border-8 border-slate-50 object-cover shadow-lg"
                                 />
                             </div>
@@ -425,11 +434,15 @@ function EdukasiNarkobaSection({ educationImages }) {
                                 <img
                                     src={educationImages.imagePencegahan.img1}
                                     alt="Mahasiswa berdiskusi dan belajar bersama"
+                                    loading="lazy"
+                                    decoding="async"
                                     className="absolute left-0 top-0 h-85 sm:h-97.5 w-[78%] rounded-2xl object-cover"
                                 />
                                 <img
                                     src={educationImages.imagePencegahan.img2}
                                     alt="Peserta mengikuti sesi penyuluhan di ruang seminar"
+                                    loading="lazy"
+                                    decoding="async"
                                     className="absolute right-0 bottom-0 h-38.75 w-[58%] rounded-xl border-8 border-white object-cover shadow-lg"
                                 />
                             </div>
@@ -626,11 +639,15 @@ function EdukasiNarkobaSection({ educationImages }) {
                                 <img
                                     src={educationImages.imageGejala.img1}
                                     alt="Seseorang berbicara dengan konselor"
+                                    loading="lazy"
+                                    decoding="async"
                                     className="absolute left-0 top-0 h-85 sm:h-97.5 w-[78%] rounded-2xl object-cover"
                                 />
                                 <img
                                     src={educationImages.imageGejala.img2}
                                     alt="Tenaga kesehatan siap memberikan pendampingan"
+                                    loading="lazy"
+                                    decoding="async"
                                     className="absolute right-0 bottom-0 h-38.75 w-[58%] rounded-xl border-8 border-white object-cover shadow-lg"
                                 />
                             </div>
@@ -796,11 +813,15 @@ function EdukasiNarkobaSection({ educationImages }) {
                                 <img
                                     src={educationImages.imageDampak.img1}
                                     alt="Mahasiswa berjalan di perpustakaan dengan deretan buku"
+                                    loading="lazy"
+                                    decoding="async"
                                     className="absolute left-0 top-0 h-85 sm:h-97.5 w-[78%] rounded-2xl object-cover"
                                 />
                                 <img
                                     src={educationImages.imageDampak.img2}
                                     alt="Teman-teman saling mendukung"
+                                    loading="lazy"
+                                    decoding="async"
                                     className="absolute right-0 bottom-0 h-38.75 w-[58%] rounded-xl border-8 border-white object-cover shadow-lg"
                                 />
                             </div>
@@ -987,6 +1008,7 @@ function EdukasiNarkobaSection({ educationImages }) {
                                 key={tab.id}
                                 onClick={() => setActiveTab(tab.id)}
                                 aria-label={`Pindah ke tab ${tab.label}`}
+                                aria-pressed={isActive}
                                 className={`transition-all duration-300 rounded-full ${
                                     isActive
                                         ? 'w-10 h-3 bg-[#0B3C65]' // Dot aktif berbentuk kapsul melebar sesuai gambar referensi[cite: 5]
@@ -1033,14 +1055,14 @@ function StepsSection() {
                                 <div className="w-10 h-10 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center font-bold text-sm ring-4 ring-white">
                                     2
                                 </div>
-                                <span className="text-xs font-medium text-gray-400 mt-2">Titik Lokasi</span>
+                                <span className="text-xs font-medium text-gray-600 mt-2">Titik Lokasi</span>
                             </div>
                             {/* Step 3 indicator */}
                             <div className="flex flex-col items-center">
                                 <div className="w-10 h-10 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center font-bold text-sm ring-4 ring-white">
                                     3
                                 </div>
-                                <span className="text-xs font-medium text-gray-400 mt-2">Konfirmasi</span>
+                                <span className="text-xs font-medium text-gray-600 mt-2">Konfirmasi</span>
                             </div>
                         </div>
                     </div>

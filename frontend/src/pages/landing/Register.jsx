@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import Logo from '../../assets/logo_sipanela.svg';
 import LogoPolinela from '../../assets/logo_polinela.svg';
 import Icon from '../../components/common/Icon';
 import { register } from '../../services/authService.js';
@@ -176,7 +175,7 @@ export default function Register() {
 
             <section className="relative z-10 w-full rounded-4xl border border-white/80 bg-white/75 px-8 py-10 shadow-[0_18px_55px_rgba(15,35,53,0.16)] backdrop-blur-xl sm:max-w-120 sm:px-8 sm:py-12">
                 <div className="flex flex-col items-center text-center">
-                    <img src={Logo} alt="Logo SIPANELA" className="w-32 h-33 mb-4" />
+                    <img src="/logo_sipanela.svg" alt="Logo SIPANELA" className="w-32 h-33 mb-4" />
                     <h1 className="text-[32px] font-extrabold tracking-wide text-[#001D33] mb-3">DAFTAR AKUN</h1>
                     <p className="text-xs sm:text-sm leading-relaxed text-[#555B63]">
                         Registrasi Pengguna Sistem Pelaporan <br></br>Anti Narkoba

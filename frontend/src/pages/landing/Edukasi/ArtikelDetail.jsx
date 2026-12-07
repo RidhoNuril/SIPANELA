@@ -103,6 +103,7 @@ export default function ArtikelDetail() {
                                 src={article.image}
                                 alt={article.imageAlt}
                                 crossOrigin="use-credentials"
+                                fetchPriority="high"
                                 className="mt-4 aspect-16/10 w-full rounded-lg object-cover shadow-sm"
                             />
 

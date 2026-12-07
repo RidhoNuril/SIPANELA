@@ -261,7 +261,7 @@ export default function FormArtikel({ mode = 'create', initialValues = {} }) {
 					<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">
 						{isEditing ? 'Edit Artikel' : 'Tambah Artikel'}
 					</h2>
-					<p className="mt-1 max-w-2xl text-sm text-gray-500">
+					<p className="mt-1 max-w-2xl text-sm text-slate-600">
 						Publikasikan informasi siaran pers, artikel edukasi bahaya narkoba, atau materi sosialisasi kampus.
 					</p>
 				</div>

@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import Logo from '../../assets/logo_sipanela.svg';
 import Icon from './Icon';
 
 const navigationLinks = [
@@ -18,7 +17,7 @@ export default function Footer() {
 					<div className="max-w-full">
 						<Link to="/" className="inline-flex items-center gap-4" aria-label="SIPANELA Beranda">
 							<div className="bg-white rounded-lg p-1">
-								<img src={Logo} alt="" className="h-10 w-10 object-contain" />	
+								<img src="/logo_sipanela.svg" alt="" className="h-10 w-10 object-contain" />
 							</div>
 							<span>
 								<span className="block text-xl font-extrabold tracking-wide">SIPANELA</span>

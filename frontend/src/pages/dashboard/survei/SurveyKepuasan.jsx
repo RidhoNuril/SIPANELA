@@ -47,7 +47,7 @@ export default function SurveyKepuasan() {
 					<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">
 						Survei Kepuasan Pelaporan
 					</h2>
-					<p className="mt-1 text-xs text-[#8292a5]">
+					<p className="mt-1 text-sm text-slate-600">
 						{user?.role === 'pelapor'
 							? 'Isi survei untuk laporan Anda yang telah selesai atau lihat jawaban yang sudah dikirim.'
 							: 'Lihat survei yang telah dikirim untuk laporan yang menjadi cakupan Anda.'}

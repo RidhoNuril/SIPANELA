@@ -220,25 +220,21 @@ export default function DetailLaporanMasuk() {
 			) : (
 			<>
 			<header className="mb-5">
-				<div className="flex items-center justify-between">
-					<div>
-						<button
-							type="button"
-							onClick={() => navigate('/dashboard/laporan')}
-							className="mb-3 inline-flex items-center gap-2 text-xs font-semibold text-[#0B3C65] hover:underline"
-						>
-							<Icon name="arrow-left-outline" />
-							Kembali ke Laporan Masuk
-						</button>
-						<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">
-							Edit Data Laporan Masuk
-						</h2>
-						<p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-500">
-							Perbarui dan sesuaikan rincian informasi laporan dugaan tindak penyalahgunaan atau
-							peredaran di lingkungan kampus POLINELA.
-						</p>
-					</div>
-				</div>
+				<button
+					type="button"
+					onClick={() => navigate('/dashboard/laporan')}
+					className="mb-3 inline-flex items-center gap-2 text-xs font-semibold text-[#0B3C65] hover:underline"
+				>
+					<Icon name="arrow-left-outline" />
+					Kembali ke Laporan Masuk
+				</button>
+				<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">
+					Edit Data Laporan Masuk
+				</h2>
+				<p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600">
+					Perbarui dan sesuaikan rincian informasi laporan dugaan tindak penyalahgunaan atau
+					peredaran di lingkungan kampus POLINELA.
+				</p>
 			</header>
 			<form onSubmit={handleSubmit} className="w-full">
 			<div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)]">
@@ -265,7 +261,7 @@ export default function DetailLaporanMasuk() {
 												rel="noopener noreferrer"
 												aria-label="Hubungi pelapor melalui WhatsApp"
 												title="Hubungi pelapor melalui WhatsApp"
-												className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-r-lg bg-green-600 px-2.5 text-xs font-semibold text-white hover:bg-green-700"
+												className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-r-lg bg-green-800 px-2.5 text-xs font-semibold text-white hover:bg-green-700"
 											>
 												<Icon name="telephone" />
 												Hubungi
@@ -280,8 +276,8 @@ export default function DetailLaporanMasuk() {
 								)}
 							</div>
 						</div>
-						<div className="rounded-lg bg-[#EFF5FF] px-3 py-2 text-[12px] leading-relaxed flex items-center text-slate-500 mb-5">
-							<Icon name="shield-check" className="mr-1.5 w-5 h-5 text-[#0B698B]" />
+						<div className="rounded-lg bg-[#EFF5FF] px-3 py-2 text-[12px] leading-relaxed flex items-center text-[#0B3C65] mb-5">
+							<Icon name="shield-check" className="mr-1.5 w-5 h-5 text-[#0B3C65]" />
 							Kerahasiaan data pelapor dilindungi dan undang-undang perlindungan saksi/pelapor internal POLINELA.
 						</div>
 
@@ -341,7 +337,7 @@ export default function DetailLaporanMasuk() {
 										/>
 										<span>
 											<span className="block font-semibold">{reportStatus.label}</span>
-											<span className="mt-0.5 block text-slate-500 text-[10px]">
+											<span className="mt-0.5 block text-slate-600 text-[10px]">
 												{statusDescriptions[reportStatus.value]}
 											</span>
 										</span>
