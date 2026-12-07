@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import DashboardLayout from '../../../components/common/DashboardLayout';
 import Toast from '../../../components/common/Toast.jsx';
-import { getIncomingReports } from '../../../services/reportService.js';
+import { getReportsWithoutBeritaAcara } from '../../../services/reportService.js';
 import {
 	createFieldInspection,
 	getFieldInspectionById,
@@ -61,7 +61,9 @@ const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-3.5 py
 export default function FormSidakLapangan({ mode = 'create' }) {
 	const { id } = useParams();
 	const navigate = useNavigate();
+	const [searchParams] = useSearchParams();
 	const isEditing = mode === 'edit';
+	const linkedReportId = searchParams.get('id_laporan');
 	const [form, setForm] = useState({ ...emptyForm, tanggal_sidak: today() });
 	const [reports, setReports] = useState([]);
 	const [inspection, setInspection] = useState(null);
@@ -82,7 +84,7 @@ export default function FormSidakLapangan({ mode = 'create' }) {
 		let isActive = true;
 
 		Promise.all([
-			getIncomingReports(),
+			getReportsWithoutBeritaAcara(),
 			isEditing ? getFieldInspectionById(id) : Promise.resolve(null),
 		])
 			.then(([availableReports, inspection]) => {
@@ -118,6 +120,20 @@ export default function FormSidakLapangan({ mode = 'create' }) {
 					setExistingPhotos(inspection.foto_hasil);
 				}
 				setReports(reportOptions);
+				if (!isEditing && linkedReportId) {
+					const linkedReport = reportOptions.find(
+						(report) => String(report.id_laporan) === linkedReportId,
+					);
+					if (linkedReport) {
+						setForm((current) => ({
+							...current,
+							id_laporan: String(linkedReport.id_laporan),
+							tanggal_sidak: linkedReport.waktu_kejadian?.slice(0, 10) || current.tanggal_sidak,
+							waktu_sidak: linkedReport.waktu_kejadian?.slice(11, 16) || current.waktu_sidak,
+							lokasi_sidak: linkedReport.lokasi || current.lokasi_sidak,
+						}));
+					}
+				}
 			})
 			.catch((error) => {
 				if (isActive) {
@@ -131,7 +147,7 @@ export default function FormSidakLapangan({ mode = 'create' }) {
 		return () => {
 			isActive = false;
 		};
-	}, [id, isEditing, reloadKey]);
+	}, [id, isEditing, linkedReportId, reloadKey]);
 
 	function retryLoad() {
 		setIsLoading(true);

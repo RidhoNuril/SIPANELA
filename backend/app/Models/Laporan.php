@@ -26,8 +26,6 @@ class Laporan extends Model
         'waktu_kejadian',
         'status',
         'tanggal_laporan',
-        'catatan_penanganan',
-        'hasil_akhir',
     ];
 
     protected function casts(): array
@@ -56,6 +54,20 @@ class Laporan extends Model
     public function buktiPendukung(): HasMany
     {
         return $this->hasMany(BuktiPendukung::class, 'id_laporan', 'id_laporan');
+    }
+
+    public function beritaAcaraSidak(): HasMany
+    {
+        return $this->hasMany(BeritaAcaraSidak::class, 'id_laporan', 'id_laporan')
+            ->latest('tanggal_sidak')
+            ->latest('id_berita_acara');
+    }
+
+    public function verifikasiLaporan(): HasMany
+    {
+        return $this->hasMany(VerifikasiLaporan::class, 'id_laporan', 'id_laporan')
+            ->latest('tanggal_verifikasi')
+            ->latest('id_verifikasi');
     }
 
     public function survey(): HasOne

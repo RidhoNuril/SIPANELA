@@ -6,6 +6,7 @@ use App\Models\BuktiPendukung;
 use App\Models\JenisLaporan;
 use App\Models\Laporan;
 use App\Models\User;
+use App\Models\VerifikasiLaporan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -57,6 +58,46 @@ class MyReportApiTest extends TestCase
             ->getJson('/api/my-reports')
             ->assertOk()
             ->assertJsonPath('data.report', null);
+    }
+
+    public function test_reporter_can_read_all_public_verification_notes_but_not_internal_notes(): void
+    {
+        $reporter = User::factory()->create(['role' => 'pelapor']);
+        $petugas = User::factory()->create(['role' => 'petugas']);
+        $jenis = JenisLaporan::query()->create([
+            'nama_jenis' => 'Penyalahgunaan Narkotika',
+            'deskripsi' => 'Laporan dugaan penyalahgunaan narkotika.',
+        ]);
+        $report = $this->createReport($reporter, $jenis, '2026-11-29 18:00:00');
+        VerifikasiLaporan::query()->create([
+            'id_laporan' => $report->id_laporan,
+            'id_user' => $petugas->getKey(),
+            'status_verifikasi' => 'menunggu',
+            'catatan_pelapor' => 'Laporan telah diterima.',
+            'catatan_petugas' => 'Catatan internal pertama.',
+            'tanggal_verifikasi' => now()->subMinute(),
+        ]);
+        VerifikasiLaporan::query()->create([
+            'id_laporan' => $report->id_laporan,
+            'id_user' => $petugas->getKey(),
+            'status_verifikasi' => 'diverifikasi',
+            'catatan_pelapor' => 'Laporan sedang ditinjau.',
+            'catatan_petugas' => 'Catatan internal rahasia.',
+            'tanggal_verifikasi' => now(),
+        ]);
+
+        $this->actingAs($reporter, 'web')
+            ->getJson('/api/my-reports')
+            ->assertOk()
+            ->assertJsonCount(2, 'data.report.riwayat_verifikasi')
+            ->assertJsonPath('data.report.riwayat_verifikasi.0.status_verifikasi', 'diverifikasi')
+            ->assertJsonPath('data.report.riwayat_verifikasi.0.catatan_pelapor', 'Laporan sedang ditinjau.')
+            ->assertJsonPath('data.report.riwayat_verifikasi.1.status_verifikasi', 'menunggu')
+            ->assertJsonPath('data.report.riwayat_verifikasi.1.catatan_pelapor', 'Laporan telah diterima.')
+            ->assertJsonMissingPath('data.report.riwayat_verifikasi.0.catatan_petugas')
+            ->assertJsonMissingPath('data.report.riwayat_verifikasi.1.catatan_petugas')
+            ->assertJsonMissing(['Catatan internal pertama.'])
+            ->assertJsonMissing(['Catatan internal rahasia.']);
     }
 
     public function test_user_can_read_evidence_from_their_report(): void

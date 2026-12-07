@@ -176,6 +176,7 @@ export default function Status() {
 
 function ReportStatus({ report }) {
 	const evidence = Array.isArray(report.bukti_pendukung) ? report.bukti_pendukung : [];
+	const verifications = Array.isArray(report.riwayat_verifikasi) ? report.riwayat_verifikasi : [];
 	const status = STATUS_DETAILS[report.status] || {
 		label: report.status,
 		className: 'bg-slate-100 text-slate-700',
@@ -184,6 +185,9 @@ function ReportStatus({ report }) {
 	const stages = report.status === 'ditolak'
 		? [...STATUS_FLOW.slice(0, 1), { key: 'ditolak', title: 'Ditolak' }]
 		: STATUS_FLOW;
+	const unrenderedVerifications = verifications
+		.filter((entry) => !stages.some((stage) => stage.key === entry.status_verifikasi))
+		.reverse();
 
 	return (
 		<>
@@ -229,6 +233,9 @@ function ReportStatus({ report }) {
 					<ol className="space-y-0">
 						{stages.map((stage, index) => {
 							const stageState = getStageState(report.status, index);
+							const stageVerifications = verifications
+								.filter((entry) => entry.status_verifikasi === stage.key)
+								.reverse();
 							const isComplete = stageState === 'complete';
 							const isCurrent = stageState === 'current';
 							const markerClass = isComplete
@@ -252,11 +259,49 @@ function ReportStatus({ report }) {
 											</h3>
 											{isCurrent && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-semibold text-amber-800">Status Saat Ini</span>}
 										</div>
+										{stageVerifications.map((entry, entryIndex) => (
+											<div
+												key={`${entry.tanggal_verifikasi}-${entryIndex}`}
+												className="mt-2 border-l border-blue-100 pl-2.5"
+											>
+												<time className="text-[10px] text-slate-500">
+													{formatDateTime(entry.tanggal_verifikasi)}
+												</time>
+												<p className="mt-0.5 whitespace-pre-wrap text-xs leading-relaxed text-slate-600">
+													<span className="font-semibold text-slate-700">Catatan: </span>
+													{entry.catatan_pelapor?.trim() || 'Belum ada catatan untuk pelapor.'}
+												</p>
+											</div>
+										))}
 									</div>
 								</li>
 							);
 						})}
 					</ol>
+
+					{unrenderedVerifications.length > 0 && (
+						<div className="mt-4 border-t border-slate-100 pt-4">
+							<h3 className="text-xs font-semibold text-slate-700">Riwayat status lainnya</h3>
+							<ol className="mt-2 space-y-3">
+								{unrenderedVerifications.map((entry, index) => (
+									<li key={`${entry.tanggal_verifikasi}-${index}`} className="border-l-2 border-[#D8E7F5] pl-3">
+										<div className="flex flex-wrap items-center justify-between gap-2">
+											<h4 className="text-xs font-bold text-slate-700">
+												{STATUS_DETAILS[entry.status_verifikasi]?.label ?? entry.status_verifikasi}
+											</h4>
+											<time className="text-[10px] text-slate-500">
+												{formatDateTime(entry.tanggal_verifikasi)}
+											</time>
+										</div>
+										<p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-slate-600">
+											<span className="font-semibold text-slate-700">Catatan untuk Pelapor: </span>
+											{entry.catatan_pelapor?.trim() || 'Belum ada catatan untuk pelapor.'}
+										</p>
+									</li>
+								))}
+							</ol>
+						</div>
+					)}
 
 					<div className="mt-4 border-t border-slate-100 pt-4">
 						<h3 className="text-xs font-semibold text-slate-700">Kronologi laporan</h3>

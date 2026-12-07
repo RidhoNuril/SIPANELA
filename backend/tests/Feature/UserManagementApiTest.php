@@ -57,14 +57,16 @@ class UserManagementApiTest extends TestCase
                 'id_laporan' => $assignedToUser->id_laporan,
                 'id_user' => $otherUser->getKey(),
                 'status_verifikasi' => 'diverifikasi',
-                'catatan' => 'Terverifikasi.',
+                'catatan_pelapor' => 'Terverifikasi.',
+                'catatan_petugas' => null,
                 'tanggal_verifikasi' => now(),
             ],
             [
                 'id_laporan' => $unrelatedReport->id_laporan,
                 'id_user' => $user->getKey(),
                 'status_verifikasi' => 'diverifikasi',
-                'catatan' => 'Terverifikasi.',
+                'catatan_pelapor' => 'Terverifikasi.',
+                'catatan_petugas' => null,
                 'tanggal_verifikasi' => now(),
             ],
         ]);

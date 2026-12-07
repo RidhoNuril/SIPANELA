@@ -8,6 +8,7 @@ use App\Models\JenisLaporan;
 use App\Models\Laporan;
 use App\Models\Notifikasi;
 use App\Models\User;
+use App\Models\VerifikasiLaporan;
 use App\Support\ApiResponse;
 use App\Support\MediaResponse;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,7 +30,12 @@ class ReportController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $reports = $this->visibleReportsQuery($request)
+        $query = $this->visibleReportsQuery($request);
+        if ($request->boolean('without_berita_acara')) {
+            $query->doesntHave('beritaAcaraSidak');
+        }
+
+        $reports = $query
             ->with([
                 'jenis:id_jenis,nama_jenis',
                 'pelapor:id_users,name,username',
@@ -52,8 +58,10 @@ class ReportController extends Controller
             ->with([
                 'jenis:id_jenis,nama_jenis',
                 'pelapor:id_users,name,username,no_hp',
-                'petugas:id_users,name,username',
+                'petugas:id_users,name,username,no_hp',
                 'buktiPendukung:id_bukti,id_laporan',
+                'beritaAcaraSidak:id_berita_acara,id_laporan,tanggal_sidak',
+                'verifikasiLaporan.petugas:id_users,name,username',
             ])
             ->withCount('buktiPendukung')
             ->findOrFail($report);
@@ -72,12 +80,67 @@ class ReportController extends Controller
             'users' => User::query()
                 ->where('role', 'petugas')
                 ->orderBy('name')
-                ->get(['id_users', 'name', 'username'])
+                ->get(['id_users', 'name', 'username', 'no_hp'])
                 ->map(fn (User $user): array => [
                     'id_users' => $user->getKey(),
                     'name' => $user->name ?: $user->username,
+                    'no_hp' => $user->no_hp,
                 ]),
         ], 'Data petugas berhasil diambil.');
+    }
+
+    public function assignPetugas(Request $request, int $report): JsonResponse
+    {
+        abort_unless($request->user()->role === 'superadmin', 403);
+
+        $validated = $request->validate([
+            'id_petugas' => [
+                'present',
+                'nullable',
+                'integer',
+                Rule::exists('users', 'id_users')->where('role', 'petugas'),
+            ],
+        ]);
+
+        DB::transaction(function () use ($report, $validated): void {
+            $reportRecord = Laporan::query()
+                ->whereKey($report)
+                ->lockForUpdate()
+                ->firstOrFail();
+            $wasAssignedTo = $reportRecord->id_petugas;
+            $reportRecord->id_petugas = $validated['id_petugas'];
+            $reportRecord->save();
+
+            if ($validated['id_petugas']
+                && (int) $validated['id_petugas'] !== (int) $wasAssignedTo) {
+                $ticketNumber = 'SPN-'.str_pad((string) $reportRecord->id_laporan, 6, '0', STR_PAD_LEFT);
+                Notifikasi::query()->create([
+                    'id_users' => $validated['id_petugas'],
+                    'id_laporan' => $reportRecord->id_laporan,
+                    'judul' => 'Laporan ditugaskan kepada Anda',
+                    'pesan' => "Laporan {$ticketNumber} ditugaskan kepada Anda untuk ditindaklanjuti.",
+                    'status_baca' => false,
+                    'tanggal' => now(),
+                ]);
+            }
+        });
+
+        $report = Laporan::query()
+            ->with([
+                'jenis:id_jenis,nama_jenis',
+                'pelapor:id_users,name,username',
+                'petugas:id_users,name,username,no_hp',
+                'buktiPendukung:id_bukti,id_laporan',
+                'beritaAcaraSidak:id_berita_acara,id_laporan,tanggal_sidak',
+                'verifikasiLaporan.petugas:id_users,name,username',
+            ])
+            ->withCount('buktiPendukung')
+            ->findOrFail($report);
+
+        return ApiResponse::success(
+            ['report' => $this->reportPayload($report)],
+            'Penugasan petugas berhasil diperbarui.',
+        );
     }
 
     public function update(Request $request, int $report): JsonResponse
@@ -87,42 +150,71 @@ class ReportController extends Controller
 
         $rules = [
             'status' => ['sometimes', 'required', Rule::in(['menunggu', 'diverifikasi', 'investigasi', 'selesai', 'ditolak'])],
-            'catatan_penanganan' => ['sometimes', 'nullable', 'string', 'max:5000'],
-            'hasil_akhir' => ['sometimes', 'nullable', 'string', 'max:5000'],
+            'catatan_pelapor' => ['required_with:status', 'string', 'max:5000'],
+            'catatan_petugas' => ['nullable', 'string', 'max:5000'],
         ];
 
-        $rules['id_petugas'] = $user->role === 'superadmin'
-            ? ['sometimes', 'nullable', 'integer', Rule::exists('users', 'id_users')->where('role', 'petugas')]
-            : ['prohibited'];
-
         $validated = $request->validate($rules);
+        if (! array_key_exists('status', $validated)
+            && (array_key_exists('catatan_pelapor', $validated)
+                || array_key_exists('catatan_petugas', $validated))) {
+            return ApiResponse::error('Catatan hanya dapat disimpan bersama perubahan status.', null, 422);
+        }
         if ($validated === []) {
             return ApiResponse::error('Tidak ada perubahan yang dikirim.', null, 422);
         }
 
-        $wasAssignedTo = $report->id_petugas;
-        $report->fill($validated)->save();
+        $missingBeritaAcara = false;
+        DB::transaction(function () use ($request, $report, $validated, $user, &$missingBeritaAcara): void {
+            $report = $this->visibleReportsQuery($request)
+                ->whereKey($report->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if (array_key_exists('id_petugas', $validated)
-            && $validated['id_petugas']
-            && (int) $validated['id_petugas'] !== (int) $wasAssignedTo) {
-            $ticketNumber = 'SPN-'.str_pad((string) $report->id_laporan, 6, '0', STR_PAD_LEFT);
-            Notifikasi::query()->create([
-                'id_users' => $validated['id_petugas'],
-                'id_laporan' => $report->id_laporan,
-                'judul' => 'Laporan ditugaskan kepada Anda',
-                'pesan' => "Laporan {$ticketNumber} ditugaskan kepada Anda untuk ditindaklanjuti.",
-                'status_baca' => false,
-                'tanggal' => now(),
-            ]);
+            if (($validated['status'] ?? null) === 'selesai'
+                && ! $report->beritaAcaraSidak()->exists()) {
+                $missingBeritaAcara = true;
+
+                return;
+            }
+
+            if (array_key_exists('status', $validated)) {
+                $report->status = $validated['status'];
+            }
+            $report->save();
+
+            if (array_key_exists('status', $validated)) {
+                VerifikasiLaporan::query()->create([
+                    'id_laporan' => $report->id_laporan,
+                    'id_user' => $user->getKey(),
+                    'status_verifikasi' => $validated['status'],
+                    'catatan_pelapor' => $validated['catatan_pelapor'],
+                    'catatan_petugas' => $validated['catatan_petugas'] ?? null,
+                    'tanggal_verifikasi' => now(),
+                ]);
+            }
+
+        });
+
+        if ($missingBeritaAcara) {
+            return ApiResponse::error(
+                'Berita Acara wajib dibuat terlebih dahulu sebelum menyelesaikan laporan.',
+                null,
+                422,
+            );
         }
 
-        $report->load([
-            'jenis:id_jenis,nama_jenis',
-            'pelapor:id_users,name,username',
-            'petugas:id_users,name,username',
-            'buktiPendukung:id_bukti,id_laporan',
-        ])->loadCount('buktiPendukung');
+        $report = $this->visibleReportsQuery($request)
+            ->with([
+                'jenis:id_jenis,nama_jenis',
+                'pelapor:id_users,name,username',
+                'petugas:id_users,name,username,no_hp',
+                'buktiPendukung:id_bukti,id_laporan',
+                'beritaAcaraSidak:id_berita_acara,id_laporan,tanggal_sidak',
+                'verifikasiLaporan.petugas:id_users,name,username',
+            ])
+            ->withCount('buktiPendukung')
+            ->findOrFail($report->getKey());
 
         return ApiResponse::success(
             ['report' => $this->reportPayload($report)],
@@ -137,6 +229,7 @@ class ReportController extends Controller
             ->with([
                 'jenis:id_jenis,nama_jenis',
                 'buktiPendukung:id_bukti,id_laporan',
+                'verifikasiLaporan.petugas:id_users,name,username',
             ])
             ->withCount('buktiPendukung')
             ->latest('tanggal_laporan')
@@ -170,6 +263,14 @@ class ReportController extends Controller
                 'bukti_pendukung' => $report->buktiPendukung
                     ->map(fn (BuktiPendukung $evidence): array => [
                         'id_bukti' => $evidence->id_bukti,
+                    ])
+                    ->values(),
+                'riwayat_verifikasi' => $report->verifikasiLaporan
+                    ->map(fn (VerifikasiLaporan $verification): array => [
+                        'status_verifikasi' => $verification->status_verifikasi,
+                        'tanggal_verifikasi' => $verification->tanggal_verifikasi->toIso8601String(),
+                        'petugas' => $verification->petugas->name ?: $verification->petugas->username,
+                        'catatan_pelapor' => $verification->catatan_pelapor,
                     ])
                     ->values(),
             ] : null,
@@ -295,7 +396,7 @@ class ReportController extends Controller
             'local',
         );
 
-        if (!$storedPath) {
+        if (! $storedPath) {
             throw new RuntimeException('Lampiran laporan gagal disimpan.');
         }
 
@@ -304,7 +405,7 @@ class ReportController extends Controller
 
     private function storeHeicEvidenceAsJpeg(UploadedFile $file, string $extension): string
     {
-        if (!extension_loaded('imagick')) {
+        if (! extension_loaded('imagick')) {
             throw new RuntimeException('Imagick is required to convert HEIC/HEIF evidence.');
         }
 
@@ -312,7 +413,7 @@ class ReportController extends Controller
             throw new RuntimeException('Imagick does not support the uploaded HEIC/HEIF format.');
         }
 
-        $image = new Imagick();
+        $image = new Imagick;
 
         try {
             $image->readImage($file->getRealPath().'[0]');
@@ -331,7 +432,7 @@ class ReportController extends Controller
             $storedPath = 'reports/evidence/'.Str::uuid().'.jpg';
             $stored = Storage::disk('local')->put($storedPath, $jpegContent);
 
-            if (!$stored) {
+            if (! $stored) {
                 Storage::disk('local')->delete($storedPath);
                 throw new RuntimeException('Lampiran laporan gagal disimpan.');
             }
@@ -392,7 +493,7 @@ class ReportController extends Controller
 
     private function reportPayload(Laporan $report): array
     {
-        return [
+        $payload = [
             'id_laporan' => $report->id_laporan,
             'idTiket' => 'SPN-'.str_pad((string) $report->id_laporan, 6, '0', STR_PAD_LEFT),
             'pelapor' => $report->pelapor->name ?: $report->pelapor->username,
@@ -405,14 +506,43 @@ class ReportController extends Controller
             'status' => $report->status,
             'id_petugas' => $report->id_petugas,
             'petugas' => $report->petugas?->name ?: $report->petugas?->username,
-            'detail' => $report->catatan_penanganan,
-            'hasilAkhir' => $report->hasil_akhir,
             'bukti_pendukung_count' => $report->bukti_pendukung_count,
             'bukti_pendukung' => $report->buktiPendukung
                 ->map(fn (BuktiPendukung $evidence): array => [
                     'id_bukti' => $evidence->id_bukti,
                 ])
                 ->values(),
+            'riwayat_verifikasi' => $report->relationLoaded('verifikasiLaporan')
+                ? $report->verifikasiLaporan
+                    ->map(fn (VerifikasiLaporan $verification): array => $this->verificationPayload($verification))
+                    ->values()
+                : [],
+        ];
+
+        if ($report->petugas && array_key_exists('no_hp', $report->petugas->getAttributes())) {
+            $payload['petugas_no_hp'] = $report->petugas->no_hp;
+        }
+
+        if ($report->relationLoaded('beritaAcaraSidak')) {
+            $payload['berita_acara_sidak'] = $report->beritaAcaraSidak
+                ->map(fn ($inspection): array => [
+                    'id_berita_acara' => $inspection->id_berita_acara,
+                    'tanggal_sidak' => $inspection->tanggal_sidak->toDateString(),
+                ])
+                ->values();
+        }
+
+        return $payload;
+    }
+
+    private function verificationPayload(VerifikasiLaporan $verification): array
+    {
+        return [
+            'status_verifikasi' => $verification->status_verifikasi,
+            'tanggal_verifikasi' => $verification->tanggal_verifikasi->toIso8601String(),
+            'petugas' => $verification->petugas?->name ?: $verification->petugas?->username,
+            'catatan_pelapor' => $verification->catatan_pelapor,
+            'catatan_petugas' => $verification->catatan_petugas,
         ];
     }
 }

@@ -17,24 +17,24 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        // User::factory()->create([
-        //     'name' => "superadmin",
-        //     'username' => "superadmin",
-        //     'email' => "test@gmail.com",
-        //     'jabatan' => "dosen",
-        //     'no_hp' => '0895601710055',
-        //     'role' => "superadmin",
-        //     'password' => "superadmin123",
-        // ]);
-
         User::factory()->create([
-            'name' => "Rizky Pandu",
-            'username' => "petugas2",
-            'email' => "test3@gmail.com",
+            'name' => "superadmin",
+            'username' => "superadmin",
+            'email' => "test@gmail.com",
             'jabatan' => "dosen",
             'no_hp' => '0895601710055',
-            'role' => "petugas",
-            'password' => "petugas123",
+            'role' => "superadmin",
+            'password' => "superadmin123",
         ]);
+
+        // User::factory()->create([
+        //     'name' => "Rizky Pandu",
+        //     'username' => "petugas2",
+        //     'email' => "test3@gmail.com",
+        //     'jabatan' => "dosen",
+        //     'no_hp' => '0895601710055',
+        //     'role' => "petugas",
+        //     'password' => "petugas123",
+        // ]);
     }
 }

@@ -63,9 +63,7 @@ export const INITIAL_REPORTS = [
 	},
 ].map((report) => ({
 	...report,
-	detail: '',
 	petugas: '',
-	hasilAkhir: '',
 	lampiran: null,
 }));
 
@@ -98,6 +96,13 @@ export function getReportFormCategories() {
 export function getIncomingReports() {
 	return getCached('/reports', { ttl: ADMIN_REPORT_CACHE_TTL })
 		.then((response) => response.data.reports);
+}
+
+export function getReportsWithoutBeritaAcara() {
+	return getCached('/reports', {
+		ttl: ADMIN_REPORT_CACHE_TTL,
+		params: { without_berita_acara: 1 },
+	}).then((response) => response.data.reports);
 }
 
 export function getReportById(id) {
@@ -144,4 +149,10 @@ export function getReportArchives() {
 
 export function updateReport(id, updates) {
 	return api.patch(`/reports/${encodeURIComponent(id)}`, updates).then((response) => response.data.report);
+}
+
+export function assignReportPetugas(id, idPetugas) {
+	return api.patch(`/reports/${encodeURIComponent(id)}/assignment`, {
+		id_petugas: idPetugas,
+	}).then((response) => response.data.report);
 }

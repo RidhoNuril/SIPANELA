@@ -29,11 +29,14 @@ const columns = (onDelete, deletingId, onIssueLetter) => [
 		cell: (info) => <span className="line-clamp-2 max-w-64 text-slate-700">{info.getValue()}</span>,
 	},
 	{
-		accessorKey: 'idTiket',
-		header: 'Sumber',
-		cell: (info) => info.getValue()
-			? <span className="text-sm font-medium text-sky-800">{info.getValue()}</span>
-			: <span className="text-sm text-slate-500">Sidak mandiri</span>,
+		accessorKey: 'id_laporan',
+		header: 'Sumber Laporan',
+		cell: ({ getValue, row }) => {
+			const idTiket = getValue();
+
+			if (idTiket == null) return <span className="text-sm text-slate-700">Sidak mandiri</span>;
+			if (idTiket != null) return <span className="text-sm font-medium text-sky-800"><Link to={`/dashboard/laporan/${idTiket}`} className="text-sm font-medium text-sky-800 hover:underline">Lihat Laporan</Link></span>;
+		},
 	},
 	{
 		accessorKey: 'pihak_ditemui',
