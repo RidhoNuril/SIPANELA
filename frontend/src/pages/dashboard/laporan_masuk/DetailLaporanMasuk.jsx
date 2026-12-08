@@ -499,6 +499,7 @@ export default function DetailLaporanMasuk() {
 						<label className="mt-4 block">
 							<span className="mb-1.5 block text-sm font-semibold text-[#163B5B]">
 								Catatan untuk Pelapor
+								<span className='text-rose-600'> *</span>
 							</span>
 							<textarea
 								form="report-status-form"
@@ -511,7 +512,7 @@ export default function DetailLaporanMasuk() {
 							/>
 						</label>
 
-						<label className="mt-4 block">
+						<label className="mt-4 block mb-3">
 							<span className="mb-1.5 block text-sm font-semibold text-[#163B5B]">
 								Catatan untuk Petugas
 							</span>
@@ -524,6 +525,15 @@ export default function DetailLaporanMasuk() {
 								className="w-full resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm leading-relaxed text-slate-700 outline-none placeholder:text-slate-400 focus:border-sky-400"
 							/>
 						</label>
+						
+						<button
+							type="submit"
+							form="report-status-form"
+							disabled={isSaving}
+							className="flex items-center justify-center rounded-lg w-full bg-[#0B3C65] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#082F50] disabled:cursor-not-allowed disabled:opacity-60"
+						>
+							{isSaving ? 'Memperbarui...' : 'Perbarui Status'}
+						</button>
 					</section>
 
 					<section className="rounded-xl bg-white shadow-sm p-6">
@@ -563,25 +573,6 @@ export default function DetailLaporanMasuk() {
 					</section>
 				</div>
 			</div>
-
-			<footer className="mt-5 flex flex-wrap justify-end gap-2">
-				<button
-					type="button"
-					onClick={() => navigate('/dashboard/laporan')}
-					className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
-				>
-					Batal
-				</button>
-				<button
-					type="submit"
-					form="report-status-form"
-					disabled={isSaving}
-					className="flex items-center rounded-lg bg-[#0B3C65] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#082F50] disabled:cursor-not-allowed disabled:opacity-60"
-				>
-					<Icon name="file-check" className="mr-1.5" />
-					{isSaving ? 'Menyimpan...' : 'Simpan Perubahan'}
-				</button>
-			</footer>
 			</div>
 		</>
 		)}
