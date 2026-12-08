@@ -3,8 +3,7 @@ export const MAX_CASE_LETTERS_PER_INSPECTION = 6;
 export const COMMON_LETTER_FIELDS = [
 	{ name: 'nama_mahasiswa', label: 'Nama Terlapor', type: 'text', required: true, placeholder: 'Nama Terlapor' },
 	{ name: 'npm_prodi', label: 'NPM / NIP', placeholder: 'NPM / NIP Terlapor', type: 'text', required: true},
-	{ name: 'jabatan_pihak', label: 'Program Studi / Jabatan', placeholder: 'Kosongkan jika belum diketahui', type: 'text' },
-	{ name: 'isi_surat', label: 'Isi Surat / Catatan', type: 'textarea', required: true },
+	{ name: 'jabatan_pihak', label: 'Program Studi / Jabatan', placeholder: 'Kosongkan jika belum diketahui', type: 'text' }
 ];
 
 export const CASE_LETTER_TYPES = [

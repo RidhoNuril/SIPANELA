@@ -54,8 +54,8 @@ Silakan membalas pesan ini apabila Saudara/i bersedia untuk penjadwalan lebih la
 Hormat kami,
 *Satgas Anti Narkoba*
 *Politeknik Negeri Lampung*`;
-		return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
-	}
+	return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+}
 
 function getPetugasReminderWhatsAppUrl(phone, ticketNumber, category) {
 	const digits = String(phone ?? '').replace(/\D/g, '');
@@ -72,9 +72,8 @@ function ReadOnlyField({ label, value, icon, trailing, action }) {
 		<div>
 			<p className="mb-3 text-sm font-semibold text-[#163B5B]">{label}</p>
 			<div
-				className={`flex min-h-10 items-center justify-between rounded-lg bg-[#EFF5FF] text-sm text-slate-700 ${
-					action ? 'p-0' : 'gap-2 px-3 py-2'
-				}`}
+				className={`flex min-h-10 items-center justify-between rounded-lg bg-[#EFF5FF] text-sm text-slate-700 ${action ? 'p-0' : 'gap-2 px-3 py-2'
+					}`}
 			>
 				<span className={`flex min-w-0 items-center gap-2 ${action ? 'px-3 py-2' : ''}`}>
 					{icon && <Icon name={icon} className="shrink-0 text-slate-500" />}
@@ -265,378 +264,373 @@ export default function DetailLaporanMasuk() {
 					</button>
 				</div>
 			) : (
-			<>
-			<header className="mb-5">
-				<button
-					type="button"
-					onClick={() => navigate('/dashboard/laporan')}
-					className="mb-3 inline-flex items-center gap-2 text-xs font-semibold text-[#0B3C65] hover:underline"
-				>
-					<Icon name="arrow-left-outline" />
-					Kembali ke Laporan Masuk
-				</button>
-				<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">
-					Edit Data Laporan Masuk
-				</h2>
-				<p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600">
-					Perbarui dan sesuaikan rincian informasi laporan dugaan tindak penyalahgunaan atau
-					peredaran di lingkungan kampus POLINELA.
-				</p>
-			</header>
-			<div className="w-full">
-			<div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)]">
-				<div>
-					<section className="rounded-xl border-t-2 min-w-0 border-[#0B3C65] bg-white p-6 shadow-sm mb-5">
-						<FormSectionTitle
-							icon="clipboard2-check"
-							title="Informasi Utama Laporan"
-							description="Detail kronologi dan identitas pelapor terverifikasi"
-						/>
-
-						<div className="space-y-3">
-							<ReadOnlyField label="ID Tiket Aduan" value={report.idTiket} icon="lock-keyhole" trailing="Terkunci" />
-							<div className="grid gap-3 sm:grid-cols-2">
-								<ReadOnlyField label="Pelapor" value={report.pelapor} />
-								<div>
-									<ReadOnlyField
-										label="Nomor Pelapor"
-										value={report.no_hp}
-										action={
-											whatsappUrl && (
-												<a
-													href={whatsappUrl}
-													target="_blank"
-													rel="noopener noreferrer"
-													aria-label="Hubungi pelapor melalui WhatsApp"
-													title="Hubungi pelapor melalui WhatsApp"
-													className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-r-lg bg-green-800 px-2.5 text-xs font-semibold text-white hover:bg-green-700"
-												>
-													<Icon name="telephone" />
-													Hubungi
-												</a>
-											)
-										}
+				<>
+					<header className="mb-5">
+						<button
+							type="button"
+							onClick={() => navigate('/dashboard/laporan')}
+							className="mb-3 inline-flex items-center gap-2 text-xs font-semibold text-[#0B3C65] hover:underline"
+						>
+							<Icon name="arrow-left-outline" />
+							Kembali ke Laporan Masuk
+						</button>
+						<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">
+							Edit Data Laporan Masuk
+						</h2>
+						<p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600">
+							Perbarui dan sesuaikan rincian informasi laporan dugaan tindak penyalahgunaan atau
+							peredaran di lingkungan kampus POLINELA.
+						</p>
+					</header>
+					<div className="w-full">
+						<div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)]">
+							<div>
+								<section className="rounded-xl border-t-2 min-w-0 border-[#0B3C65] bg-white p-6 shadow-sm mb-5">
+									<FormSectionTitle
+										icon="clipboard2-check"
+										title="Informasi Utama Laporan"
+										description="Detail kronologi dan identitas pelapor terverifikasi"
 									/>
-									{!whatsappUrl && (
-										<p className="mt-1 text-xs text-slate-500">
-											Nomor pelapor tidak valid untuk WhatsApp.
-										</p>
-									)}
-								</div>
-							</div>
-							<div className="rounded-lg bg-[#EFF5FF] px-3 py-2 text-[12px] leading-relaxed flex items-center text-[#0B3C65] mb-5">
-								<Icon name="shield-check" className="mr-1.5 w-5 h-5 text-[#0B3C65]" />
-								Kerahasiaan data pelapor dilindungi dan undang-undang perlindungan saksi/pelapor internal POLINELA.
-							</div>
 
-							<div className="grid gap-3 sm:grid-cols-2">
-								<ReadOnlyField label="Kategori Dugaan Kasus" value={report.kategori} />
-								<ReadOnlyField label="Waktu Pelaporan Masuk" value={formatDateTime(report.waktu)} icon="clock" />
-							</div>
-
-							<ReadOnlyField label="Lokasi Kejadian (Area Kampus)" value={report.lokasi} icon="geo-alt" />
-
-							<ReadOnlyField label="Detail Kronologi Aduan" value={report.deskripsi_kejadian}/>
-
-						</div>
-					</section>
-					<section className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
-						<FormSectionTitle
-							icon="clock"
-							title="Riwayat Verifikasi"
-							description="Catatan status tersimpan sebagai riwayat audit"
-						/>
-						{report.riwayat_verifikasi?.length ? (
-							<ol className="space-y-4">
-								{[...report.riwayat_verifikasi].reverse().map((entry, index) => {
-									const entryStatus = reportStatuses.find((item) => item.value === entry.status_verifikasi);
-									return (
-										<li key={`${entry.tanggal_verifikasi}-${index}`} className="border-l-2 border-[#D8E7F5] pl-4">
-											<div className="flex flex-wrap items-center justify-between gap-2">
-												<h4 className="text-sm font-bold text-[#163B5B]">
-													{entryStatus?.label ?? entry.status_verifikasi}
-												</h4>
-												<time className="text-xs text-slate-500">
-													{formatDateTime(entry.tanggal_verifikasi)}
-												</time>
-											</div>
-											<p className="mt-1 text-xs text-slate-500">
-												Petugas: {entry.petugas || 'Tidak diketahui'}
-											</p>
-											<p className="mt-3 text-xs font-semibold text-slate-700">Catatan untuk Pelapor</p>
-											<p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
-												{entry.catatan_pelapor || '—'}
-											</p>
-											<p className="mt-3 text-xs font-semibold text-slate-700">Catatan untuk Petugas</p>
-											<p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
-												{entry.catatan_petugas || '—'}
-											</p>
-										</li>
-									);
-								})}
-							</ol>
-						) : (
-							<p className="text-sm text-slate-500">Belum ada riwayat verifikasi.</p>
-						)}
-					</section>
-				</div>
-
-				<div className="min-w-0 space-y-4">
-					<section className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
-						<FormSectionTitle
-							icon="users-round"
-							title="Penugasan Petugas"
-							description="Atur petugas yang bertanggung jawab menangani laporan"
-						/>
-
-						{isSuperAdmin ? (
-							<form onSubmit={handleAssignSubmit}>
-								<label className="block">
-									<span className="mb-1.5 block text-sm font-semibold text-[#163B5B]">
-										Petugas yang Ditugaskan
-									</span>
-									<select
-										value={petugas}
-										onChange={(event) => setPetugas(event.target.value)}
-										className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-sky-400"
-									>
-										<option value="">-- Belum ditugaskan --</option>
-										{assignees.map((assignee) => (
-											<option key={assignee.id_users} value={assignee.id_users}>
-												{assignee.name}
-											</option>
-										))}
-									</select>
-								</label>
-								<button
-									type="submit"
-									disabled={isAssigning}
-									className="mt-3 flex w-full items-center justify-center rounded-lg bg-[#0B3C65] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#082F50] disabled:cursor-not-allowed disabled:opacity-60"
-								>
-									{isAssigning ? 'Menyimpan Penugasan...' : 'Simpan Penugasan'}
-								</button>
-							</form>
-						) : (
-							<ReadOnlyField label="Petugas yang Ditugaskan" value={report.petugas} />
-						)}
-
-						{(petugasReminderWhatsappUrl && isSuperAdmin) && (
-							<a
-								href={petugasReminderWhatsappUrl}
-								target="_blank"
-								rel="noopener noreferrer"
-								className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-green-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-700"
-							>
-								<Icon name="telephone" />
-								Kirim Pengingat WhatsApp
-							</a>
-						)}
-					</section>
-
-					<section className="rounded-xl bg-white shadow-sm p-6">
-						<FormSectionTitle
-							icon="arrow-right-outline"
-							title="Status Penanganan Laporan"
-							description="Tahapan alur resolusi laporan"
-						/>
-
-						<form id="report-status-form" onSubmit={handleSubmit}>
-							<fieldset>
-								<legend className="mb-2 text-sm font-semibold text-[#163B5B]">
-									Ubah Status Tiket
-								</legend>
-								<div className="grid grid-cols-2 gap-2">
-									{reportStatuses.map((reportStatus) => (
-										<label
-											key={reportStatus.value}
-											className={`flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 text-sm ${
-												status === reportStatus.value
-													? 'border-sky-200 bg-[#EFF5FF] text-[#163B5B]'
-													: 'border-transparent bg-white text-slate-600'
-											}`}
-										>
-											<input
-												type="radio"
-												name="report-status"
-												value={reportStatus.value}
-												checked={status === reportStatus.value}
-												onChange={() => {
-													if (reportStatus.value === 'selesai' && !beritaAcara) {
-														navigate(createBeritaAcaraPath);
-														return;
+									<div className="space-y-3">
+										<ReadOnlyField label="ID Tiket Aduan" value={report.idTiket} icon="lock-keyhole" trailing="Terkunci" />
+										<div className="grid gap-3 sm:grid-cols-2">
+											<ReadOnlyField label="Pelapor" value={report.pelapor} />
+											<div>
+												<ReadOnlyField
+													label="Nomor Pelapor"
+													value={report.no_hp}
+													action={
+														whatsappUrl && (
+															<a
+																href={whatsappUrl}
+																target="_blank"
+																rel="noopener noreferrer"
+																aria-label="Hubungi pelapor melalui WhatsApp"
+																title="Hubungi pelapor melalui WhatsApp"
+																className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-r-lg bg-green-800 px-2.5 text-xs font-semibold text-white hover:bg-green-700"
+															>
+																<Icon name="telephone" />
+																Hubungi
+															</a>
+														)
 													}
-													setStatus(reportStatus.value);
-												}}
-												className="mt-0.5 accent-[#0B3C65]"
-											/>
-											<span>
-												<span className="block font-semibold">{reportStatus.label}</span>
-												<span className="mt-0.5 block text-slate-600 text-[10px]">
-													{statusDescriptions[reportStatus.value]}
+												/>
+												{!whatsappUrl && (
+													<p className="mt-1 text-xs text-slate-500">
+														Nomor pelapor tidak valid untuk WhatsApp.
+													</p>
+												)}
+											</div>
+										</div>
+										<div className="rounded-lg bg-[#EFF5FF] px-3 py-2 text-[12px] leading-relaxed flex items-center text-[#0B3C65] mb-5">
+											<Icon name="shield-check" className="mr-1.5 w-5 h-5 text-[#0B3C65]" />
+											Kerahasiaan data pelapor dilindungi dan undang-undang perlindungan saksi/pelapor internal POLINELA.
+										</div>
+
+										<div className="grid gap-3 sm:grid-cols-2">
+											<ReadOnlyField label="Kategori Dugaan Kasus" value={report.kategori} />
+											<ReadOnlyField label="Waktu Pelaporan Masuk" value={formatDateTime(report.waktu)} icon="clock" />
+										</div>
+
+										<ReadOnlyField label="Lokasi Kejadian (Area Kampus)" value={report.lokasi} icon="geo-alt" />
+
+										<ReadOnlyField label="Detail Kronologi Aduan" value={report.deskripsi_kejadian} />
+
+									</div>
+								</section>
+								<section className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+									<FormSectionTitle
+										icon="clock"
+										title="Riwayat Verifikasi"
+										description="Catatan status tersimpan sebagai riwayat audit"
+									/>
+									{report.riwayat_verifikasi?.length ? (
+										<ol className="space-y-4">
+											{[...report.riwayat_verifikasi].reverse().map((entry, index) => {
+												const entryStatus = reportStatuses.find((item) => item.value === entry.status_verifikasi);
+												return (
+													<li key={`${entry.tanggal_verifikasi}-${index}`} className="border-l-2 border-[#D8E7F5] pl-4">
+														<div className="flex flex-wrap items-center justify-between gap-2">
+															<h4 className="text-sm font-bold text-[#163B5B]">
+																{entryStatus?.label ?? entry.status_verifikasi}
+															</h4>
+															<time className="text-xs text-slate-500">
+																{formatDateTime(entry.tanggal_verifikasi)}
+															</time>
+														</div>
+														<p className="mt-1 text-xs text-slate-500">
+															Petugas: {entry.petugas || 'Tidak diketahui'}
+														</p>
+														<p className="mt-3 text-xs font-semibold text-slate-700">Catatan untuk Pelapor</p>
+														<p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
+															{entry.catatan_pelapor || '—'}
+														</p>
+														<p className="mt-3 text-xs font-semibold text-slate-700">Catatan untuk Petugas</p>
+														<p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
+															{entry.catatan_petugas || '—'}
+														</p>
+													</li>
+												);
+											})}
+										</ol>
+									) : (
+										<p className="text-sm text-slate-500">Belum ada riwayat verifikasi.</p>
+									)}
+								</section>
+							</div>
+
+							<div className="min-w-0 space-y-4">
+								<section className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+									<FormSectionTitle
+										icon="users-round"
+										title="Penugasan Petugas"
+										description="Atur petugas yang bertanggung jawab menangani laporan"
+									/>
+
+									{isSuperAdmin ? (
+										<form onSubmit={handleAssignSubmit}>
+											<label className="block">
+												<span className="mb-1.5 block text-sm font-semibold text-[#163B5B]">
+													Petugas yang Ditugaskan
 												</span>
+												<select
+													value={petugas}
+													onChange={(event) => setPetugas(event.target.value)}
+													className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-sky-400"
+												>
+													<option value="">-- Belum ditugaskan --</option>
+													{assignees.map((assignee) => (
+														<option key={assignee.id_users} value={assignee.id_users}>
+															{assignee.name}
+														</option>
+													))}
+												</select>
+											</label>
+											<button
+												type="submit"
+												disabled={isAssigning}
+												className="mt-3 flex w-full items-center justify-center rounded-lg bg-[#0B3C65] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#082F50] disabled:cursor-not-allowed disabled:opacity-60"
+											>
+												{isAssigning ? 'Menyimpan Penugasan...' : 'Simpan Penugasan'}
+											</button>
+										</form>
+									) : (
+										<ReadOnlyField label="Petugas yang Ditugaskan" value={report.petugas} />
+									)}
+
+									{(petugasReminderWhatsappUrl && isSuperAdmin) && (
+										<a
+											href={petugasReminderWhatsappUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-green-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-700"
+										>
+											<Icon name="telephone" />
+											Kirim Pengingat WhatsApp
+										</a>
+									)}
+								</section>
+
+								<section className="rounded-xl bg-white shadow-sm p-6">
+									<FormSectionTitle
+										icon="arrow-right-outline"
+										title="Status Penanganan Laporan"
+										description="Tahapan alur resolusi laporan"
+									/>
+
+									<form id="report-status-form" onSubmit={handleSubmit}>
+										<fieldset>
+											<legend className="mb-2 text-sm font-semibold text-[#163B5B]">
+												Ubah Status Tiket
+											</legend>
+											<div className="grid grid-cols-2 gap-2">
+												{reportStatuses.map((reportStatus) => (
+													<label
+														key={reportStatus.value}
+														className={`flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 text-sm ${status === reportStatus.value
+																? 'border-sky-200 bg-[#EFF5FF] text-[#163B5B]'
+																: 'border-transparent bg-white text-slate-600'
+															}`}
+													>
+														<input
+															type="radio"
+															name="report-status"
+															value={reportStatus.value}
+															checked={status === reportStatus.value}
+															onChange={() => {
+																if (reportStatus.value === 'selesai' && !beritaAcara) {
+																	navigate(createBeritaAcaraPath);
+																	return;
+																}
+																setStatus(reportStatus.value);
+															}}
+															className="mt-0.5 accent-[#0B3C65]"
+														/>
+														<span>
+															<span className="block font-semibold">{reportStatus.label}</span>
+															<span className="mt-0.5 block text-slate-600 text-[10px]">
+																{statusDescriptions[reportStatus.value]}
+															</span>
+														</span>
+													</label>
+												))}
+											</div>
+										</fieldset>
+										<div className={`mt-4 rounded-lg p-3 text-sm ${beritaAcara ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`}>
+											<p className="font-medium">
+												{beritaAcara
+													? 'Berita Acara sudah dibuat. '
+													: 'Berita Acara wajib dibuat setelah investigasi dan sebelum status laporan menjadi selesai. '}
+												<Link
+													to={beritaAcara
+														? `/dashboard/sidak-lapangan/${beritaAcara.id_berita_acara}/edit`
+														: createBeritaAcaraPath}
+													className="mt-1 inline-block font-semibold underline underline-offset-2"
+												>
+													{beritaAcara ? 'Lihat Berita Acara' : 'Buat Berita Acara'}
+												</Link>
+											</p>
+										</div>
+
+										<label className="mt-4 block">
+											<span className="mb-1.5 block text-sm font-semibold text-[#163B5B]">
+												Catatan untuk Pelapor
+												<span className='text-rose-600'> *</span>
 											</span>
+											<textarea
+												value={catatanPelapor}
+												onChange={(event) => setCatatanPelapor(event.target.value)}
+												rows={3}
+												required
+												placeholder="Tuliskan informasi perkembangan yang dapat disampaikan kepada pelapor..."
+												className="w-full resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm leading-relaxed text-slate-700 outline-none placeholder:text-slate-400 focus:border-sky-400"
+											/>
 										</label>
-									))}
-								</div>
-							</fieldset>
-							<div className={`mt-4 rounded-lg p-3 text-sm ${beritaAcara ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`}>
-								<p className="font-medium">
-									{beritaAcara
-										? 'Berita Acara sudah dibuat. '
-										: 'Berita Acara wajib dibuat setelah investigasi dan sebelum status laporan menjadi selesai. '}
-									<Link
-										to={beritaAcara
-											? `/dashboard/sidak-lapangan/${beritaAcara.id_berita_acara}/edit`
-											: createBeritaAcaraPath}
-										className="mt-1 inline-block font-semibold underline underline-offset-2"
-									>
-										{beritaAcara ? 'Lihat Berita Acara' : 'Buat Berita Acara'}
-									</Link>
-								</p>
+
+										<label className="mt-4 block mb-3">
+											<span className="mb-1.5 block text-sm font-semibold text-[#163B5B]">
+												Catatan untuk Petugas
+											</span>
+											<textarea
+												value={catatanPetugas}
+												onChange={(event) => setCatatanPetugas(event.target.value)}
+												rows={3}
+												placeholder="Catatan internal petugas (tidak ditampilkan kepada pelapor)..."
+												className="w-full resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm leading-relaxed text-slate-700 outline-none placeholder:text-slate-400 focus:border-sky-400"
+											/>
+										</label>
+										<button
+											type="submit"
+											disabled={isSaving}
+											className="flex items-center justify-center rounded-lg w-full bg-[#0B3C65] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#082F50] disabled:cursor-not-allowed disabled:opacity-60"
+										>
+											{isSaving ? 'Memperbarui...' : 'Perbarui Status'}
+										</button>
+									</form>
+								</section>
+
+								<section className="rounded-xl bg-white shadow-sm p-6">
+									<FormSectionTitle
+										icon="image"
+										title="Lampiran Bukti Foto"
+										description="Dokumentasi visual kejadian terunggah"
+									/>
+									{report.bukti_pendukung?.length ? (
+										<div className="grid gap-3 sm:grid-cols-2">
+											{report.bukti_pendukung.map((evidence, index) => (
+												<button
+													key={evidence.id_bukti}
+													type="button"
+													onClick={() => {
+														setSelectedImage({
+															src: getReportEvidenceUrl(evidence.id_bukti),
+															alt: `Bukti laporan ${index + 1}`,
+														});
+														setImageZoom(1);
+													}}
+													aria-label={`Lihat bukti laporan ${index + 1} dalam ukuran besar`}
+													className="flex max-h-72 w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-lg border border-slate-100 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500"
+												>
+													<img
+														crossOrigin="use-credentials"
+														src={getReportEvidenceUrl(evidence.id_bukti)}
+														alt={`Bukti laporan ${index + 1}`}
+														className="max-h-72 w-full object-contain"
+													/>
+												</button>
+											))}
+										</div>
+									) : (
+										<p className="text-sm text-slate-500">Tidak ada lampiran bukti untuk laporan ini.</p>
+									)}
+								</section>
 							</div>
-						</form>
-
-						<label className="mt-4 block">
-							<span className="mb-1.5 block text-sm font-semibold text-[#163B5B]">
-								Catatan untuk Pelapor
-								<span className='text-rose-600'> *</span>
-							</span>
-							<textarea
-								form="report-status-form"
-								value={catatanPelapor}
-								onChange={(event) => setCatatanPelapor(event.target.value)}
-								rows={3}
-								required
-								placeholder="Tuliskan informasi perkembangan yang dapat disampaikan kepada pelapor..."
-								className="w-full resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm leading-relaxed text-slate-700 outline-none placeholder:text-slate-400 focus:border-sky-400"
-							/>
-						</label>
-
-						<label className="mt-4 block mb-3">
-							<span className="mb-1.5 block text-sm font-semibold text-[#163B5B]">
-								Catatan untuk Petugas
-							</span>
-							<textarea
-								form="report-status-form"
-								value={catatanPetugas}
-								onChange={(event) => setCatatanPetugas(event.target.value)}
-								rows={3}
-								placeholder="Catatan internal petugas (tidak ditampilkan kepada pelapor)..."
-								className="w-full resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm leading-relaxed text-slate-700 outline-none placeholder:text-slate-400 focus:border-sky-400"
-							/>
-						</label>
-						
-						<button
-							type="submit"
-							form="report-status-form"
-							disabled={isSaving}
-							className="flex items-center justify-center rounded-lg w-full bg-[#0B3C65] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#082F50] disabled:cursor-not-allowed disabled:opacity-60"
-						>
-							{isSaving ? 'Memperbarui...' : 'Perbarui Status'}
-						</button>
-					</section>
-
-					<section className="rounded-xl bg-white shadow-sm p-6">
-						<FormSectionTitle
-							icon="image"
-							title="Lampiran Bukti Foto"
-							description="Dokumentasi visual kejadian terunggah"
-						/>
-						{report.bukti_pendukung?.length ? (
-							<div className="grid gap-3 sm:grid-cols-2">
-								{report.bukti_pendukung.map((evidence, index) => (
-									<button
-										key={evidence.id_bukti}
-										type="button"
-										onClick={() => {
-											setSelectedImage({
-												src: getReportEvidenceUrl(evidence.id_bukti),
-												alt: `Bukti laporan ${index + 1}`,
-											});
-											setImageZoom(1);
-										}}
-										aria-label={`Lihat bukti laporan ${index + 1} dalam ukuran besar`}
-										className="flex max-h-72 w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-lg border border-slate-100 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500"
-									>
-										<img
-											crossOrigin="use-credentials"
-											src={getReportEvidenceUrl(evidence.id_bukti)}
-											alt={`Bukti laporan ${index + 1}`}
-											className="max-h-72 w-full object-contain"
-										/>
-									</button>
-								))}
-							</div>
-						) : (
-							<p className="text-sm text-slate-500">Tidak ada lampiran bukti untuk laporan ini.</p>
-						)}
-					</section>
-				</div>
-			</div>
-			</div>
-		</>
-		)}
-		{selectedImage && (
-			<div
-				role="presentation"
-				onClick={() => setSelectedImage(null)}
-				className="fixed inset-0 z-50 flex items-center justify-center overflow-auto bg-[#082b49]/50 p-4"
-			>
+						</div>
+					</div>
+				</>
+			)}
+			{selectedImage && (
 				<div
-					role="dialog"
-					aria-modal="true"
-					aria-label="Pratinjau bukti foto"
-					onClick={(event) => event.stopPropagation()}
-					className="relative flex max-h-full max-w-full flex-col items-center gap-3"
+					role="presentation"
+					onClick={() => setSelectedImage(null)}
+					className="fixed inset-0 z-50 flex items-center justify-center overflow-auto bg-[#082b49]/50 p-4"
 				>
-					<button
-						type="button"
-						onClick={() => setSelectedImage(null)}
-						aria-label="Tutup pratinjau foto"
-						className="absolute right-2 top-2 z-10 rounded-lg bg-black/40 p-2 text-white hover:bg-black/80 transition-colors"
+					<div
+						role="dialog"
+						aria-modal="true"
+						aria-label="Pratinjau bukti foto"
+						onClick={(event) => event.stopPropagation()}
+						className="relative flex max-h-full max-w-full flex-col items-center gap-3"
 					>
-						<Icon name="x" />
-					</button>
-					<img
-						crossOrigin="use-credentials"
-						src={selectedImage.src}
-						alt={selectedImage.alt}
-						style={{ transform: `scale(${imageZoom})` }}
-						className="max-h-[calc(100vh-15rem)] max-w-[calc(100vw-2rem)] rounded-lg object-contain transition-transform"
-					/>
-					<div className="z-10 flex items-center gap-2 rounded-lg bg-white p-2 shadow-lg">
 						<button
 							type="button"
-							onClick={() => setImageZoom((zoom) => Math.max(1, zoom - 0.5))}
-							disabled={imageZoom <= 1}
-							aria-label="Perkecil foto"
-							className="rounded px-3 py-1 text-lg font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+							onClick={() => setSelectedImage(null)}
+							aria-label="Tutup pratinjau foto"
+							className="absolute right-2 top-2 z-10 rounded-lg bg-black/40 p-2 text-white hover:bg-black/80 transition-colors"
 						>
-							−
+							<Icon name="x" />
 						</button>
-						<span className="min-w-12 text-center text-sm text-slate-600">
-							{Math.round(imageZoom * 100)}%
-						</span>
-						<button
-							type="button"
-							onClick={() => setImageZoom((zoom) => Math.min(2, zoom + 0.5))}
-							disabled={imageZoom >= 2}
-							aria-label="Perbesar foto"
-							className="rounded px-3 py-1 text-lg font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
-						>
-							+
-						</button>
+						<img
+							crossOrigin="use-credentials"
+							src={selectedImage.src}
+							alt={selectedImage.alt}
+							style={{ transform: `scale(${imageZoom})` }}
+							className="max-h-[calc(100vh-15rem)] max-w-[calc(100vw-2rem)] rounded-lg object-contain transition-transform"
+						/>
+						<div className="z-10 flex items-center gap-2 rounded-lg bg-white p-2 shadow-lg">
+							<button
+								type="button"
+								onClick={() => setImageZoom((zoom) => Math.max(1, zoom - 0.5))}
+								disabled={imageZoom <= 1}
+								aria-label="Perkecil foto"
+								className="rounded px-3 py-1 text-lg font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+							>
+								−
+							</button>
+							<span className="min-w-12 text-center text-sm text-slate-600">
+								{Math.round(imageZoom * 100)}%
+							</span>
+							<button
+								type="button"
+								onClick={() => setImageZoom((zoom) => Math.min(2, zoom + 0.5))}
+								disabled={imageZoom >= 2}
+								aria-label="Perbesar foto"
+								className="rounded px-3 py-1 text-lg font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+							>
+								+
+							</button>
+						</div>
 					</div>
 				</div>
-			</div>
-		)}
-		<Toast
-			isOpen={Boolean(toast)}
-			type={toast?.type}
-			title={toast?.title}
-			message={toast?.message}
-			onClose={() => setToast(null)}
-		/>
+			)}
+			<Toast
+				isOpen={Boolean(toast)}
+				type={toast?.type}
+				title={toast?.title}
+				message={toast?.message}
+				onClose={() => setToast(null)}
+			/>
 		</DashboardLayout>
 	);
 }
