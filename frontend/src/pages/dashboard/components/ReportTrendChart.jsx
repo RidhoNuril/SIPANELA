@@ -14,6 +14,10 @@ export default function ReportTrendChart({ activeTab, data, chartPeak, chartGrid
 						<span>Laporan Selesai</span>
 					</div>
 					<div className="flex items-center space-x-2">
+						<span className="w-3 h-3 rounded bg-rose-600"></span>
+						<span>Laporan Ditolak</span>
+					</div>
+					<div className="flex items-center space-x-2">
 						<span className="w-3 h-3 rounded bg-gray-300"></span>
 						<span>Laporan Masuk</span>
 					</div>
@@ -45,6 +49,13 @@ export default function ReportTrendChart({ activeTab, data, chartPeak, chartGrid
 										className="w-3.5 bg-[#0B3C65] rounded-t-md transition-all duration-300 group-hover:bg-blue-900"
 										style={{ height: `${Math.max((item.selesai / chartPeak) * 100, 4)}%` }}
 										title={`Laporan Selesai: ${item.selesai}`}
+									></div>
+								)}
+								{item.ditolak > 0 && (
+									<div
+										className="w-3.5 bg-rose-600 rounded-t-md transition-all duration-300 group-hover:bg-rose-900"
+										style={{ height: `${Math.max((item.ditolak / chartPeak) * 100, 4)}%` }}
+										title={`Laporan Ditolak: ${item.ditolak}`}
 									></div>
 								)}
 							</div>

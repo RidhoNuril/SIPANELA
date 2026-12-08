@@ -249,6 +249,7 @@ class ReportController extends Controller
         $summary = [
             'total' => $reports->count(),
             'in_process' => $reports->whereIn('status', ['menunggu', 'diverifikasi', 'investigasi'])->count(),
+            'denied' => $reports->where('status', 'ditolak')->count(),
             'completed' => $reports->where('status', 'selesai')->count(),
         ];
 
