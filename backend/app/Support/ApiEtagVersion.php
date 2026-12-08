@@ -10,6 +10,7 @@ class ApiEtagVersion
 {
     private const CACHE_KEY = 'api:etag-version';
 
+    // Menghasilkan penanda versi response berdasarkan konteks request dan cache saat ini.
     public static function for(Request $request): string
     {
         $version = Cache::get(self::CACHE_KEY);
@@ -35,6 +36,7 @@ class ApiEtagVersion
         return '"'.hash('sha256', $representation).'"';
     }
 
+    // Mengubah versi cache agar response lama tidak digunakan kembali.
     public static function invalidate(): void
     {
         Cache::forever(self::CACHE_KEY, (string) Str::uuid());

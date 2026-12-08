@@ -4,7 +4,9 @@ import Icon from '../../../components/common/Icon.jsx';
 import Toast from '../../../components/common/Toast.jsx';
 import { resetPassword } from '../../../services/authService.js';
 
+// Memvalidasi dan mengirim kata sandi baru setelah proses verifikasi.
 export default function PasswordBaru() {
+    // Menyimpan kata sandi baru dan nilai konfirmasinya.
     const [password, setPassword] = useState('');
     const [confirmation, setConfirmation] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -15,6 +17,7 @@ export default function PasswordBaru() {
     const navigate = useNavigate();
     const resetToken = location.state?.resetToken;
 
+    // Memvalidasi formulir, mengirim data ke layanan, lalu menampilkan hasilnya.
     async function handleSubmit(event) {
         event.preventDefault();
 

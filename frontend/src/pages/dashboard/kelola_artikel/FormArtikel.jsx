@@ -3,9 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import DashboardLayout from '../../../components/common/DashboardLayout';
-import Icon from '../../../components/common/Icon';
 import Toast from '../../../components/common/Toast.jsx';
 import { useAuth } from '../../../contexts/authContext.js';
+import ArticlePublishingSidebar from './ArticlePublishingSidebar.jsx';
 import {
 	createArticle,
 	getArticleById,
@@ -13,6 +13,7 @@ import {
 	updateArticle,
 } from '../../../services/articleService.js';
 
+// Mengubah konten artikel menjadi HTML yang dapat dimuat editor.
 function formatEditorContent(content = '') {
 	if (!content) return '';
 	if (/<\/?(?:p|h1|h2|strong|b|em|i|u|ul|ol|li|br|blockquote|hr|pre|code|a)\b/i.test(content)) return content;
@@ -29,6 +30,7 @@ function formatEditorContent(content = '') {
 		.join('');
 }
 
+// Menyediakan tombol aksi editor dengan status aktif dan nonaktif.
 function EditorToolbarButton({ label, title, active = false, disabled = false, onClick }) {
 	return (
 		<button
@@ -46,12 +48,14 @@ function EditorToolbarButton({ label, title, active = false, disabled = false, o
 	);
 }
 
+// Mengelola pembuatan atau perubahan artikel, termasuk isi editor.
 export default function FormArtikel({ mode = 'create', initialValues = {} }) {
 	const { id } = useParams();
 	const navigate = useNavigate();
 	const { user } = useAuth();
 	const isEditing = mode === 'edit';
 	const canSetVisibility = user?.role === 'superadmin';
+	// Menyimpan kategori, data artikel, dan status penyuntingan formulir.
 	const [categories, setCategories] = useState([]);
 	const [article, setArticle] = useState(null);
 	const [isLoading, setIsLoading] = useState(true);
@@ -96,14 +100,17 @@ export default function FormArtikel({ mode = 'create', initialValues = {} }) {
 		{ label: 'Kutip', title: 'Kutipan', active: editor?.isActive('blockquote'), onClick: () => editor?.chain().focus().toggleBlockquote().run() },
 		{ label: '</>', title: 'Kode inline', active: editor?.isActive('code'), onClick: () => editor?.chain().focus().toggleCode().run() },
 		{ label: '{ }', title: 'Blok kode', active: editor?.isActive('codeBlock'), onClick: () => editor?.chain().focus().toggleCodeBlock().run() },
-		{ label: 'Link', title: 'Sisipkan tautan', active: editor?.isActive('link'), onClick: () => {
-			setLinkHref(editor?.getAttributes('link').href ?? '');
-			setLinkError('');
-			setIsLinkPanelOpen((isOpen) => !isOpen);
-		} },
+		{
+			label: 'Link', title: 'Sisipkan tautan', active: editor?.isActive('link'), onClick: () => {
+				setLinkHref(editor?.getAttributes('link').href ?? '');
+				setLinkError('');
+				setIsLinkPanelOpen((isOpen) => !isOpen);
+			}
+		},
 		{ label: '—', title: 'Garis pemisah', onClick: () => editor?.chain().focus().setHorizontalRule().run() },
 	];
 
+	// Memvalidasi URL dan menerapkan tautan pada editor artikel.
 	function handleLinkSubmit(event) {
 		event.preventDefault();
 		let href = linkHref.trim();
@@ -170,6 +177,7 @@ export default function FormArtikel({ mode = 'create', initialValues = {} }) {
 		}
 	}, [article, editor]);
 
+	// Memvalidasi formulir, mengirim data ke layanan, lalu menampilkan hasilnya.
 	async function handleSubmit(event) {
 		event.preventDefault();
 		setFieldErrors({});
@@ -227,7 +235,7 @@ export default function FormArtikel({ mode = 'create', initialValues = {} }) {
 		return (
 			<DashboardLayout>
 				<p className="rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status">
-				<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
+					<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
 					Memuat formulir artikel...
 				</p>
 			</DashboardLayout>
@@ -409,82 +417,17 @@ export default function FormArtikel({ mode = 'create', initialValues = {} }) {
 							{fieldErrors.deskripsi?.[0] && <p id="konten-error" role="alert" className="mt-1 text-xs text-rose-600">{fieldErrors.deskripsi[0]}</p>}
 						</section>
 
-						<aside className="space-y-5">
-							<section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-								<label htmlFor="thumbnail-artikel" className="flex items-center justify-between text-sm font-semibold text-[#0B3C65]">
-									Thumbnail {!isEditing && <span className="text-rose-500">*</span>}
-								</label>
-								<label
-									htmlFor="thumbnail-artikel"
-									className="mt-3 flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-sky-300 bg-slate-50 px-4 py-4 text-center transition hover:bg-sky-50"
-								>
-									<span className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 text-lg text-sky-700">
-										<Icon name="cloud-arrow-up" />
-									</span>
-									{isEditing && article?.image && !thumbnail && (
-										<img
-											src={article.image}
-											alt={`Thumbnail ${article.judul}`}
-											crossOrigin="use-credentials"
-											className="mb-2 max-h-24 rounded-md object-contain"
-										/>
-									)}
-									<span className="text-xs font-semibold text-[#0B3C65]">
-										{thumbnail?.name ?? (isEditing ? 'Ganti thumbnail (opsional)' : 'Tarik berkas ke sini, atau telusuri')}
-									</span>
-									{isEditing && article?.image && !thumbnail && (
-										<span className="mt-1 text-[11px] text-slate-500">Thumbnail saat ini sudah tersedia</span>
-									)}
-									<span className="mt-1 text-[11px] leading-4 text-slate-500">Format: JPG, PNG, atau WEBP<br />(Maks. 5MB, rasio ideal 16:9)</span>
-								</label>
-								<input
-									id="thumbnail-artikel"
-									name="thumbnail"
-									type="file"
-									required={!isEditing}
-									accept="image/jpeg,image/png,image/webp"
-									onChange={(event) => {
-										setThumbnail(event.target.files?.[0] ?? null);
-										setFieldErrors((current) => ({ ...current, thumbnail: undefined }));
-									}}
-									className="sr-only"
-								/>
-								{fieldErrors.thumbnail?.[0] && <p role="alert" className="mt-2 text-xs text-rose-600">{fieldErrors.thumbnail[0]}</p>}
-							</section>
-
-							{canSetVisibility && (
-								<>
-									<fieldset className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-										<h1 className="px-1 text-sm font-semibold mb-5 text-[#0B3C65]">Visibilitas</h1>
-										<div className="mt-2 space-y-2">
-											{[
-												{ value: 'publik', title: 'Publik (Semua Civitas & Terbuka)', description: 'Dapat diakses oleh publik luas dan indeks mesin pencari.' },
-												{ value: 'privasi', title: 'Privasi', description: 'Memerlukan autentikasi akun POLINELA untuk membaca.' },
-											].map((option) => (
-												<label key={option.value} className="flex cursor-pointer gap-3 rounded-xl border border-slate-200 p-3">
-													<input
-														type="radio"
-														name="visibility"
-														value={option.value}
-														checked={visibility === option.value}
-														onChange={(event) => {
-															setVisibility(event.target.value);
-															setFieldErrors((current) => ({ ...current, visibility: undefined }));
-														}}
-														className="mt-0.5 accent-[#0B3C65]"
-													/>
-													<span>
-														<span className="block text-xs font-semibold text-slate-700">{option.title}</span>
-														<span className="mt-1 block text-[11px] leading-4 text-slate-500">{option.description}</span>
-													</span>
-												</label>
-											))}
-										</div>
-									</fieldset>
-									{fieldErrors.visibility?.[0] && <p role="alert" className="text-xs text-rose-600">{fieldErrors.visibility[0]}</p>}
-								</>
-							)}
-						</aside>
+						<ArticlePublishingSidebar
+							isEditing={isEditing}
+							article={article}
+							thumbnail={thumbnail}
+							setThumbnail={setThumbnail}
+							fieldErrors={fieldErrors}
+							setFieldErrors={setFieldErrors}
+							canSetVisibility={canSetVisibility}
+							visibility={visibility}
+							setVisibility={setVisibility}
+						/>
 					</div>
 
 					<div className="mt-5 flex flex-col-reverse justify-end gap-3 border-t border-slate-200 pt-4 sm:flex-row">

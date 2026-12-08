@@ -28,6 +28,7 @@ class BeritaAcaraSidak extends Model
         'foto_hasil',
     ];
 
+    // Menentukan konversi tipe untuk atribut model saat dibaca atau disimpan.
     protected function casts(): array
     {
         return [
@@ -39,16 +40,19 @@ class BeritaAcaraSidak extends Model
         ];
     }
 
+    // Mendefinisikan relasi model dengan laporan terkait.
     public function laporan(): BelongsTo
     {
         return $this->belongsTo(Laporan::class, 'id_laporan', 'id_laporan');
     }
 
+    // Mendefinisikan relasi model dengan pembuat berita acara.
     public function pembuat(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_pembuat', 'id_users');
     }
 
+    // Mendefinisikan relasi model dengan surat kasus.
     public function suratKasus(): HasMany
     {
         return $this->hasMany(SuratKasus::class, 'id_berita_acara', 'id_berita_acara');

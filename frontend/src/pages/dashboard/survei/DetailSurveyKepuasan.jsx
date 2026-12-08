@@ -14,9 +14,11 @@ const QUESTIONS = [
 	'Bagaimana penilaian Anda terhadap kecepatan dan kejelasan proses penanganan laporan kasus narkoba melalui SIPANELA?',
 ];
 
+// Menampilkan jawaban dan skor survei kepuasan untuk laporan terpilih.
 export default function DetailSurveyKepuasan() {
 	const { ticketId } = useParams();
 	const navigate = useNavigate();
+	// Menyimpan jawaban survei, skor tiap aspek, dan status pengiriman.
 	const [surveyData, setSurveyData] = useState(null);
 	const [ratings, setRatings] = useState([null, null, null]);
 	const [loadedTicketId, setLoadedTicketId] = useState(null);
@@ -55,6 +57,7 @@ export default function DetailSurveyKepuasan() {
 		};
 	}, [ticketId]);
 
+	// Memperbarui rating sesuai masukan terbaru.
 	const updateRating = (questionIndex, rating) => {
 		setRatings((currentRatings) =>
 			currentRatings.map((currentRating, index) =>
@@ -65,6 +68,7 @@ export default function DetailSurveyKepuasan() {
 		setToast(null);
 	};
 
+	// Memvalidasi formulir, mengirim data ke layanan, lalu menampilkan hasilnya.
 	const handleSubmit = async (event) => {
 		event.preventDefault();
 

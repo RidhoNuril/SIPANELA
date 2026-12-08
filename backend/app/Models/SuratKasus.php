@@ -21,6 +21,7 @@ class SuratKasus extends Model
         'foto_bukti',
     ];
 
+    // Menentukan konversi tipe untuk atribut model saat dibaca atau disimpan.
     protected function casts(): array
     {
         return [
@@ -30,11 +31,13 @@ class SuratKasus extends Model
         ];
     }
 
+    // Mendefinisikan relasi surat dengan berita acara yang menjadi dasarnya.
     public function beritaAcara(): BelongsTo
     {
         return $this->belongsTo(BeritaAcaraSidak::class, 'id_berita_acara', 'id_berita_acara');
     }
 
+    // Mendefinisikan relasi model dengan pembuat berita acara.
     public function pembuat(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_pembuat', 'id_users');

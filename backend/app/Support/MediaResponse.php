@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MediaResponse
 {
+    // Menyiapkan response streaming media lokal beserta metadata kontennya.
     public static function fromLocalDisk(
         Request $request,
         string $path,

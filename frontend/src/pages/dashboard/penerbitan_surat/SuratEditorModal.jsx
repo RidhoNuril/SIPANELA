@@ -7,17 +7,20 @@ import {
 	updateCaseLetter,
 } from '../../../services/caseLetterService.js';
 import ArsipSuratKasus from './ArsipSuratKasus.jsx';
+import LetterEvidenceForm from './LetterEvidenceForm.jsx';
+import LetterTypeSelector from './LetterTypeSelector.jsx';
+import LetterDetailsForm from './LetterDetailsForm.jsx';
 import {
 	CASE_LETTER_TYPES,
 	getCaseLetterFields,
 	getCaseLetterType,
 	MAX_CASE_LETTERS_PER_INSPECTION,
 } from './caseLetterConfig.js';
-import FotoSidakPreview from '../sidak_lapangan/FotoSidakPreview.jsx';
 
 const BAP_TYPE = 'surat_berita_acara_pemeriksaan';
 const MAX_BAP_PHOTOS = 5;
 
+// Menggabungkan tanggal, waktu, dan lokasi sidak untuk ditampilkan.
 function inspectionDateTime(inspection) {
 	const date = inspection?.tanggal_sidak
 		? new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'Asia/Jakarta' })
@@ -26,6 +29,7 @@ function inspectionDateTime(inspection) {
 	return [date, inspection?.waktu_sidak, inspection?.lokasi_sidak].filter(Boolean).join(', ');
 }
 
+// Menentukan format nomor surat awal berdasarkan jenis surat.
 function getDefaultLetterNumber(type) {
 	const year = new Date().getFullYear();
 	if (type === BAP_TYPE) return `0001/BAP/SATGAS-AN/${year}`;
@@ -37,6 +41,7 @@ function getDefaultLetterNumber(type) {
 	return '';
 }
 
+// Mengisi bidang surat dengan informasi yang tersedia dari berita acara.
 function getPrefilledData(type, inspection) {
 	const name = inspection?.pihak_ditemui ?? '';
 	const description = inspection?.uraian_temuan ?? '';
@@ -70,6 +75,7 @@ function getPrefilledData(type, inspection) {
 	);
 }
 
+// Menghasilkan tanggal lokal untuk nilai awal formulir.
 function localDate() {
 	const date = new Date();
 	date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
@@ -78,6 +84,7 @@ function localDate() {
 
 const inputClass = 'w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-[#0B3C65]';
 
+// Menghubungkan nilai, pesan kesalahan, dan perubahan pada satu bidang surat.
 function Field({ field, value, error, onChange }) {
 	const fieldId = `letter-${field.name}`;
 	const commonProps = {
@@ -111,9 +118,11 @@ function Field({ field, value, error, onChange }) {
 	);
 }
 
+// Mengelola penerbitan surat, pemilihan bukti, dan arsip surat.
 export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 	const dialogRef = useRef(null);
 	const titleId = useId();
+	// Menyimpan tampilan aktif, surat yang disunting, dan nilai formulir penerbitan.
 	const [activeView, setActiveView] = useState('form');
 	const [editingLetter, setEditingLetter] = useState(null);
 	const isEditing = Boolean(editingLetter);
@@ -209,11 +218,13 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 		};
 	}, [availabilityReloadKey, editingLetter, isOpen, inspectionId, selectLetterType]);
 
+	// Memperbarui value sesuai masukan terbaru.
 	function updateValue(name, value) {
 		setData((current) => ({ ...current, [name]: value }));
 		setErrors((current) => ({ ...current, [`data_surat.${name}`]: undefined }));
 	}
 
+	// Mengembalikan seluruh bidang dan lampiran ke nilai awal.
 	function resetForm() {
 		setEditingLetter(null);
 		selectLetterType(CASE_LETTER_TYPES[0].value, false);
@@ -225,6 +236,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 		setNewEvidencePhotos([]);
 	}
 
+	// Mengisi formulir dengan data surat terpilih untuk proses penyuntingan.
 	function startEditingLetter(letterToEdit) {
 		setEditingLetter(letterToEdit);
 		selectLetterType(letterToEdit.jenis_surat, false);
@@ -246,6 +258,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 		setActiveView('form');
 	}
 
+	// Mengubah pilihan sidak foto.
 	function toggleInspectionPhoto(index) {
 		const selected = selectedInspectionPhotoIndices.includes(index);
 		if (!selected && selectedEvidenceCount + newEvidencePhotos.length >= MAX_BAP_PHOTOS) {
@@ -262,6 +275,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 		setErrors((current) => ({ ...current, foto_bukti: undefined }));
 	}
 
+	// Mengubah pilihan existing foto.
 	function toggleExistingPhoto(photoId) {
 		const selected = selectedExistingPhotoIds.includes(photoId);
 		if (!selected && selectedEvidenceCount + newEvidencePhotos.length >= MAX_BAP_PHOTOS) {
@@ -278,6 +292,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 		setErrors((current) => ({ ...current, foto_bukti: undefined }));
 	}
 
+	// Membatasi jumlah foto bukti dan menambahkan berkas yang masih muat.
 	function addEvidencePhotos(files) {
 		const photosToAdd = Array.from(files);
 		const availableSlots = Math.max(0, MAX_BAP_PHOTOS - selectedEvidenceCount - newEvidencePhotos.length);
@@ -293,17 +308,20 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 		setErrors((current) => ({ ...current, foto_bukti: undefined }));
 	}
 
+	// Menghapus bukti foto yang dipilih.
 	function removeEvidencePhoto(photo) {
 		setNewEvidencePhotos((current) => current.filter((item) => item !== photo));
 		setErrors((current) => ({ ...current, foto_bukti: undefined }));
 	}
 
+	// Memeriksa kembali jenis surat yang sudah diterbitkan.
 	function retryAvailabilityCheck() {
 		setLoadedInspectionId(null);
 		setAvailabilityIssue(null);
 		setAvailabilityReloadKey((key) => key + 1);
 	}
 
+	// Memvalidasi formulir, mengirim data ke layanan, lalu menampilkan hasilnya.
 	async function handleSubmit(event) {
 		event.preventDefault();
 		setIsSaving(true);
@@ -315,10 +333,10 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 			tanggal_surat: date,
 			data_surat: data,
 			foto_bukti: isBap
-					? [
-						...selectedExistingPhotoIds.map((id) => ({ source: 'existing', id })),
-						...selectedInspectionPhotoIndices.map((index) => ({ source: 'berita_acara', index })),
-					]
+				? [
+					...selectedExistingPhotoIds.map((id) => ({ source: 'existing', id })),
+					...selectedInspectionPhotoIndices.map((index) => ({ source: 'berita_acara', index })),
+				]
 				: [],
 			...(!isEditing ? { id_berita_acara: inspection.id_berita_acara } : {}),
 		};
@@ -408,8 +426,8 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 							onClick={() => setActiveView('form')}
 							aria-current={!isArchiveVisible ? 'page' : undefined}
 							className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${!isArchiveVisible
-									? 'bg-[#0B3C65] text-white'
-									: 'text-slate-600 hover:bg-[#EFF5FF] hover:text-[#0B3C65]'
+								? 'bg-[#0B3C65] text-white'
+								: 'text-slate-600 hover:bg-[#EFF5FF] hover:text-[#0B3C65]'
 								}`}
 						>
 							Penerbitan Surat
@@ -424,8 +442,8 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 							}}
 							aria-current={isArchiveVisible ? 'page' : undefined}
 							className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${isArchiveVisible
-									? 'bg-[#0B3C65] text-white'
-									: 'text-slate-600 hover:bg-[#EFF5FF] hover:text-[#0B3C65]'
+								? 'bg-[#0B3C65] text-white'
+								: 'text-slate-600 hover:bg-[#EFF5FF] hover:text-[#0B3C65]'
 								}`}
 						>
 							Arsip Surat ({reportLetters.length})
@@ -445,262 +463,54 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 					) : (
 						<form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
 							<div className="relative min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-7">
-								
+
 								{/* Pilihan template surat tidak muncul jika proses edit */}
-								{!isEditing && (
-									<section className="rounded-xl border border-slate-100 p-4 sm:p-5">
-										<div className="mb-5 flex justify-between flex-wrap">
-											<div>
-												<h3 className="font-bold text-[#163B5B] text-lg">Jenis dan Identitas Surat</h3>
-												<p className="mt-1 text-xs text-slate-500">Nomor surat dibuat otomatis setelah surat disimpan.</p>
-											</div>
-											<p className="mt-1 text-xs font-medium text-[#0B3C65]">
-												Surat untuk berita acara ini: {reportLetters.length}/{MAX_CASE_LETTERS_PER_INSPECTION}
-											</p>
-										</div>
-										<div className="grid gap-4 sm:grid-cols-2">
-											<fieldset className="sm:col-span-2">
-												<legend className="mb-2 text-sm font-semibold text-[#163B5B]">Pilih Jenis Surat</legend>
-												<div className="grid gap-3 md:grid-cols-2">
-													{CASE_LETTER_TYPES.map((item) => {
-														const isAlreadyIssued = issuedTypes.has(item.value)
-															&& item.value !== editingLetter?.jenis_surat;
-														const availabilityUnknown = isAvailabilityLoading || Boolean(availabilityError);
-
-														return (
-															<label
-																key={item.value}
-																className={`flex items-start gap-3 rounded-xl border p-3 transition-colors ${(type === item.value && !isInspectionAtLimit)
-																		? 'border-[#0B3C65] bg-[#EFF5FF]'
-																		: 'border-slate-200 bg-white hover:border-sky-200 hover:bg-slate-50'
-																	}`}
-															>
-																<input
-																	type="radio"
-																	name="jenis_surat"
-																	value={item.value}
-																	checked={type === item.value && !isInspectionAtLimit}
-																	disabled={
-																		isAlreadyIssued
-																		|| (availabilityUnknown && (!isEditing || item.value !== type))
-																	}
-																	onChange={() => {
-																		selectLetterType(item.value);
-																		setErrors((current) => ({ ...current, jenis_surat: undefined }));
-																	}}
-																	className="mt-1 h-4 w-4 shrink-0 accent-[#0B3C65] disabled:cursor-not-allowed"
-																/>
-																<span className={isAlreadyIssued ? 'opacity-50' : ''}>
-																	<span className="block text-sm font-semibold text-[#163B5B]">{item.label}</span>
-																	<span className="mt-1 block text-xs leading-relaxed text-slate-500">{item.description}</span>
-																	{isAlreadyIssued && (
-																		<span className="mt-1 block text-[11px] font-semibold text-amber-700">Sudah diterbitkan</span>
-																	)}
-																</span>
-															</label>
-														);
-													})}
-												</div>
-												{errors.jenis_surat && <p className="mt-2 text-xs text-rose-700" role="alert">{errors.jenis_surat}</p>}
-												{isAvailabilityLoading && (
-													<p className="mt-2 text-xs text-slate-500" role="status">Memeriksa surat yang sudah diterbitkan...</p>
-												)}
-												{availabilityError && (
-													<div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-rose-700" role="alert">
-														<span>{availabilityError}</span>
-														<button type="button" onClick={retryAvailabilityCheck} className="font-semibold underline">Coba lagi</button>
-													</div>
-												)}
-												{!isEditing && isInspectionAtLimit && !isAvailabilityLoading && !availabilityError && (
-													<p className="mt-4 text-xs font-semibold text-rose-700" role="status">
-														Maksimal 6 surat sudah diterbitkan. Lakukan perubahan atau penghapusan melalui arsip surat.
-													</p>
-												)}
-											</fieldset>
-										</div>
-									</section>
-								)}
-
-								{/* Tampilkan form jika surat tidak limit atau sedang proses edit */}
-								{(!isInspectionAtLimit || isEditing) && (
-									<section className="rounded-xl border border-slate-100 p-4 sm:p-5">
-										<div className="mb-5">
-											<h3 className="font-bold text-[#163B5B] text-lg">{isEditing ? 'Edit' : ''} Informasi {currentType.label}</h3>
-											<p className="mt-1 text-xs text-amber-700">Beberapa input terisi otomatis, dapat diubah sebelum menerbitkan atau setelah diterbitkan.</p>
-										</div>
-										<div className="grid gap-4 sm:grid-cols-2">
-											<label className="block">
-												<span className="mb-1.5 block text-sm font-semibold text-[#163B5B]">Tanggal Surat<span className="text-rose-600"> *</span></span>
-												<input
-													required
-													type="date"
-													value={date}
-													onChange={(event) => setDate(event.target.value)}
-													className={inputClass}
-												/>
-											</label>
-											{fields.map((field) => (
-												<div key={field.name} className={field.type === 'textarea' ? 'sm:col-span-2' : ''}>
-													<Field
-														field={field}
-														value={data[field.name]}
-														error={errors[`data_surat.${field.name}`]}
-														onChange={updateValue}
-													/>
-												</div>
-											))}
-										</div>
-									</section>
-								)}
-
-								{isBap && (
-									<section className="rounded-xl border border-slate-100 p-4 sm:p-5">
-										<div className="mb-4">
-											<h3 className="font-bold text-[#163B5B]">Foto Barang Bukti</h3>
-											<p className="mt-1 text-xs text-slate-500">
-												Pilih foto dari berita acara atau unggah foto pengganti. Maksimal 5 foto, 10 MB per foto.
-											</p>
-										</div>
-
-										{isEditing ? (
-											existingEvidencePhotos.length > 0 ? (
-												<div className="mb-4 rounded-lg border border-slate-100 bg-slate-50 p-3">
-													<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-														<p className="text-xs font-semibold text-slate-700">
-															Foto tersimpan ({existingEvidencePhotos.length})
-														</p>
-														<FotoSidakPreview
-															photos={existingEvidencePhotos}
-															buttonLabel={`Lihat ${existingEvidencePhotos.length} foto`}
-															className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-sky-700 hover:bg-slate-50"
-														/>
-													</div>
-													<ul className="space-y-2">
-														{existingEvidencePhotos.map((photo) => (
-															<li key={photo.id}>
-																<label className="flex items-center gap-2 text-xs text-slate-700">
-																	<input
-																		type="checkbox"
-																		checked={selectedExistingPhotoIds.includes(photo.id)}
-																		onChange={() => toggleExistingPhoto(photo.id)}
-																		className="h-4 w-4 accent-[#0B3C65]"
-																	/>
-																	<span>Gunakan foto {photo.index + 1}</span>
-																</label>
-															</li>
-														))}
-													</ul>
-												</div>
-											) : (
-												<p className="mb-4 text-xs text-slate-500">
-													Tidak ada foto unggahan tersimpan; foto berita acara dapat dipilih di bawah.
-												</p>
-											)
-										) : (
-											(inspection?.foto_hasil ?? []).length > 0 ? (
-												<div className="mb-4 rounded-lg border border-slate-100 bg-slate-50 p-3">
-													<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-														<p className="text-xs font-semibold text-slate-700">
-															Foto dari berita acara ({inspection.foto_hasil.length})
-														</p>
-														<FotoSidakPreview
-															photos={inspection.foto_hasil}
-															buttonLabel={`Lihat ${inspection.foto_hasil.length} foto`}
-															className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-sky-700 hover:bg-slate-50"
-														/>
-													</div>
-													<ul className="space-y-2">
-														{inspection.foto_hasil.map((photo) => (
-															<li key={photo.index}>
-																<label className="flex items-center gap-2 text-xs text-slate-700">
-																	<input
-																		type="checkbox"
-																		checked={selectedInspectionPhotoIndices.includes(photo.index)}
-																		onChange={() => toggleInspectionPhoto(photo.index)}
-																		className="h-4 w-4 accent-[#0B3C65]"
-																	/>
-																	<span>Gunakan foto {photo.index + 1} dari berita acara</span>
-																</label>
-															</li>
-														))}
-													</ul>
-												</div>
-											) : (
-												<p className="mb-4 text-xs text-slate-500">Berita acara ini belum memiliki foto.</p>
-											)
-										)}
-
-										{isEditing && (inspection?.foto_hasil ?? []).length > 0 && (
-											<div className="mb-4 rounded-lg border border-slate-100 bg-slate-50 p-3">
-												<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-													<p className="text-xs font-semibold text-slate-700">
-														Pilih kembali foto dari berita acara ({inspection.foto_hasil.length})
-													</p>
-													<FotoSidakPreview
-														photos={inspection.foto_hasil}
-														buttonLabel={`Lihat ${inspection.foto_hasil.length} foto`}
-														className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-sky-700 hover:bg-slate-50"
-													/>
-												</div>
-												<ul className="space-y-2">
-													{inspection.foto_hasil.map((photo) => (
-														<li key={photo.index}>
-															<label className="flex items-center gap-2 text-xs text-slate-700">
-																<input
-																	type="checkbox"
-																	checked={selectedInspectionPhotoIndices.includes(photo.index)}
-																	onChange={() => toggleInspectionPhoto(photo.index)}
-																	className="h-4 w-4 accent-[#0B3C65]"
-																/>
-																<span>Gunakan foto {photo.index + 1} dari berita acara</span>
-															</label>
-														</li>
-													))}
-												</ul>
-											</div>
-										)}
-
-										<label className="block">
-											<span className="mb-1.5 block text-sm font-semibold text-[#163B5B]">Unggah foto baru</span>
-											<input
-												type="file"
-												accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-												multiple
-												disabled={selectedEvidenceCount + newEvidencePhotos.length >= MAX_BAP_PHOTOS}
-												onChange={(event) => {
-													const files = Array.from(event.target.files ?? []);
-													event.currentTarget.value = '';
-													if (files.length > 0) addEvidencePhotos(files);
-												}}
-												className={inputClass}
-											/>
-										</label>
-
-										{newEvidencePhotos.length > 0 && (
-											<ul className="mt-3 space-y-2 rounded-lg bg-[#EFF5FF] p-3 text-xs text-slate-700">
-												{newEvidencePhotos.map((photo) => (
-													<li key={`${photo.name}:${photo.size}:${photo.lastModified}`} className="flex items-center justify-between gap-3">
-														<span className="truncate">{photo.name}</span>
-														<button
-															type="button"
-															onClick={() => removeEvidencePhoto(photo)}
-															className="shrink-0 font-semibold text-rose-700 hover:underline"
-														>
-															Hapus
-														</button>
-													</li>
-												))}
-											</ul>
-										)}
-
-										<p className="mt-2 text-xs text-slate-500">
-											{selectedEvidenceCount + newEvidencePhotos.length}/{MAX_BAP_PHOTOS} foto dipilih.
-											Foto yang tidak dicentang tidak akan disertakan.
-										</p>
-										{photoError && <p className="mt-2 text-xs text-rose-700" role="alert">{photoError}</p>}
-									</section>
-								)}
-
+								<LetterTypeSelector
+									isEditing={isEditing}
+									type={type}
+									issuedTypes={issuedTypes}
+									editingLetter={editingLetter}
+									isAvailabilityLoading={isAvailabilityLoading}
+									availabilityError={availabilityError}
+									isInspectionAtLimit={isInspectionAtLimit}
+									selectLetterType={selectLetterType}
+									setErrors={setErrors}
+									retryAvailabilityCheck={retryAvailabilityCheck}
+									reportLetters={reportLetters}
+									errors={errors}
+								/>
+								<LetterDetailsForm
+									isInspectionAtLimit={isInspectionAtLimit}
+									isEditing={isEditing}
+									currentType={currentType}
+									date={date}
+									setDate={setDate}
+									fields={fields}
+									data={data}
+									errors={errors}
+									updateValue={updateValue}
+									Field={Field}
+									inputClass={inputClass}
+								/>
+								<LetterEvidenceForm
+									isBap={isBap}
+									isEditing={isEditing}
+									inspection={inspection}
+									evidencePhotos={{
+										existingEvidencePhotos,
+										selectedExistingPhotoIds,
+										selectedInspectionPhotoIndices,
+										selectedEvidenceCount,
+										newEvidencePhotos,
+									}}
+									toggleInspectionPhoto={toggleInspectionPhoto}
+									toggleExistingPhoto={toggleExistingPhoto}
+									addEvidencePhotos={addEvidencePhotos}
+									removeEvidencePhoto={removeEvidencePhoto}
+									maxPhotos={MAX_BAP_PHOTOS}
+									photoError={photoError}
+									inputClass={inputClass}
+								/>
 								{errors.id_berita_acara && <p className="text-sm text-rose-700" role="alert">{errors.id_berita_acara}</p>}
 
 								{/* Loading form */}

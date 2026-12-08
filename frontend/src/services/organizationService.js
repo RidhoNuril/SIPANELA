@@ -27,6 +27,7 @@ export const ORGANIZATION = {
 	],
 };
 
+// Mengambil informasi organisasi untuk ditampilkan.
 export function getOrganization() {
 	return USE_MOCK
 		? withMockDelay(ORGANIZATION)

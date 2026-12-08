@@ -5,10 +5,12 @@ import Icon from '../../../components/common/Icon';
 import Toast from '../../../components/common/Toast.jsx';
 import { createCategory, getCategoryById, updateCategory } from '../../../services/categoryService.js';
 
+// Menyediakan formulir untuk membuat kategori atau menyunting kategori terpilih.
 export default function FormKategori({ mode = 'create', initialValues = {} }) {
 	const { id } = useParams();
 	const navigate = useNavigate();
 	const isEditing = mode === 'edit';
+	// Menyimpan nama kategori dan status pemuatan saat data awal diambil.
 	const [namaKategori, setNamaKategori] = useState(initialValues.nama_kategori ?? '');
 	const [isLoading, setIsLoading] = useState(isEditing);
 	const [loadError, setLoadError] = useState('');
@@ -39,6 +41,7 @@ export default function FormKategori({ mode = 'create', initialValues = {} }) {
 		};
 	}, [id, isEditing, reloadKey]);
 
+	// Memvalidasi formulir, mengirim data ke layanan, lalu menampilkan hasilnya.
 	async function handleSubmit(event) {
 		event.preventDefault();
 		setFieldErrors({});

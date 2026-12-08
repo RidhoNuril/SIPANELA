@@ -5,6 +5,7 @@ import {
     REPORT_FORM_CATEGORIES,
 } from '../../../services/reportService.js';
 
+// Mengumpulkan kategori dan rincian awal sebelum pelapor melanjutkan.
 export default function Step1({
     category,
     setCategory,
@@ -20,6 +21,7 @@ export default function Step1({
     clearDraft,
     fileInputRef
 }) {
+    // Menyimpan kategori yang dapat dipilih pada langkah awal pelaporan.
     const [categories, setCategories] = useState(REPORT_FORM_CATEGORIES);
 
     useEffect(() => {

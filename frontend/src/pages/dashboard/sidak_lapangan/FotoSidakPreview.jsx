@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import Icon from '../../../components/common/Icon.jsx';
 import { getFieldInspectionPhoto } from '../../../services/fieldInspectionService.js';
 
+// Membuka galeri foto sidak dengan navigasi dan kendali keyboard.
 export default function FotoSidakPreview({ photos = [], buttonLabel = 'Lihat foto', className = '' }) {
+	// Menyimpan status pratinjau dan indeks foto yang sedang ditampilkan.
 	const [isOpen, setIsOpen] = useState(false);
 	const [activeIndex, setActiveIndex] = useState(0);
 	const [previewSession, setPreviewSession] = useState(0);
@@ -45,6 +47,7 @@ export default function FotoSidakPreview({ photos = [], buttonLabel = 'Lihat fot
 	useEffect(() => {
 		if (!isOpen) return undefined;
 
+		// Menangani tombol keyboard untuk navigasi atau penutupan dialog.
 		function handleKeyDown(event) {
 			if (event.key === 'Escape') {
 				setIsOpen(false);
@@ -59,15 +62,18 @@ export default function FotoSidakPreview({ photos = [], buttonLabel = 'Lihat fot
 		return () => window.removeEventListener('keydown', handleKeyDown);
 	}, [isOpen, photos.length]);
 
+	// Membuka pratinjau dari foto pertama pada sesi tampilan yang baru.
 	function openPreview() {
 		setPreviewSession((session) => session + 1);
 		setIsOpen(true);
 	}
 
+	// Berpindah ke foto sebelumnya dengan perulangan ke foto terakhir.
 	function showPrevious() {
 		setActiveIndex((index) => (index - 1 + photos.length) % photos.length);
 	}
 
+	// Berpindah ke foto berikutnya dengan perulangan kembali ke foto pertama.
 	function showNext() {
 		setActiveIndex((index) => (index + 1) % photos.length);
 	}

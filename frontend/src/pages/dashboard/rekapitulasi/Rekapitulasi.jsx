@@ -7,7 +7,9 @@ import Icon from '../../../components/common/Icon';
 import { getIncomingReports } from '../../../services/reportService.js';
 import { exportRekapitulasi } from './rekapitulasiExport.js';
 
+// Menyaring laporan berdasarkan tanggal dan menyediakan ekspor hasilnya.
 export default function Rekapitulasi() {
+    // Menyimpan laporan sumber serta rentang tanggal untuk penyaringan.
     const [allReports, setAllReports] = useState([]);
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
@@ -57,6 +59,7 @@ export default function Rekapitulasi() {
 
     const columns = useMemo(() => RekapitulasiColumns(), []);
 
+    // Menangani interaksi terapkan filter pada komponen.
     const handleApplyFilter = () => {
         if (startDate && endDate && startDate > endDate) {
             setToast({
@@ -75,6 +78,7 @@ export default function Rekapitulasi() {
         });
     };
 
+    // Mengosongkan rentang tanggal dan pesan hasil filter.
     const resetFilters = () => {
         setStartDate('');
         setEndDate('');
@@ -82,6 +86,7 @@ export default function Rekapitulasi() {
         setToast(null);
     };
 
+    // Menghentikan ekspor ketika tidak ada laporan yang lolos filter.
     const exportData = () => {
         if (filteredReports.length === 0) {
             setToast({

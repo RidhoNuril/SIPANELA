@@ -5,6 +5,7 @@ import Icon from '../../components/common/Icon';
 import { getOrganization, ORGANIZATION } from '../../services/organizationService.js';
 import defaultProfile from '../../assets/default-profile.svg';
 
+// Menampilkan kartu informasi satu anggota tim.
 function MemberCard({ member, leadership = false, leaders }) {
     return (
         <article className="flex min-h-51.25 flex-col items-center rounded-lg border p-4 text-center shadow-sm transition-transform hover:-translate-y-1 hover:transition-all hover:border-[#D8E2EA] hover:bg-white hover:text-[#0B3C65] border-[#1B527C] bg-[#10436B] text-white">
@@ -30,7 +31,9 @@ function MemberCard({ member, leadership = false, leaders }) {
     );
 }
 
+// Menampilkan profil organisasi dan daftar anggota tim.
 export default function Tentang() {
+    // Menyimpan informasi organisasi yang ditampilkan pada halaman ini.
     const [organization, setOrganization] = useState(ORGANIZATION);
 
     useEffect(() => {

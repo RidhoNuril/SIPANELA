@@ -14,10 +14,12 @@ const EMPTY_USER = {
 	password: '',
 };
 
+// Menyediakan formulir untuk membuat akun atau menyunting data pengguna.
 export default function FormPengguna({ mode = 'create' }) {
 	const { id } = useParams();
 	const navigate = useNavigate();
 	const isEditing = mode === 'edit';
+	// Menyimpan nilai formulir pengguna dan status pemuatan data awal.
 	const [form, setForm] = useState(EMPTY_USER);
 	const [isLoading, setIsLoading] = useState(isEditing);
 	const [loadError, setLoadError] = useState('');
@@ -57,12 +59,14 @@ export default function FormPengguna({ mode = 'create' }) {
 		};
 	}, [id, isEditing, reloadKey]);
 
+	// Memperbarui bidang sesuai masukan terbaru.
 	function updateField(event) {
 		const { name, value } = event.target;
 		setForm((current) => ({ ...current, [name]: value }));
 		setFieldErrors((current) => ({ ...current, [name]: undefined }));
 	}
 
+	// Memvalidasi formulir, mengirim data ke layanan, lalu menampilkan hasilnya.
 	async function handleSubmit(event) {
 		event.preventDefault();
 		setFieldErrors({});

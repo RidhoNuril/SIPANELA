@@ -5,8 +5,10 @@ import { useAuth } from '../../../contexts/authContext.js';
 import { getSatisfactionSurveys } from '../../../services/surveyService.js';
 import SurveyKepuasanColumns from './SurveyKepuasanColumns';
 
+// Memuat survei kepuasan dan mengarahkan petugas ke detail hasilnya.
 export default function SurveyKepuasan() {
 	const { user } = useAuth();
+	// Menyimpan daftar survei dan status pemuatan dari API.
 	const [surveys, setSurveys] = useState([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [errorMessage, setErrorMessage] = useState('');
@@ -34,6 +36,7 @@ export default function SurveyKepuasan() {
 		};
 	}, [reloadKey]);
 
+	// Memuat ulang daftar survei setelah permintaan sebelumnya gagal.
 	function retryLoadSurveys() {
 		setIsLoading(true);
 		setErrorMessage('');

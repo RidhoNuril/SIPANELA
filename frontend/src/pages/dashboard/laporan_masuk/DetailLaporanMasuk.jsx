@@ -4,11 +4,11 @@ import Icon from '../../../components/common/Icon';
 import DashboardLayout from '../../../components/common/DashboardLayout';
 import Toast from '../../../components/common/Toast.jsx';
 import { useAuth } from '../../../contexts/authContext.js';
+import { EvidenceLightbox, ReportEvidencePanel } from './ReportEvidencePanel.jsx';
 import {
 	assignReportPetugas,
 	getReportAssignees,
 	getReportById,
-	getReportEvidenceUrl,
 	updateReport,
 } from '../../../services/reportService.js';
 
@@ -28,6 +28,7 @@ const statusDescriptions = {
 	ditolak: 'Laporan tidak valid',
 };
 
+// Memformat waktu sesuai zona waktu dan lokal Indonesia.
 function formatDateTime(value) {
 	if (!value) return 'Tidak tersedia';
 	return new Intl.DateTimeFormat('id-ID', {
@@ -37,6 +38,7 @@ function formatDateTime(value) {
 	}).format(new Date(value));
 }
 
+// Menyusun tautan WhatsApp untuk menghubungi pelapor yang nomornya valid.
 function getWhatsAppUrl(phone, reporterName) {
 	const digits = String(phone ?? '').replace(/\D/g, '');
 	const whatsappNumber = digits.startsWith('0') ? `62${digits.slice(1)}` : digits;
@@ -57,6 +59,7 @@ Hormat kami,
 	return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
+// Menyusun tautan pengingat WhatsApp untuk petugas yang nomornya valid.
 function getPetugasReminderWhatsAppUrl(phone, ticketNumber, category) {
 	const digits = String(phone ?? '').replace(/\D/g, '');
 	const nationalNumber = digits.startsWith('62') ? digits.slice(2) : digits.replace(/^0/, '');
@@ -67,6 +70,7 @@ function getPetugasReminderWhatsAppUrl(phone, ticketNumber, category) {
 	return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
+// Menampilkan nilai bidang laporan tanpa mengaktifkan penyuntingan langsung.
 function ReadOnlyField({ label, value, icon, trailing, action }) {
 	return (
 		<div>
@@ -90,6 +94,7 @@ function ReadOnlyField({ label, value, icon, trailing, action }) {
 	);
 }
 
+// Memberi judul dan keterangan pada kelompok bidang dalam formulir.
 function FormSectionTitle({ icon, title, description }) {
 	return (
 		<div className="mb-4 flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
@@ -106,11 +111,13 @@ function FormSectionTitle({ icon, title, description }) {
 	);
 }
 
+// Memuat detail laporan dan mengelola pembaruan status serta penugasan.
 export default function DetailLaporanMasuk() {
 	const { ticketId } = useParams();
 	const navigate = useNavigate();
 	const { user } = useAuth();
 	const isSuperAdmin = user?.role === 'superadmin';
+	// Menyimpan laporan terpilih, status penanganan, dan data petugas.
 	const [report, setReport] = useState(null);
 	const [status, setStatus] = useState('menunggu');
 	const [petugas, setPetugas] = useState('');
@@ -172,6 +179,7 @@ export default function DetailLaporanMasuk() {
 	useEffect(() => {
 		if (!selectedImage) return;
 
+		// Menangani tombol keyboard untuk navigasi atau penutupan dialog.
 		const handleKeyDown = (event) => {
 			if (event.key === 'Escape') setSelectedImage(null);
 		};
@@ -180,6 +188,7 @@ export default function DetailLaporanMasuk() {
 		return () => window.removeEventListener('keydown', handleKeyDown);
 	}, [selectedImage]);
 
+	// Memvalidasi formulir, mengirim data ke layanan, lalu menampilkan hasilnya.
 	const handleSubmit = async (event) => {
 		event.preventDefault();
 		if (status === 'selesai' && !beritaAcara) {
@@ -218,6 +227,7 @@ export default function DetailLaporanMasuk() {
 		}
 	};
 
+	// Menyimpan penugasan petugas melalui layanan laporan.
 	const handleAssignSubmit = async (event) => {
 		event.preventDefault();
 		setIsAssigning(true);
@@ -452,8 +462,8 @@ export default function DetailLaporanMasuk() {
 													<label
 														key={reportStatus.value}
 														className={`flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 text-sm ${status === reportStatus.value
-																? 'border-sky-200 bg-[#EFF5FF] text-[#163B5B]'
-																: 'border-transparent bg-white text-slate-600'
+															? 'border-sky-200 bg-[#EFF5FF] text-[#163B5B]'
+															: 'border-transparent bg-white text-slate-600'
 															}`}
 													>
 														<input
@@ -533,100 +543,25 @@ export default function DetailLaporanMasuk() {
 									</form>
 								</section>
 
-								<section className="rounded-xl bg-white shadow-sm p-6">
-									<FormSectionTitle
-										icon="image"
-										title="Lampiran Bukti Foto"
-										description="Dokumentasi visual kejadian terunggah"
-									/>
-									{report.bukti_pendukung?.length ? (
-										<div className="grid gap-3 sm:grid-cols-2">
-											{report.bukti_pendukung.map((evidence, index) => (
-												<button
-													key={evidence.id_bukti}
-													type="button"
-													onClick={() => {
-														setSelectedImage({
-															src: getReportEvidenceUrl(evidence.id_bukti),
-															alt: `Bukti laporan ${index + 1}`,
-														});
-														setImageZoom(1);
-													}}
-													aria-label={`Lihat bukti laporan ${index + 1} dalam ukuran besar`}
-													className="flex max-h-72 w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-lg border border-slate-100 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500"
-												>
-													<img
-														crossOrigin="use-credentials"
-														src={getReportEvidenceUrl(evidence.id_bukti)}
-														alt={`Bukti laporan ${index + 1}`}
-														className="max-h-72 w-full object-contain"
-													/>
-												</button>
-											))}
-										</div>
-									) : (
-										<p className="text-sm text-slate-500">Tidak ada lampiran bukti untuk laporan ini.</p>
-									)}
-								</section>
+								<ReportEvidencePanel
+									report={report}
+									FormSectionTitle={FormSectionTitle}
+									onSelectImage={(image) => {
+										setSelectedImage(image);
+										setImageZoom(1);
+									}}
+								/>
 							</div>
 						</div>
 					</div>
 				</>
 			)}
-			{selectedImage && (
-				<div
-					role="presentation"
-					onClick={() => setSelectedImage(null)}
-					className="fixed inset-0 z-50 flex items-center justify-center overflow-auto bg-[#082b49]/50 p-4"
-				>
-					<div
-						role="dialog"
-						aria-modal="true"
-						aria-label="Pratinjau bukti foto"
-						onClick={(event) => event.stopPropagation()}
-						className="relative flex max-h-full max-w-full flex-col items-center gap-3"
-					>
-						<button
-							type="button"
-							onClick={() => setSelectedImage(null)}
-							aria-label="Tutup pratinjau foto"
-							className="absolute right-2 top-2 z-10 rounded-lg bg-black/40 p-2 text-white hover:bg-black/80 transition-colors"
-						>
-							<Icon name="x" />
-						</button>
-						<img
-							crossOrigin="use-credentials"
-							src={selectedImage.src}
-							alt={selectedImage.alt}
-							style={{ transform: `scale(${imageZoom})` }}
-							className="max-h-[calc(100vh-15rem)] max-w-[calc(100vw-2rem)] rounded-lg object-contain transition-transform"
-						/>
-						<div className="z-10 flex items-center gap-2 rounded-lg bg-white p-2 shadow-lg">
-							<button
-								type="button"
-								onClick={() => setImageZoom((zoom) => Math.max(1, zoom - 0.5))}
-								disabled={imageZoom <= 1}
-								aria-label="Perkecil foto"
-								className="rounded px-3 py-1 text-lg font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
-							>
-								−
-							</button>
-							<span className="min-w-12 text-center text-sm text-slate-600">
-								{Math.round(imageZoom * 100)}%
-							</span>
-							<button
-								type="button"
-								onClick={() => setImageZoom((zoom) => Math.min(2, zoom + 0.5))}
-								disabled={imageZoom >= 2}
-								aria-label="Perbesar foto"
-								className="rounded px-3 py-1 text-lg font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
-							>
-								+
-							</button>
-						</div>
-					</div>
-				</div>
-			)}
+			<EvidenceLightbox
+				selectedImage={selectedImage}
+				imageZoom={imageZoom}
+				setImageZoom={setImageZoom}
+				onClose={() => setSelectedImage(null)}
+			/>
 			<Toast
 				isOpen={Boolean(toast)}
 				type={toast?.type}

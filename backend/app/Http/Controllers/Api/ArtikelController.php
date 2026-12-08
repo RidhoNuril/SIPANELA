@@ -19,6 +19,7 @@ use Throwable;
 
 class ArtikelController extends Controller
 {
+    // Mengambil daftar artikel yang tersedia untuk publik beserta data tampilannya.
     public function publicIndex(): JsonResponse
     {
         $articles = Artikel::query()
@@ -35,6 +36,7 @@ class ArtikelController extends Controller
         ], 'Artikel publik berhasil diambil.');
     }
 
+    // Mengirim gambar artikel publik dengan header media yang sesuai.
     public function publicImage(Request $request, int $article): StreamedResponse
     {
         $article = Artikel::query()
@@ -45,6 +47,7 @@ class ArtikelController extends Controller
         return MediaResponse::fromLocalDisk($request, $article->file_foto, public: true);
     }
 
+    // Mengambil detail artikel yang boleh dibaca publik.
     public function publicShow(int $article): JsonResponse
     {
         $article = Artikel::query()
@@ -60,6 +63,7 @@ class ArtikelController extends Controller
         ], 'Artikel publik berhasil diambil.');
     }
 
+    // Mengambil daftar data yang boleh diakses pengguna dan mengembalikannya dalam response API.
     public function index(Request $request): JsonResponse
     {
         $this->authorizeManager($request);
@@ -77,6 +81,7 @@ class ArtikelController extends Controller
         ], 'Data artikel berhasil diambil.');
     }
 
+    // Mengambil detail satu data yang boleh diakses dan mengembalikannya dalam response API.
     public function show(Request $request, int $article): JsonResponse
     {
         $this->authorizeManager($request);
@@ -92,6 +97,7 @@ class ArtikelController extends Controller
         ], 'Detail artikel berhasil diambil.');
     }
 
+    // Mengirim gambar artikel setelah memastikan pemohon berhak mengaksesnya.
     public function image(Request $request, int $article): StreamedResponse
     {
         $this->authorizeManager($request);
@@ -101,6 +107,7 @@ class ArtikelController extends Controller
         return MediaResponse::fromLocalDisk($request, $article->file_foto);
     }
 
+    // Memvalidasi input, menyimpan data baru, lalu mengembalikan hasil melalui response API.
     public function store(Request $request): JsonResponse
     {
         $this->authorizeManager($request);
@@ -114,6 +121,7 @@ class ArtikelController extends Controller
                 ? ['required', Rule::in(['publik', 'privasi'])]
                 : ['prohibited'],
         ];
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = $request->validate($rules);
 
         $path = $request->file('thumbnail')->store('articles', 'local');
@@ -126,6 +134,7 @@ class ArtikelController extends Controller
         }
 
         try {
+            // Menjaga operasi database dalam satu kesatuan: semua berhasil atau dibatalkan.
             $article = DB::transaction(fn (): Artikel => Artikel::query()->create([
                 'id_user' => $request->user()->getKey(),
                 'id_category' => $validated['id_category'],
@@ -152,11 +161,13 @@ class ArtikelController extends Controller
         ], 'Artikel berhasil ditambahkan.', 201);
     }
 
+    // Memvalidasi perubahan, memperbarui data yang dipilih, lalu mengembalikan response API.
     public function update(Request $request, int $article): JsonResponse
     {
         $this->authorizeManager($request);
         $article = $this->visibleArticles($request)->findOrFail($article);
         $canSetVisibility = $request->user()->role === 'superadmin';
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = $request->validate([
             'judul' => ['sometimes', 'required', 'string', 'max:150'],
             'id_category' => ['sometimes', 'required', 'integer', 'exists:kategori_artikel,id_category'],
@@ -181,6 +192,7 @@ class ArtikelController extends Controller
 
         $previousPath = $article->file_foto;
         try {
+            // Menjaga operasi database dalam satu kesatuan: semua berhasil atau dibatalkan.
             DB::transaction(function () use ($article, $validated, $newPath): void {
                 $updates = collect($validated)->except(['visibility', 'thumbnail'])->all();
                 if ($newPath) {
@@ -219,6 +231,7 @@ class ArtikelController extends Controller
         ], 'Artikel berhasil diperbarui.');
     }
 
+    // Menghapus data yang dipilih sesuai izin pengguna dan mengembalikan response API.
     public function destroy(Request $request, int $article): JsonResponse
     {
         $this->authorizeManager($request);
@@ -235,6 +248,7 @@ class ArtikelController extends Controller
         return ApiResponse::success(null, 'Artikel berhasil dihapus.');
     }
 
+    // Memastikan pemohon berhak mengelola artikel.
     private function authorizeManager(Request $request): void
     {
         abort_unless(
@@ -244,6 +258,7 @@ class ArtikelController extends Controller
         );
     }
 
+    // Membatasi query artikel sesuai peran dan visibilitas pemohon.
     private function visibleArticles(Request $request): Builder
     {
         $query = Artikel::query();
@@ -254,6 +269,7 @@ class ArtikelController extends Controller
         return $query;
     }
 
+    // Menyusun data artikel untuk response API yang telah diautentikasi.
     private function articlePayload(Artikel $article): array
     {
         return [
@@ -270,6 +286,7 @@ class ArtikelController extends Controller
         ];
     }
 
+    // Menyusun data artikel dengan format yang aman untuk response publik.
     private function publicArticlePayload(Artikel $article): array
     {
         return [
@@ -283,6 +300,7 @@ class ArtikelController extends Controller
         ];
     }
 
+    // Menyusun URL gambar sesuai akses publik atau privat dan versi berkasnya.
     private function imageUrl(Artikel $article, bool $public = false): string
     {
         $path = $public ? '/public/articles/' : '/articles/';

@@ -89,15 +89,18 @@ export const REPORT_FORM_CATEGORIES = [
 	'Lainnya',
 ];
 
+// Mengambil kategori yang dapat dipilih pada formulir laporan.
 export function getReportFormCategories() {
 	return withMockDelay(REPORT_FORM_CATEGORIES);
 }
 
+// Mengambil daftar laporan masuk melalui API.
 export function getIncomingReports() {
 	return getCached('/reports', { ttl: ADMIN_REPORT_CACHE_TTL })
 		.then((response) => response.data.reports);
 }
 
+// Mengambil laporan yang belum memiliki berita acara.
 export function getReportsWithoutBeritaAcara() {
 	return getCached('/reports', {
 		ttl: ADMIN_REPORT_CACHE_TTL,
@@ -105,15 +108,18 @@ export function getReportsWithoutBeritaAcara() {
 	}).then((response) => response.data.reports);
 }
 
+// Mengambil detail satu laporan berdasarkan ID melalui API.
 export function getReportById(id) {
 	return getCached(`/reports/${encodeURIComponent(id)}`, { ttl: ADMIN_REPORT_CACHE_TTL })
 		.then((response) => response.data.report);
 }
 
+// Mengambil daftar petugas yang dapat ditugaskan melalui API.
 export function getReportAssignees() {
 	return getCached('/reports/assignees').then((response) => response.data.users);
 }
 
+// Mengirim laporan baru beserta bukti pendukung melalui API.
 export function createReport(report) {
 	const formData = new FormData();
 
@@ -126,14 +132,17 @@ export function createReport(report) {
 	return api.post('/reports', formData).then((response) => response.data);
 }
 
+// Mengambil laporan terbaru milik pengguna yang sedang masuk melalui API.
 export function getMyLatestReport() {
 	return getCached('/my-reports').then((response) => response.data);
 }
 
+// Membentuk URL akses untuk bukti laporan.
 export function getReportEvidenceUrl(evidenceId) {
 	return api.getUri({ url: `/my-reports/evidence/${encodeURIComponent(evidenceId)}` });
 }
 
+// Mengambil kategori yang tersedia untuk penyaringan laporan.
 export function getReportFilterCategories() {
 	return USE_MOCK
 		? withMockDelay(REPORT_FILTER_CATEGORIES)
@@ -141,16 +150,19 @@ export function getReportFilterCategories() {
 }
 
 
+// Mengambil arsip laporan melalui API.
 export function getReportArchives() {
 	return USE_MOCK
 		? withMockDelay(REPORT_ARCHIVES)
 		: getCached('/reports/archives').then((response) => response.data);
 }
 
+// Mengirim perubahan status dan catatan laporan melalui API.
 export function updateReport(id, updates) {
 	return api.patch(`/reports/${encodeURIComponent(id)}`, updates).then((response) => response.data.report);
 }
 
+// Mengirim perubahan penugasan petugas untuk laporan melalui API.
 export function assignReportPetugas(id, idPetugas) {
 	return api.patch(`/reports/${encodeURIComponent(id)}/assignment`, {
 		id_petugas: idPetugas,

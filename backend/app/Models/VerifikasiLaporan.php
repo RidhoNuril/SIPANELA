@@ -22,16 +22,19 @@ class VerifikasiLaporan extends Model
         'tanggal_verifikasi',
     ];
 
+    // Menentukan konversi tipe untuk atribut model saat dibaca atau disimpan.
     protected function casts(): array
     {
         return ['tanggal_verifikasi' => 'datetime'];
     }
 
+    // Mendefinisikan relasi model dengan laporan terkait.
     public function laporan(): BelongsTo
     {
         return $this->belongsTo(Laporan::class, 'id_laporan', 'id_laporan');
     }
 
+    // Mendefinisikan relasi model dengan petugas penanganan.
     public function petugas(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_user', 'id_users');

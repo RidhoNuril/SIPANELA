@@ -7,6 +7,7 @@ const ROLE_HOME = {
 	pelapor: '/dashboard/status',
 };
 
+// Mengarahkan pengguna yang belum masuk atau tidak memiliki peran yang sesuai.
 export default function ProtectedRoute({ allowedRoles, children }) {
 	const { user, isLoading, authError, refreshUser } = useAuth();
 	const location = useLocation();

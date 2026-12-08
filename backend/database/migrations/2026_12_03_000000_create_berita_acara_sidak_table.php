@@ -6,8 +6,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Membuat atau memperbarui struktur database sesuai kebutuhan aplikasi.
     public function up(): void
     {
+        // Membuat tabel untuk hasil sidak lapangan dan dokumentasinya.
         Schema::create('berita_acara_sidak', function (Blueprint $table) {
             $table->increments('id_berita_acara');
             $table->unsignedInteger('id_laporan')->nullable();
@@ -31,6 +33,7 @@ return new class extends Migration
         });
     }
 
+    // Membatalkan perubahan struktur database dari migrasi ini.
     public function down(): void
     {
         Schema::dropIfExists('berita_acara_sidak');

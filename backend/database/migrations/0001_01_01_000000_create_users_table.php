@@ -6,8 +6,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Membuat atau memperbarui struktur database sesuai kebutuhan aplikasi.
     public function up(): void
     {
+        // Membuat tabel untuk akun pengguna dan atribut autentikasi.
         Schema::create('users', function (Blueprint $table) {
             $table->increments('id_users');
             $table->string('name', 75);
@@ -21,6 +23,7 @@ return new class extends Migration
         });
     }
 
+    // Membatalkan perubahan struktur database dari migrasi ini.
     public function down(): void
     {
         Schema::dropIfExists('users');

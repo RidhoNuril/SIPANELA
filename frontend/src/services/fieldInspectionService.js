@@ -1,15 +1,18 @@
 import api, {getCached} from '../api/axiosConfig.js';
 import { ADMIN_REPORT_CACHE_TTL } from './reportService.js';
 
+// Mengambil daftar berita acara sidak melalui API.
 export function getFieldInspections() {
 	return getCached('/field-inspections', { ttl: ADMIN_REPORT_CACHE_TTL }).then((response) => response.data.berita_acara);
 }
 
+// Mengambil detail berita acara berdasarkan ID melalui API.
 export function getFieldInspectionById(id) {
 	return getCached(`/field-inspections/${encodeURIComponent(id)}`, { ttl: ADMIN_REPORT_CACHE_TTL })
 		.then((response) => response.data.berita_acara);
 }
 
+// Menyusun data dan berkas formulir untuk dikirim melalui API.
 function toFormData(inspection, isUpdate = false) {
 	const formData = new FormData();
 
@@ -27,20 +30,24 @@ function toFormData(inspection, isUpdate = false) {
 	return formData;
 }
 
+// Menyimpan berita acara baru beserta foto melalui API.
 export function createFieldInspection(inspection) {
 	return api.post('/field-inspections', toFormData(inspection))
 		.then((response) => response.data.berita_acara);
 }
 
+// Memperbarui bidang sidak sesuai masukan terbaru.
 export function updateFieldInspection(id, inspection) {
 	return api.post(`/field-inspections/${encodeURIComponent(id)}`, toFormData(inspection, true))
 		.then((response) => response.data.berita_acara);
 }
 
+// Menghapus berita acara melalui API.
 export function deleteFieldInspection(id) {
 	return api.delete(`/field-inspections/${encodeURIComponent(id)}`);
 }
 
+// Membentuk URL akses untuk foto berita acara.
 export function getFieldInspectionPhoto(photoUrl) {
 	return api.get(photoUrl, {
 		responseType: 'blob',

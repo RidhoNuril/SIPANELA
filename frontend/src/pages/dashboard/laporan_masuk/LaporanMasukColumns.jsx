@@ -16,6 +16,7 @@ const statusClasses = {
 	ditolak: 'bg-rose-100 text-rose-900',
 };
 
+// Menyusun konfigurasi kolom dan aksi untuk tabel halaman ini.
 const columns = (onOpen) => [
 	{
 		accessorKey: 'idTiket',

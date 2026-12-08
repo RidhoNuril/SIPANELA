@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\UserManagementController;
 use App\Http\Middleware\ConditionalApiResponse;
 use Illuminate\Support\Facades\Route;
 
+// Endpoint autentikasi dan pemulihan akun dibatasi agar permintaan tidak disalahgunakan.
 Route::middleware('throttle:6,1')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->middleware(ConditionalApiResponse::class);
     Route::post('/login', [AuthController::class, 'login']);
@@ -19,13 +20,16 @@ Route::middleware('throttle:6,1')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 });
 
+// Endpoint artikel berikut hanya menyediakan konten yang boleh diakses publik.
 Route::middleware(ConditionalApiResponse::class)->group(function () {
     Route::get('/public/articles', [ArtikelController::class, 'publicIndex']);
     Route::get('/public/articles/{article}', [ArtikelController::class, 'publicShow'])->whereNumber('article');
 });
 
+// Gambar artikel publik disajikan terpisah dari payload daftar dan detail.
 Route::get('/public/articles/{article}/image', [ArtikelController::class, 'publicImage'])->whereNumber('article');
 
+// Seluruh endpoint utama membutuhkan sesi autentikasi dan format response kondisional.
 Route::middleware(['auth:sanctum', ConditionalApiResponse::class])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
@@ -78,6 +82,7 @@ Route::middleware(['auth:sanctum', ConditionalApiResponse::class])->group(functi
     Route::delete('/users/{user}', [UserManagementController::class, 'destroy'])->whereNumber('user');
 });
 
+// Media privat memakai autentikasi; response gambar dilayani secara streaming.
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/reports/evidence/{evidence}', [ReportController::class, 'showEvidence'])->whereNumber('evidence');
     Route::get('/my-reports/evidence/{evidence}', [ReportController::class, 'showEvidence'])

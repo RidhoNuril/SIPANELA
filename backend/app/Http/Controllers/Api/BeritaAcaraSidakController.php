@@ -32,6 +32,7 @@ class BeritaAcaraSidakController extends Controller
         'image/heif-sequence',
     ];
 
+    // Mengambil daftar data yang boleh diakses pengguna dan mengembalikannya dalam response API.
     public function index(Request $request): JsonResponse
     {
         $inspections = $this->visibleInspectionsQuery($request)
@@ -45,6 +46,7 @@ class BeritaAcaraSidakController extends Controller
         ], 'Data berita acara sidak berhasil diambil.');
     }
 
+    // Mengambil detail satu data yang boleh diakses dan mengembalikannya dalam response API.
     public function show(Request $request, int $inspection): JsonResponse
     {
         $inspection = $this->visibleInspectionsQuery($request)
@@ -56,6 +58,7 @@ class BeritaAcaraSidakController extends Controller
         ], 'Detail berita acara sidak berhasil diambil.');
     }
 
+    // Memvalidasi input, menyimpan data baru, lalu mengembalikan hasil melalui response API.
     public function store(Request $request): JsonResponse
     {
         $this->authorizeStaff($request);
@@ -64,6 +67,7 @@ class BeritaAcaraSidakController extends Controller
         $storedPaths = [];
 
         try {
+            // Menjaga operasi database dalam satu kesatuan: semua berhasil atau dibatalkan.
             $inspection = DB::transaction(function () use ($request, $validated, $report, &$storedPaths): BeritaAcaraSidak {
                 $inspection = BeritaAcaraSidak::query()->create([
                     ...$validated,
@@ -87,6 +91,7 @@ class BeritaAcaraSidakController extends Controller
         ], 'Berita acara sidak berhasil dibuat.', 201);
     }
 
+    // Memvalidasi perubahan, memperbarui data yang dipilih, lalu mengembalikan response API.
     public function update(Request $request, int $inspection): JsonResponse
     {
         $inspection = $this->visibleInspectionsQuery($request)->findOrFail($inspection);
@@ -103,6 +108,7 @@ class BeritaAcaraSidakController extends Controller
         $deletedPaths = [];
 
         try {
+            // Menjaga operasi database dalam satu kesatuan: semua berhasil atau dibatalkan.
             $inspection = DB::transaction(function () use (
                 $request,
                 $validated,
@@ -147,6 +153,7 @@ class BeritaAcaraSidakController extends Controller
         ], 'Berita acara sidak berhasil diperbarui.');
     }
 
+    // Menghapus data yang dipilih sesuai izin pengguna dan mengembalikan response API.
     public function destroy(Request $request, int $inspection): JsonResponse
     {
         $inspection = $this->visibleInspectionsQuery($request)->findOrFail($inspection);
@@ -157,6 +164,7 @@ class BeritaAcaraSidakController extends Controller
         );
         $photoPaths = $inspection->foto_hasil ?? [];
 
+        // Menjaga operasi database dalam satu kesatuan: semua berhasil atau dibatalkan.
         DB::transaction(fn () => $inspection->delete());
 
         if ($photoPaths !== []) {
@@ -166,6 +174,7 @@ class BeritaAcaraSidakController extends Controller
         return ApiResponse::success(null, 'Berita acara sidak berhasil dihapus.');
     }
 
+    // Mengirim foto berita acara atau surat setelah pemeriksaan akses.
     public function showPhoto(Request $request, int $inspection, int $photo): StreamedResponse
     {
         $record = $this->visibleInspectionsQuery($request)->findOrFail($inspection);
@@ -180,6 +189,7 @@ class BeritaAcaraSidakController extends Controller
         ]);
     }
 
+    // Menerapkan aturan validasi dan menyiapkan data yang boleh diproses.
     private function validatedInput(Request $request, int $maxPhotos = 5): array
     {
         $input = [];
@@ -194,6 +204,7 @@ class BeritaAcaraSidakController extends Controller
         }
         $request->merge($input);
 
+        // Memastikan bentuk dan batas input sebelum data diproses.
         return $request->validate([
             'id_laporan' => ['nullable', 'integer', Rule::exists('laporan', 'id_laporan')],
             'tanggal_sidak' => ['required', 'date_format:Y-m-d'],
@@ -234,6 +245,7 @@ class BeritaAcaraSidakController extends Controller
         ]);
     }
 
+    // Memvalidasi indeks foto yang diminta untuk dihapus.
     private function validatedPhotoDeletions(Request $request, array $existingPhotos): array
     {
         $input = $request->input('foto_hasil_hapus', []);
@@ -244,6 +256,7 @@ class BeritaAcaraSidakController extends Controller
             }
         }
 
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = Validator::make(
             ['foto_hasil_hapus' => $input],
             [
@@ -260,6 +273,7 @@ class BeritaAcaraSidakController extends Controller
         return array_map('intval', $validated['foto_hasil_hapus'] ?? []);
     }
 
+    // Mencari laporan yang terlihat oleh pemohon sebelum operasi dilanjutkan.
     private function findVisibleReport(Request $request, mixed $reportId, ?int $existingReportId = null): ?Laporan
     {
         if (! $reportId) {
@@ -274,11 +288,13 @@ class BeritaAcaraSidakController extends Controller
         return $query->firstOrFail();
     }
 
+    // Memastikan pemohon memiliki peran petugas yang diizinkan.
     private function authorizeStaff(Request $request): void
     {
         abort_unless(in_array($request->user()->role, ['superadmin', 'petugas'], true), 403);
     }
 
+    // Menyimpan foto dan mencatat lokasinya untuk penanganan kegagalan transaksi.
     private function storePhotos(Request $request, array &$storedPaths): array
     {
         $paths = [];
@@ -313,6 +329,7 @@ class BeritaAcaraSidakController extends Controller
         return $paths;
     }
 
+    // Menentukan apakah heic photo memenuhi kondisi yang berlaku.
     private function isHeicPhoto(UploadedFile $photo): bool
     {
         if (in_array(strtolower((string) $photo->getMimeType()), self::HEIC_MIME_TYPES, true)) {
@@ -335,6 +352,7 @@ class BeritaAcaraSidakController extends Controller
         ) !== [];
     }
 
+    // Mengonversi foto HEIC/HEIF ke JPEG dan melaporkan dukungan server yang belum tersedia.
     private function convertHeicToJpeg(string $sourcePath): string
     {
         if (! class_exists(\Imagick::class)) {
@@ -381,6 +399,7 @@ class BeritaAcaraSidakController extends Controller
         }
     }
 
+    // Membatasi query berita acara pada data yang boleh dilihat pengguna.
     private function visibleInspectionsQuery(Request $request): Builder
     {
         $user = $request->user();
@@ -394,6 +413,7 @@ class BeritaAcaraSidakController extends Controller
         return $query;
     }
 
+    // Menyusun data model dan relasi ke format response API.
     private function payload(BeritaAcaraSidak $inspection): array
     {
         return [

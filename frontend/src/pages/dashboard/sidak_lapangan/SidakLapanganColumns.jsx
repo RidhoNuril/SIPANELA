@@ -8,10 +8,12 @@ const severityStyles = {
 	berat: 'bg-rose-50 text-rose-700',
 };
 
+// Memformat tanggal untuk tampilan atau keluaran dokumen.
 function formatDate(value) {
 	return new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(`${value}T00:00:00`));
 }
 
+// Menyusun konfigurasi kolom dan aksi untuk tabel halaman ini.
 const columns = (onDelete, deletingId, onIssueLetter) => [
 	{
 		accessorKey: 'tanggal_sidak',
@@ -22,6 +24,11 @@ const columns = (onDelete, deletingId, onIssueLetter) => [
 				<p className="mt-1 text-xs text-slate-500">{info.row.original.waktu_sidak}</p>
 			</div>
 		),
+	},
+	{
+		accessorKey: 'pembuat',
+		header: 'Petugas',
+		cell: (info) => <span className="line-clamp-2 max-w-64 text-slate-700">{info.getValue()}</span>,
 	},
 	{
 		accessorKey: 'lokasi_sidak',
@@ -40,7 +47,7 @@ const columns = (onDelete, deletingId, onIssueLetter) => [
 	},
 	{
 		accessorKey: 'pihak_ditemui',
-		header: 'Terlapor / Pihak ditemui',
+		header: 'Terlapor',
 		cell: (info) => <span className="text-sm text-slate-700">{info.getValue()}</span>,
 	},
 	{

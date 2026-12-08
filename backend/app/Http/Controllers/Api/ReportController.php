@@ -28,6 +28,7 @@ use Throwable;
 
 class ReportController extends Controller
 {
+    // Mengambil daftar data yang boleh diakses pengguna dan mengembalikannya dalam response API.
     public function index(Request $request): JsonResponse
     {
         $query = $this->visibleReportsQuery($request);
@@ -52,6 +53,7 @@ class ReportController extends Controller
         );
     }
 
+    // Mengambil detail satu data yang boleh diakses dan mengembalikannya dalam response API.
     public function show(Request $request, int $report): JsonResponse
     {
         $report = $this->visibleReportsQuery($request)
@@ -72,6 +74,7 @@ class ReportController extends Controller
         );
     }
 
+    // Mengambil daftar petugas yang dapat ditugaskan ke laporan.
     public function assignees(Request $request): JsonResponse
     {
         abort_unless($request->user()->role === 'superadmin', 403);
@@ -89,10 +92,12 @@ class ReportController extends Controller
         ], 'Data petugas berhasil diambil.');
     }
 
+    // Memvalidasi dan menyimpan penugasan petugas beserta notifikasi terkait.
     public function assignPetugas(Request $request, int $report): JsonResponse
     {
         abort_unless($request->user()->role === 'superadmin', 403);
 
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = $request->validate([
             'id_petugas' => [
                 'present',
@@ -102,6 +107,7 @@ class ReportController extends Controller
             ],
         ]);
 
+        // Menjaga operasi database dalam satu kesatuan: semua berhasil atau dibatalkan.
         DB::transaction(function () use ($report, $validated): void {
             $reportRecord = Laporan::query()
                 ->whereKey($report)
@@ -143,6 +149,7 @@ class ReportController extends Controller
         );
     }
 
+    // Memvalidasi perubahan, memperbarui data yang dipilih, lalu mengembalikan response API.
     public function update(Request $request, int $report): JsonResponse
     {
         $user = $request->user();
@@ -154,6 +161,7 @@ class ReportController extends Controller
             'catatan_petugas' => ['nullable', 'string', 'max:5000'],
         ];
 
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = $request->validate($rules);
         if (! array_key_exists('status', $validated)
             && (array_key_exists('catatan_pelapor', $validated)
@@ -165,6 +173,7 @@ class ReportController extends Controller
         }
 
         $missingBeritaAcara = false;
+        // Menjaga operasi database dalam satu kesatuan: semua berhasil atau dibatalkan.
         DB::transaction(function () use ($request, $report, $validated, $user, &$missingBeritaAcara): void {
             $report = $this->visibleReportsQuery($request)
                 ->whereKey($report->getKey())
@@ -222,6 +231,7 @@ class ReportController extends Controller
         );
     }
 
+    // Mengambil laporan terbaru milik pengguna yang sedang masuk beserta ringkasannya.
     public function myLatestReport(Request $request): JsonResponse
     {
         $reports = Laporan::query()
@@ -277,6 +287,7 @@ class ReportController extends Controller
         ], 'Status laporan berhasil diambil.');
     }
 
+    // Mengirim bukti laporan setelah memastikan keterkaitan dan hak aksesnya.
     public function showEvidence(Request $request, int $evidence): StreamedResponse
     {
         $user = $request->user();
@@ -299,8 +310,10 @@ class ReportController extends Controller
         return MediaResponse::fromLocalDisk($request, $file->file_path, noStore: true);
     }
 
+    // Memvalidasi input, menyimpan data baru, lalu mengembalikan hasil melalui response API.
     public function store(Request $request): JsonResponse
     {
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = $request->validate([
             'category' => ['required', 'string', 'exists:jenis_laporan,nama_jenis'],
             'description' => ['required', 'string', 'max:2000'],
@@ -317,6 +330,7 @@ class ReportController extends Controller
         $storedPath = null;
 
         try {
+            // Menjaga operasi database dalam satu kesatuan: semua berhasil atau dibatalkan.
             $report = DB::transaction(function () use ($request, $validated, $jenis, $userId, &$storedPath): Laporan {
                 $report = Laporan::query()->create([
                     'id_user' => $userId,
@@ -382,6 +396,7 @@ class ReportController extends Controller
         ], 'Laporan berhasil dikirim.', 201);
     }
 
+    // Menyimpan berkas bukti laporan pada penyimpanan media.
     private function storeEvidence(UploadedFile $file): string
     {
         $extension = strtolower($file->getClientOriginalExtension());
@@ -403,6 +418,7 @@ class ReportController extends Controller
         return $storedPath;
     }
 
+    // Menyimpan heic evidence as jpeg dan menjaga catatan file terkait.
     private function storeHeicEvidenceAsJpeg(UploadedFile $file, string $extension): string
     {
         if (! extension_loaded('imagick')) {
@@ -447,6 +463,7 @@ class ReportController extends Controller
         }
     }
 
+    // Mengambil notifikasi yang dapat dilihat pengguna saat ini.
     public function notifications(Request $request): JsonResponse
     {
         $notifications = Notifikasi::query()
@@ -468,6 +485,7 @@ class ReportController extends Controller
         ], 'Notifikasi berhasil diambil.');
     }
 
+    // Menandai notifikasi pengguna sebagai telah dibaca.
     public function markNotificationsAsRead(Request $request): JsonResponse
     {
         Notifikasi::query()
@@ -478,6 +496,7 @@ class ReportController extends Controller
         return ApiResponse::success(null, 'Notifikasi telah ditandai dibaca.');
     }
 
+    // Membatasi query laporan pada data yang boleh dilihat pengguna.
     private function visibleReportsQuery(Request $request): Builder
     {
         $user = $request->user();
@@ -491,6 +510,7 @@ class ReportController extends Controller
         return $query;
     }
 
+    // Menyusun detail laporan dan relasi yang ditampilkan pada response API.
     private function reportPayload(Laporan $report): array
     {
         $payload = [
@@ -535,6 +555,7 @@ class ReportController extends Controller
         return $payload;
     }
 
+    // Menyusun riwayat verifikasi untuk response API.
     private function verificationPayload(VerifikasiLaporan $verification): array
     {
         return [

@@ -6,7 +6,9 @@ import { login } from '../../../services/authService.js';
 import Toast from '../../../components/common/Toast.jsx';
 import { useAuth } from '../../../contexts/authContext.js';
 
+// Mengirim kredensial pengguna dan mengarahkan akun yang berhasil masuk.
 export default function Login() {
+    // Mengendalikan keterlihatan kata sandi dan status pengiriman kredensial.
     const [showPassword, setShowPassword] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [validationErrors, setValidationErrors] = useState({});
@@ -20,6 +22,7 @@ export default function Login() {
         message: location.state?.toast?.message || "",
     });
 
+    // Memeriksa nilai registrasi dan menyusun pesan kesalahan untuk tiap bidang.
     function validateForm(values) {
         const errors = {};
 
@@ -34,6 +37,7 @@ export default function Login() {
         return errors;
     }
 
+    // Memperbarui validasi ketika nilai bidang formulir berubah.
     function handleFieldChange(event) {
         const formData = new FormData(event.currentTarget.form);
         const values = Object.fromEntries(formData.entries());
@@ -43,6 +47,7 @@ export default function Login() {
         ));
     }
 
+    // Memvalidasi formulir, mengirim data ke layanan, lalu menampilkan hasilnya.
     async function handleSubmit(event) {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);

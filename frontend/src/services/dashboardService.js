@@ -5,15 +5,18 @@ export const DASHBOARD_PERIODS = ['Mingguan', 'Bulanan', 'Tahunan'];
 
 const activeStatuses = new Set(['menunggu', 'diverifikasi', 'investigasi']);
 
+// Mengambil laporan yang dipakai untuk menghitung ringkasan dashboard.
 export function getDashboardReports() {
 	return getCached('/reports', { ttl: ADMIN_REPORT_CACHE_TTL })
 		.then((response) => response.data.reports || []);
 }
 
+// Mengambil daftar petugas untuk pilihan penugasan pada dashboard.
 export function getDashboardAssignees() {
 	return getCached('/reports/assignees').then((response) => response.data.users || []);
 }
 
+// Mengelompokkan laporan menjadi kartu statistik dan data grafik.
 export function buildDashboardData(reports, period, now = new Date()) {
 	const chart = createChart(period, now);
 	const reportsInPeriod = reports.filter((report) => addReportToChart(report, chart, period, now));
@@ -28,6 +31,7 @@ export function buildDashboardData(reports, period, now = new Date()) {
 	};
 }
 
+// Membentuk rentang waktu yang digunakan untuk grafik dashboard.
 function createChart(period, now) {
 	if (period === 'Mingguan') {
 		const startOfWeek = new Date(now);
@@ -66,6 +70,7 @@ function createChart(period, now) {
 		}));
 }
 
+// Menambahkan satu laporan ke periode grafik yang sesuai.
 function addReportToChart(report, chart, period, now) {
 	const reportDate = new Date(report.waktu);
 	if (Number.isNaN(reportDate.getTime())) return false;
@@ -88,12 +93,14 @@ function addReportToChart(report, chart, period, now) {
 	return true;
 }
 
+// Menghitung tanggal beberapa hari dari tanggal acuan.
 function addDays(date, days) {
 	const result = new Date(date);
 	result.setDate(result.getDate() + days);
 	return result;
 }
 
+// Membandingkan dua tanggal berdasarkan hari kalender.
 function isSameDate(first, second) {
 	return first.getFullYear() === second.getFullYear()
 		&& first.getMonth() === second.getMonth()

@@ -1,5 +1,6 @@
 import api, { getCached } from '../api/axiosConfig.js';
 
+// Menyusun data dan berkas formulir untuk dikirim melalui API.
 function toFormData(letter, photoFiles = [], isUpdate = false) {
 	const formData = new FormData();
 	if (isUpdate) formData.append('_method', 'PUT');
@@ -16,20 +17,24 @@ function toFormData(letter, photoFiles = [], isUpdate = false) {
 	return formData;
 }
 
+// Mengambil arsip surat untuk berita acara tertentu melalui API.
 export function getCaseLetters(inspectionId) {
 	const config = inspectionId ? { params: { id_berita_acara: inspectionId } } : undefined;
 	return getCached('/case-letters', config).then((response) => response.data);
 }
 
+// Menerbitkan surat beserta lampiran yang dipilih melalui API.
 export function createCaseLetter(letter, photoFiles = []) {
 	return api.post('/case-letters', toFormData(letter, photoFiles)).then((response) => response.data);
 }
 
+// Memperbarui kasus surat sesuai masukan terbaru.
 export function updateCaseLetter(id, letter, photoFiles = []) {
 	return api.post(`/case-letters/${encodeURIComponent(id)}`, toFormData(letter, photoFiles, true))
 		.then((response) => response.data);
 }
 
+// Menghapus surat melalui API.
 export function deleteCaseLetter(id) {
 	return api.delete(`/case-letters/${encodeURIComponent(id)}`);
 }

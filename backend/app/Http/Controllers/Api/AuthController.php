@@ -16,8 +16,10 @@ use Throwable;
 
 class AuthController extends Controller
 {
+    // Memvalidasi data pendaftaran, membuat akun, lalu menyusun response autentikasi.
     public function register(Request $request): JsonResponse
     {
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:75'],
             'jabatan' => ['nullable', 'string', 'max:25'],
@@ -62,8 +64,10 @@ class AuthController extends Controller
         );
     }
 
+    // Memeriksa kredensial dan membuat sesi pengguna jika data cocok.
     public function login(Request $request): JsonResponse
     {
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = $request->validate([
             'username' => ['required', 'string', 'max:75'],
             'password' => ['required', 'string', 'max:255'],
@@ -87,6 +91,7 @@ class AuthController extends Controller
         );
     }
 
+    // Mengakhiri sesi pengguna dan menyiapkan response logout.
     public function logout(Request $request): JsonResponse
     {
         Auth::guard('web')->logout();
@@ -96,6 +101,7 @@ class AuthController extends Controller
         return ApiResponse::success(null, 'Logout berhasil.');
     }
 
+    // Mengembalikan data pengguna yang sedang terautentikasi.
     public function user(Request $request): JsonResponse
     {
         return ApiResponse::success(
@@ -104,8 +110,10 @@ class AuthController extends Controller
         );
     }
 
+    // Memvalidasi email dan memulai proses pengiriman kode pemulihan.
     public function forgotPassword(Request $request): JsonResponse
     {
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = $request->validate([
             'email' => ['required', 'string', 'email', 'max:75'],
         ], [
@@ -151,8 +159,10 @@ class AuthController extends Controller
         );
     }
 
+    // Memeriksa kode OTP dan menyiapkan token penggantian kata sandi.
     public function verifyPasswordResetOtp(Request $request): JsonResponse
     {
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = $request->validate([
             'email' => ['required', 'string', 'email', 'max:75'],
             'otp' => ['required', 'string', 'size:6', 'regex:/^[0-9]{6}$/'],
@@ -192,8 +202,10 @@ class AuthController extends Controller
         ], 'Kode OTP berhasil diverifikasi.');
     }
 
+    // Memvalidasi token pemulihan dan menyimpan kata sandi baru.
     public function resetPassword(Request $request): JsonResponse
     {
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = $request->validate([
             'reset_token' => ['required', 'string'],
             'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed'],
@@ -227,8 +239,10 @@ class AuthController extends Controller
         );
     }
 
+    // Memeriksa kata sandi lama dan menyimpan kata sandi pengganti.
     public function changePassword(Request $request): JsonResponse
     {
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = $request->validate([
             'current_password' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed'],
@@ -258,11 +272,13 @@ class AuthController extends Controller
         );
     }
 
+    // Membentuk kunci penyimpanan OTP berdasarkan alamat email.
     private function passwordResetOtpKey(string $email): string
     {
         return 'password-reset:otp:'.hash('sha256', Str::lower(trim($email)));
     }
 
+    // Membentuk kunci penyimpanan token reset kata sandi.
     private function passwordResetTokenKey(string $token): string
     {
         return 'password-reset:token:'.hash('sha256', $token);

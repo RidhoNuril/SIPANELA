@@ -134,6 +134,7 @@ const iconComponents = {
 	'log-out': LogOut
 };
 
+// Memilih ikon berdasarkan nama dan meneruskan atribut tampilannya.
 export default function Icon({ name, ...props }) {
 	const LucideIcon = iconComponents[name];
 

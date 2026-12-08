@@ -1,6 +1,7 @@
 import DashboardNavbar from './DashboardNavbar';
 import Sidebar from './Sidebar';
 
+// Menyusun kerangka dashboard dengan navigasi dan area konten halaman.
 export default function DashboardLayout({ children }) {
 	return (
 		<div className="min-h-screen bg-[#F1F5F9] flex flex-col">

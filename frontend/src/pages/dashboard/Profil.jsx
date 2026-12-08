@@ -4,6 +4,7 @@ import Icon from '../../components/common/Icon';
 import Toast from '../../components/common/Toast.jsx';
 import { useAuth } from '../../contexts/authContext.js';
 
+// Mengubah data akun menjadi nilai awal formulir profil.
 function profileFromUser(user) {
 	return {
 		nama: user?.name ?? '',
@@ -16,6 +17,7 @@ function profileFromUser(user) {
 	};
 }
 
+// Menampilkan pilihan preferensi profil dalam bentuk sakelar.
 function Toggle({ label, description, checked, onChange }) {
 	return (
 		<div className="flex items-center justify-between gap-4 border-t border-slate-100 py-3">
@@ -37,8 +39,10 @@ function Toggle({ label, description, checked, onChange }) {
 	);
 }
 
+// Mengelola data profil pengguna dan penyimpanan perubahan akun.
 export default function Profil() {
 	const { user } = useAuth();
+	// Menyimpan nilai profil yang disunting dan preferensi notifikasi SMS.
 	const [profile, setProfile] = useState(() => profileFromUser(user));
 	const [smsEnabled, setSmsEnabled] = useState(false);
 	const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
@@ -59,12 +63,14 @@ export default function Profil() {
 	};
 	const roleLabel = roleLabels[user?.role] || user?.role || 'Tidak diketahui';
 
+	// Memperbarui bidang sesuai masukan terbaru.
 	function updateField(event) {
 		const { name, value } = event.target;
 		setProfile((current) => ({ ...current, [name]: value }));
 		setToast(null);
 	}
 
+	// Menyimpan perubahan profil dan menampilkan hasilnya.
 	function saveChanges(event) {
 		event.preventDefault();
 		setToast({
@@ -74,6 +80,7 @@ export default function Profil() {
 		});
 	}
 
+	// Menyusun bidang input profil dengan label dan validasi.
 	function inputField(label, name, type = 'text') {
 		return (
 			<label className="block min-w-0 text-[11px] font-medium text-slate-500">

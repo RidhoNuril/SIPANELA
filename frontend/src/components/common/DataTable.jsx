@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-table';
 import Icon from './Icon';
 
+// Menampilkan tabel dengan penyaringan, pengurutan, paginasi, dan aksi baris.
 export default function DataTable({
 	data,
 	columns,
@@ -17,6 +18,7 @@ export default function DataTable({
 	emptyMessage = 'Tidak ada data yang ditemukan.',
 	infoLabel = 'data'
 }) {
+	// Menyimpan filter pencarian dan pengaturan halaman tabel.
 	const [globalFilter, setGlobalFilter] = useState('');
 	const [pagination, setPagination] = useState({
 		pageIndex: 0,

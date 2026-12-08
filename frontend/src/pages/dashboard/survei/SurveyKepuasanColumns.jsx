@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 
+// Menyusun konfigurasi kolom dan aksi untuk tabel halaman ini.
 const columns = () => [
 	{
 		accessorKey: 'idTiket',

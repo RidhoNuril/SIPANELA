@@ -11,13 +11,16 @@ import {
 } from '../../../services/fieldInspectionService.js';
 import SidakLapanganColumns from './SidakLapanganColumns.jsx';
 
+// Memformat tanggal untuk tampilan atau keluaran dokumen.
 function formatDate(value) {
 	return new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(`${value}T00:00:00`));
 }
 
+// Memuat berita acara sidak dan menyediakan aksi lihat, ubah, atau hapus.
 export default function SidakLapangan() {
 	const navigate = useNavigate();
 	const location = useLocation();
+	// Menyimpan daftar berita acara sidak dan status pemuatan.
 	const [records, setRecords] = useState([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [errorMessage, setErrorMessage] = useState('');
@@ -53,6 +56,7 @@ export default function SidakLapangan() {
 		};
 	}, [reloadKey]);
 
+	// Memuat ulang data setelah permintaan sebelumnya gagal.
 	function retryLoad() {
 		setIsLoading(true);
 		setErrorMessage('');

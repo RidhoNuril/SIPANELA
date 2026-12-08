@@ -19,6 +19,7 @@ const api = axios.create({
 	withXSRFToken: true,
 });
 
+// Meminta cookie CSRF sebelum mengirim permintaan yang memerlukan perlindungan sesi.
 export async function getCsrfCookie() {
 	await axios.get(`${apiOrigin}/sanctum/csrf-cookie`, {
 		withCredentials: true,
@@ -26,6 +27,7 @@ export async function getCsrfCookie() {
 	});
 }
 
+// Mengosongkan cache response agar permintaan berikutnya mengambil data terbaru.
 export function invalidateCache() {
 	cacheGeneration += 1;
 	conditionalGetCache.clear();
@@ -33,12 +35,14 @@ export function invalidateCache() {
 
 export const clearApiResponseCache = invalidateCache;
 
+// Membaca header response tanpa membedakan kapitalisasi nama header.
 function getHeader(headers, name) {
 	return typeof headers?.get === 'function'
 		? headers.get(name)
 		: headers?.[name.toLowerCase()] || headers?.[name];
 }
 
+// Mengambil response API dengan dukungan cache dan validasi bersyarat.
 export async function getCached(url, options = {}) {
 	const {
 		ttl = DEFAULT_CACHE_TTL,
@@ -99,6 +103,7 @@ export async function getCached(url, options = {}) {
 	return storeConditionalResponse(cacheKey, response, ttl, generation);
 }
 
+// Menyimpan response bersyarat beserta masa berlaku dan generasi cache.
 function storeConditionalResponse(cacheKey, response, ttl, generation) {
 	const etag = getHeader(response.headers, 'ETag');
 	if (etag && ttl > 0 && generation === cacheGeneration) {

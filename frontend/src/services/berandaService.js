@@ -67,6 +67,7 @@ export const EDUCATION_IMAGE = {
 	},
 };
 
+// Mengubah artikel edukasi API ke bentuk tampilan halaman.
 function mapEducationArticle(article) {
 	const template = document.createElement('template');
 	template.innerHTML = DOMPurify.sanitize(article.deskripsi);
@@ -94,20 +95,24 @@ function mapEducationArticle(article) {
 	};
 }
 
+// Mengambil daftar artikel edukasi melalui API.
 export function getEducationArticles() {
 	return getCached('/public/articles', { ttl: PUBLIC_ARTICLE_CACHE_TTL })
 		.then((response) => response.data.articles.map(mapEducationArticle));
 }
 
+// Mengambil detail artikel edukasi berdasarkan ID melalui API.
 export function getEducationArticle(id) {
 	return getCached(`/public/articles/${encodeURIComponent(id)}`, { ttl: PUBLIC_ARTICLE_CACHE_TTL })
 		.then((response) => mapEducationArticle(response.data.article));
 }
 
+// Mengambil materi pilar pencegahan untuk halaman utama.
 export function getPreventionPillars() {
 	return withMockDelay(PREVENTION_PILLARS);
 }
 
+// Mengambil daftar gambar utama untuk carousel halaman beranda.
 export function getHeroImages() {
 	return withMockDelay(HERO_IMAGES);
 }

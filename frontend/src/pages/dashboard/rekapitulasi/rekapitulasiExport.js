@@ -1,3 +1,4 @@
+// Mengamankan karakter khusus sebelum teks dimasukkan ke dokumen HTML.
 function escapeHtml(value) {
     return String(value ?? '-').replace(/[&<>"']/g, (character) => ({
         '&': '&amp;',
@@ -8,6 +9,7 @@ function escapeHtml(value) {
     })[character]);
 }
 
+// Memformat tanggal untuk tampilan atau keluaran dokumen.
 function formatDate(value, options) {
     if (!value) return '-';
     const date = new Date(value);
@@ -19,10 +21,12 @@ function formatDate(value, options) {
     }).format(date);
 }
 
+// Menyiapkan format tanggal yang digunakan pada berkas ekspor.
 function formatExportDate(value) {
     return formatDate(value, { dateStyle: 'short', timeStyle: 'short' });
 }
 
+// Membentuk dan mengunduh berkas rekapitulasi dari laporan yang sudah difilter.
 export function exportRekapitulasi(reports) {
     const headers = ['No', 'ID Tiket', 'Pelapor', 'Kategori Kasus', 'Lokasi Kejadian', 'Waktu Laporan', 'Status'];
     const reportRows = reports.map((report, index) => `

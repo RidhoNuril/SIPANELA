@@ -6,13 +6,16 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Membuat atau memperbarui struktur database sesuai kebutuhan aplikasi.
     public function up(): void
     {
+        // Membuat tabel untuk kategori untuk pengelompokan artikel.
         Schema::create('kategori_artikel', function (Blueprint $table) {
             $table->increments('id_category');
             $table->string('nama_kategori', 50);
         });
 
+        // Membuat tabel untuk konten artikel dan metadata publikasinya.
         Schema::create('artikel', function (Blueprint $table) {
             $table->increments('id_artikel');
             $table->unsignedInteger('id_user');
@@ -28,6 +31,7 @@ return new class extends Migration
         });
     }
 
+    // Membatalkan perubahan struktur database dari migrasi ini.
     public function down(): void
     {
         Schema::dropIfExists('artikel');

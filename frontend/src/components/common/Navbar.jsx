@@ -5,6 +5,7 @@ import Toast from './Toast';
 import Modal from './Modal.jsx';
 import { useAuth } from '../../contexts/authContext.js';
 
+// Menampilkan navigasi publik, menu profil, dan kontrol sesi pengguna.
 export default function Navbar({ activePage }) {
     const navItems = ['Beranda', 'Tentang', 'Artikel', 'Pelaporan'];
     
@@ -25,6 +26,7 @@ export default function Navbar({ activePage }) {
     const initials = username.slice(0, 2).toUpperCase();
     const dashboardPath = '/dashboard';
 
+    // Mengakhiri sesi pengguna melalui layanan autentikasi.
     async function handleLogout() {
         setToast(null);
 
@@ -50,6 +52,7 @@ export default function Navbar({ activePage }) {
 
     // Menutup dropdown profil desktop ketika pengguna mengklik di luar area
     useEffect(() => {
+        // Menutup menu atau panel ketika pengguna mengeklik area di luarnya.
         function handleClickOutside(event) {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
                 setIsOpen(false);

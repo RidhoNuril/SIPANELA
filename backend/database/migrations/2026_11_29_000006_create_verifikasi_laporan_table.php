@@ -6,8 +6,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Membuat atau memperbarui struktur database sesuai kebutuhan aplikasi.
     public function up(): void
     {
+        // Membuat tabel untuk riwayat verifikasi dan catatan penanganan laporan.
         Schema::create('verifikasi_laporan', function (Blueprint $table) {
             $table->increments('id_verifikasi');
             $table->unsignedInteger('id_laporan');
@@ -22,6 +24,7 @@ return new class extends Migration
         });
     }
 
+    // Membatalkan perubahan struktur database dari migrasi ini.
     public function down(): void
     {
         Schema::dropIfExists('verifikasi_laporan');

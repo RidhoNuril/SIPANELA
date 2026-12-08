@@ -35,10 +35,12 @@ const ADMIN_AND_STAFF = ['superadmin', 'petugas'];
 const SUPERADMIN = ['superadmin'];
 const REPORTER = ['pelapor'];
 
+// Membungkus halaman dengan pemeriksaan peran pengguna yang diizinkan.
 function protect(element, allowedRoles = ALL_ROLES) {
     return <ProtectedRoute allowedRoles={allowedRoles}>{element}</ProtectedRoute>;
 }
 
+// Menyiapkan rute terlindungi yang komponennya dimuat sesuai kebutuhan.
 function protectLazy(element, allowedRoles) {
     return (
         <Suspense fallback={
@@ -51,6 +53,7 @@ function protectLazy(element, allowedRoles) {
     );
 }
 
+// Mengembalikan posisi gulir ke atas ketika lokasi rute berubah.
 function ScrollToTop() {
     const { pathname } = useLocation();
 
@@ -61,6 +64,7 @@ function ScrollToTop() {
     return null;
 }
 
+// Menyiapkan rute aplikasi, pembatasan akses, dan navigasi halaman.
 export default function App() {
     return (
         <AuthProvider>

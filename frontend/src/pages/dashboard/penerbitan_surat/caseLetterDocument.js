@@ -2,6 +2,7 @@ import polinelaLogo from '../../../assets/logo_polinela.jpg';
 import sipanelaLogo from '../../../assets/logo_sipanela.png';
 import { getCaseLetterFields, getCaseLetterType } from './caseLetterConfig.js';
 
+// Mengamankan karakter khusus sebelum teks dimasukkan ke dokumen HTML.
 function escapeHtml(value) {
 	return String(value ?? '-').replace(/[&<>"']/g, (character) => ({
 		'&': '&amp;',
@@ -12,6 +13,7 @@ function escapeHtml(value) {
 	})[character]);
 }
 
+// Memformat tanggal untuk tampilan atau keluaran dokumen.
 function formatDate(value) {
 	if (!value) return '-';
 	const date = new Date(`${value}T00:00:00`);
@@ -35,6 +37,7 @@ const LETTERHEAD_STYLES = `
 	.contact .web{font-style:italic;color:#56759a}
 `;
 
+// Membentuk kepala surat dengan identitas instansi dan tata letak dokumen.
 function renderLetterhead() {
 	return `<header class="letterhead">
 		<div class="header-border">
@@ -53,6 +56,7 @@ function renderLetterhead() {
 	</header>`;
 }
 
+// Menyusun dokumen cetak berita acara pemeriksaan beserta foto buktinya.
 function printBapLetter(documentWindow, letter) {
 	const data = letter.data_surat ?? {};
 	const evidencePhotos = (letter.foto_bukti ?? [])
@@ -62,6 +66,7 @@ function printBapLetter(documentWindow, letter) {
 		</figure>`)
 		.join('');
 	const documentTitle = `Berita Acara Pemeriksaan ${letter.nomor_surat}`;
+	// Membungkus nilai jawaban dengan kelas yang sesuai sebelum dimasukkan ke dokumen.
 	const box = (value, className = '') => `<div class="answer-box ${className}">${escapeHtml(value)}</div>`;
 
 	documentWindow.document.write(`<!doctype html>
@@ -158,6 +163,7 @@ function printBapLetter(documentWindow, letter) {
 	return true;
 }
 
+// Menyusun dokumen cetak surat pernyataan wajib lapor.
 function printWajibLaporLetter(documentWindow, letter) {
 	const data = letter.data_surat ?? {};
 	const documentTitle = `Surat Pernyataan Wajib Lapor ${letter.nomor_surat}`;
@@ -220,6 +226,7 @@ function printWajibLaporLetter(documentWindow, letter) {
 	return true;
 }
 
+// Membuka jendela cetak dan memilih tata letak sesuai jenis surat.
 export function printCaseLetter(letter) {
 	const documentWindow = window.open('', '_blank');
 	if (!documentWindow) return false;

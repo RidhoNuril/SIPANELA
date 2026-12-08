@@ -26,24 +26,29 @@ const emptyForm = {
 	tingkat_pelanggaran: 'ringan',
 };
 
+// Menghasilkan tanggal lokal dalam format yang diterima input tanggal.
 function today() {
 	const date = new Date();
 	date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
 	return date.toISOString().slice(0, 10);
 }
 
+// Mengubah daftar nilai menjadi teks satu baris per item.
 function linesToText(values = []) {
 	return Array.isArray(values) ? values.join('\n') : '';
 }
 
+// Mengubah teks multi-baris menjadi daftar nilai yang sudah dibersihkan.
 function parseLines(value) {
 	return value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
 }
 
+// Membentuk identitas foto dari nama, ukuran, dan waktu perubahan berkas.
 function photoIdentity(photo) {
 	return `${photo.name}:${photo.size}:${photo.lastModified}`;
 }
 
+// Menghubungkan label, pesan validasi, dan kontrol input berita acara.
 function Field({ label, name, errors, children }) {
 	return (
 		<div>
@@ -58,12 +63,14 @@ function Field({ label, name, errors, children }) {
 
 const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition focus:border-[#0B3C65]';
 
+// Mengelola data formulir berita acara sidak dan lampiran fotonya.
 export default function FormSidakLapangan({ mode = 'create' }) {
 	const { id } = useParams();
 	const navigate = useNavigate();
 	const [searchParams] = useSearchParams();
 	const isEditing = mode === 'edit';
 	const linkedReportId = searchParams.get('id_laporan');
+	// Menyimpan data berita acara, laporan terkait, dan lampiran yang dipilih.
 	const [form, setForm] = useState({ ...emptyForm, tanggal_sidak: today() });
 	const [reports, setReports] = useState([]);
 	const [inspection, setInspection] = useState(null);
@@ -149,17 +156,20 @@ export default function FormSidakLapangan({ mode = 'create' }) {
 		};
 	}, [id, isEditing, linkedReportId, reloadKey]);
 
+	// Memuat ulang data setelah permintaan sebelumnya gagal.
 	function retryLoad() {
 		setIsLoading(true);
 		setLoadError('');
 		setReloadKey((key) => key + 1);
 	}
 
+	// Memperbarui bidang sesuai masukan terbaru.
 	function updateField(name, value) {
 		setForm((current) => ({ ...current, [name]: value }));
 		setFieldErrors((current) => ({ ...current, [name]: undefined }));
 	}
 
+	// Mengubah pilihan foto removal.
 	function togglePhotoRemoval(index) {
 		if (removedPhotoIndices.includes(index)) {
 			const photoCountAfterRestore = existingPhotos.length - removedPhotoIndices.length + 1;
@@ -183,6 +193,7 @@ export default function FormSidakLapangan({ mode = 'create' }) {
 		));
 	}
 
+	// Menambahkan foto baru tanpa memasukkan berkas yang sudah dipilih sebelumnya.
 	function addSelectedPhotos(selectedPhotos) {
 		const knownPhotos = new Set(newPhotos.map(photoIdentity));
 		const photosToAdd = selectedPhotos.filter((photo) => {
@@ -211,11 +222,13 @@ export default function FormSidakLapangan({ mode = 'create' }) {
 		setFieldErrors((current) => ({ ...current, foto_hasil: undefined }));
 	}
 
+	// Menghapus new foto yang dipilih.
 	function removeNewPhoto(photo) {
 		setNewPhotos((current) => current.filter((item) => photoIdentity(item) !== photoIdentity(photo)));
 		setFieldErrors((current) => ({ ...current, foto_hasil: undefined }));
 	}
 
+	// Mengisi data sidak terkait saat laporan yang ditautkan berubah.
 	function handleReportChange(event) {
 		const reportId = event.target.value;
 		const report = reports.find((item) => String(item.id_laporan) === reportId);
@@ -231,6 +244,7 @@ export default function FormSidakLapangan({ mode = 'create' }) {
 		setFieldErrors((current) => ({ ...current, id_laporan: undefined }));
 	}
 
+	// Memvalidasi formulir, mengirim data ke layanan, lalu menampilkan hasilnya.
 	async function handleSubmit(event) {
 		event.preventDefault();
 		setFieldErrors({});

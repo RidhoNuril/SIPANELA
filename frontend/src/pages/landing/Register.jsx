@@ -5,6 +5,7 @@ import Icon from '../../components/common/Icon';
 import { register } from '../../services/authService.js';
 import Toast from '../../components/common/Toast.jsx';
 
+// Menampilkan satu bidang registrasi beserta label dan pesan validasinya.
 function RegisterField({ id, label, children, error }) {
     return (
         <div className="mb-5">
@@ -17,7 +18,9 @@ function RegisterField({ id, label, children, error }) {
     );
 }
 
+// Menampilkan formulir pendaftaran akun dan umpan balik prosesnya.
 export default function Register() {
+    // Menyimpan nilai kata sandi dan status tampil/sembunyinya pada formulir.
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -31,6 +34,7 @@ export default function Register() {
         message: "",
     });
 
+    // Memeriksa nilai registrasi dan menyusun pesan kesalahan untuk tiap bidang.
     function validateForm(values) {
         const errors = {};
         const identityNumber = values.identityNumber?.trim() || '';
@@ -82,6 +86,7 @@ export default function Register() {
         return errors;
     }
 
+    // Memperbarui validasi ketika nilai bidang formulir berubah.
     function handleFieldChange(event) {
         const formData = new FormData(event.currentTarget.form);
         const values = Object.fromEntries(formData.entries());
@@ -91,6 +96,7 @@ export default function Register() {
         ));
     }
 
+    // Memvalidasi formulir, mengirim data ke layanan, lalu menampilkan hasilnya.
     async function handleSubmit(event) {
         event.preventDefault();
         const form = event.currentTarget;

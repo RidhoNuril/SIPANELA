@@ -15,6 +15,7 @@ use RuntimeException;
 
 class UserManagementController extends Controller
 {
+    // Mengambil daftar data yang boleh diakses pengguna dan mengembalikannya dalam response API.
     public function index(Request $request): JsonResponse
     {
         $this->authorizeSuperadmin($request);
@@ -26,6 +27,7 @@ class UserManagementController extends Controller
         ], 'Data pengguna berhasil diambil.');
     }
 
+    // Mengambil detail satu data yang boleh diakses dan mengembalikannya dalam response API.
     public function show(Request $request, int $user): JsonResponse
     {
         $this->authorizeSuperadmin($request);
@@ -36,9 +38,11 @@ class UserManagementController extends Controller
         ], 'Detail pengguna berhasil diambil.');
     }
 
+    // Memvalidasi input, menyimpan data baru, lalu mengembalikan hasil melalui response API.
     public function store(Request $request): JsonResponse
     {
         $this->authorizeSuperadmin($request);
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:75'],
             'jabatan' => ['nullable', 'string', 'max:25'],
@@ -58,10 +62,12 @@ class UserManagementController extends Controller
         ], 'Pengguna berhasil ditambahkan.', 201);
     }
 
+    // Memvalidasi perubahan, memperbarui data yang dipilih, lalu mengembalikan response API.
     public function update(Request $request, int $user): JsonResponse
     {
         $this->authorizeSuperadmin($request);
         $user = User::query()->findOrFail($user);
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:75'],
             'jabatan' => ['sometimes', 'nullable', 'string', 'max:25'],
@@ -97,6 +103,7 @@ class UserManagementController extends Controller
         ], 'Pengguna berhasil diperbarui.');
     }
 
+    // Menghapus data yang dipilih sesuai izin pengguna dan mengembalikan response API.
     public function destroy(Request $request, int $user): JsonResponse
     {
         $this->authorizeSuperadmin($request);
@@ -110,6 +117,7 @@ class UserManagementController extends Controller
 
         $caseLetterPhotoPaths = [];
 
+        // Menjaga operasi database dalam satu kesatuan: semua berhasil atau dibatalkan.
         DB::transaction(function () use ($user, &$caseLetterPhotoPaths): void {
             $userId = $user->getKey();
             $reportIds = DB::table('laporan')
@@ -169,6 +177,7 @@ class UserManagementController extends Controller
         return ApiResponse::success(null, 'Pengguna berhasil dihapus.');
     }
 
+    // Memastikan pemohon memiliki peran superadmin.
     private function authorizeSuperadmin(Request $request): void
     {
         abort_unless($request->user()?->role === 'superadmin', 403, 'Akses hanya untuk superadmin.');

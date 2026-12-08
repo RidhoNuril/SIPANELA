@@ -6,8 +6,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Membuat atau memperbarui struktur database sesuai kebutuhan aplikasi.
     public function up(): void
     {
+        // Membuat tabel untuk notifikasi yang diterima pengguna.
         Schema::create('notifikasi', function (Blueprint $table) {
             $table->increments('id_notifikasi');
             $table->unsignedInteger('id_users');
@@ -22,6 +24,7 @@ return new class extends Migration
         });
     }
 
+    // Membatalkan perubahan struktur database dari migrasi ini.
     public function down(): void
     {
         Schema::dropIfExists('notifikasi');

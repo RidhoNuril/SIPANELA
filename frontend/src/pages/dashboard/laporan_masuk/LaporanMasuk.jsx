@@ -6,9 +6,11 @@ import Toast from '../../../components/common/Toast.jsx';
 import LaporanMasukColumns from './LaporanMasukColumns';
 import { getIncomingReports } from '../../../services/reportService.js';
 
+// Memuat laporan masuk dan menyediakan penyaringan serta navigasi ke detail.
 export default function LaporanMasuk() {
 	const navigate = useNavigate();
 	const location = useLocation();
+	// Menyimpan notifikasi halaman, daftar laporan, dan status pemuatan.
 	const [toast, setToast] = useState(() => location.state?.toast ?? null);
 	const [laporan, setLaporan] = useState([]);
 	const [activeCategory, setActiveCategory] = useState('Semua Kategori');
@@ -52,6 +54,7 @@ export default function LaporanMasuk() {
 		};
 	}, [reloadKey]);
 
+	// Memuat ulang daftar laporan setelah permintaan sebelumnya gagal.
 	function retryLoadReports() {
 		setIsLoading(true);
 		setErrorMessage('');

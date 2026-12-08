@@ -23,6 +23,7 @@ class Artikel extends Model
         'is_public',
     ];
 
+    // Menentukan konversi tipe untuk atribut model saat dibaca atau disimpan.
     protected function casts(): array
     {
         return [
@@ -31,11 +32,13 @@ class Artikel extends Model
         ];
     }
 
+    // Mendefinisikan relasi model dengan kategori artikel.
     public function kategori(): BelongsTo
     {
         return $this->belongsTo(KategoriArtikel::class, 'id_category', 'id_category');
     }
 
+    // Mendefinisikan relasi model dengan penulis artikel.
     public function penulis(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_user', 'id_users');

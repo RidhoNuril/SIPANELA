@@ -6,12 +6,15 @@ import { deleteCaseLetter, getCaseLetters } from '../../../services/caseLetterSe
 import { getCaseLetterType } from './caseLetterConfig.js';
 import { printCaseLetter } from './caseLetterDocument.js';
 
+// Memformat tanggal untuk tampilan atau keluaran dokumen.
 function formatDate(value) {
 	if (!value) return '-';
 	return new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(`${value}T00:00:00`));
 }
 
+// Memuat arsip surat untuk berita acara dan meneruskan aksi sunting atau hapus.
 export default function ArsipSuratKasus({ inspectionId, onEdit, onDeleted }) {
+	// Menyimpan daftar surat arsip dan status pemuatan data.
 	const [letters, setLetters] = useState([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [errorMessage, setErrorMessage] = useState('');
@@ -40,12 +43,14 @@ export default function ArsipSuratKasus({ inspectionId, onEdit, onDeleted }) {
 		};
 	}, [reloadKey, inspectionId]);
 
+	// Memuat ulang data setelah permintaan sebelumnya gagal.
 	function retryLoad() {
 		setIsLoading(true);
 		setErrorMessage('');
 		setReloadKey((key) => key + 1);
 	}
 
+	// Menangani interaksi delete pada komponen.
 	async function handleDelete() {
 		if (!pendingDelete) return;
 		setDeletingId(pendingDelete.id_surat);
@@ -71,6 +76,7 @@ export default function ArsipSuratKasus({ inspectionId, onEdit, onDeleted }) {
 		}
 	}
 
+	// Menangani interaksi cetak pada komponen.
 	function handlePrint(letter) {
 		if (!printCaseLetter(letter)) {
 			setToast({

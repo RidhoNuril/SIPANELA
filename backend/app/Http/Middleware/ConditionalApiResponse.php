@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ConditionalApiResponse
 {
+    // Menjalankan middleware dan meneruskan request sesuai header serta kondisi response.
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->isMethod('GET') || $request->isMethod('HEAD')) {

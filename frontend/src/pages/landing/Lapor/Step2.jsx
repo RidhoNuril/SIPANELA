@@ -1,5 +1,6 @@
 import Icon from '../../../components/common/Icon';
 
+// Mengumpulkan informasi kejadian dan data pelapor pada tahap kedua.
 export default function Step2({
     zone,
     setZone,

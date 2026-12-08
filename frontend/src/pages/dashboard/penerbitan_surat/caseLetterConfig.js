@@ -89,10 +89,12 @@ export const CASE_LETTER_TYPES = [
 	},
 ];
 
+// Memilih konfigurasi jenis surat, dengan jenis pertama sebagai nilai cadangan.
 export function getCaseLetterType(value) {
 	return CASE_LETTER_TYPES.find((type) => type.value === value) ?? CASE_LETTER_TYPES[0];
 }
 
+// Menyalin konfigurasi bidang agar pemanggil dapat mengolah daftar secara terpisah.
 export function getCaseLetterFields(type) {
 	return [...getCaseLetterType(type).fields];
 }

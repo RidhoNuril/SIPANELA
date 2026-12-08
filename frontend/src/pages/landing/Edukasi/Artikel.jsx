@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import Icon from '../../../components/common/Icon.jsx';
 import { getEducationArticles } from '../../../services/berandaService.js';
 
+// Menampilkan ringkasan artikel sebagai kartu yang dapat dibuka.
 function ArticleCard({ article }) {
     const excerptWords = article.excerpt.trim().split(/\s+/);
     const excerpt = excerptWords.length > 12
@@ -55,7 +56,9 @@ function ArticleCard({ article }) {
     );
 }
 
+// Memuat dan menampilkan daftar artikel edukasi untuk dibaca.
 export default function Artikel() {
+    // Menyimpan daftar artikel dan status pemuatan dari API.
     const [articles, setArticles] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState('');

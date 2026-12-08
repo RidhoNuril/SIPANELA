@@ -8,9 +8,11 @@ import Toast from '../../../components/common/Toast.jsx';
 import Modal from '../../../components/common/Modal.jsx';
 import { deleteCategory, getCategories } from '../../../services/categoryService.js';
 
+// Memuat kategori dan menyediakan aksi pengelolaan melalui tabel.
 export default function KelolaKategori() {
 	const location = useLocation();
 	const navigate = useNavigate();
+	// Menyimpan daftar kategori, status pemuatan, dan pesan hasil tindakan.
 	const [categories, setCategories] = useState([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [errorMessage, setErrorMessage] = useState('');
@@ -83,6 +85,7 @@ export default function KelolaKategori() {
 
 	const columns = useMemo(() => KelolaKategoriColumns(requestDelete), [requestDelete]);
 
+	// Memuat ulang kategori setelah permintaan sebelumnya gagal.
 	function retryLoadCategories() {
 		setReloadKey((key) => key + 1);
 	}

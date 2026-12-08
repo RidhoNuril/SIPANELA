@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getCurrentUser, logout as logoutRequest } from '../services/authService.js';
 import { AuthContext } from './authContext.js';
 
+// Menyediakan data autentikasi dan tindakan sesi bagi komponen turunan.
 export function AuthProvider({ children }) {
+	// Menyimpan identitas pengguna aktif dan status pemeriksaan sesi.
 	const [user, setUser] = useState(null);
 	const [isLoading, setIsLoading] = useState(true);
 	const [authError, setAuthError] = useState(null);
@@ -39,6 +41,7 @@ export function AuthProvider({ children }) {
 		let isActive = true;
 		const requestId = ++authRequestId.current;
 
+		// Menangani interaksi unauthorized pada komponen.
 		function handleUnauthorized() {
 			authRequestId.current += 1;
 			setUser(null);

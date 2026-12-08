@@ -12,9 +12,11 @@ import {
 	getArticles,
 } from '../../../services/articleService.js';
 
+// Memuat artikel dan menyediakan penyaringan serta aksi pengelolaannya.
 export default function KelolaArtikel() {
 	const location = useLocation();
 	const navigate = useNavigate();
+	// Menyimpan kategori aktif, daftar artikel, dan status pemuatan.
 	const [activeCategory, setActiveCategory] = useState('Semua Artikel');
 	const [articles, setArticles] = useState([]);
 	const [categories, setCategories] = useState([]);
@@ -99,6 +101,7 @@ export default function KelolaArtikel() {
 
 	const columns = useMemo(() => KelolaArtikelColumns(requestDelete), [requestDelete]);
 
+	// Memuat ulang daftar artikel setelah permintaan sebelumnya gagal.
 	function retryLoadArticles() {
 		setReloadKey((key) => key + 1);
 	}

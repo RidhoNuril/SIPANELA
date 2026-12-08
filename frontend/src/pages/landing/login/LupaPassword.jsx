@@ -4,13 +4,16 @@ import Icon from '../../../components/common/Icon.jsx';
 import Toast from '../../../components/common/Toast.jsx';
 import { requestPasswordReset } from '../../../services/authService.js';
 
+// Memulai pemulihan akun dengan mengirim permintaan kode ke alamat email.
 export default function LupaPassword() {
+    // Menyimpan email pemulihan dan pesan kesalahan permintaan.
     const [email, setEmail] = useState('');
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [toast, setToast] = useState(null);
     const navigate = useNavigate();
 
+    // Memvalidasi formulir, mengirim data ke layanan, lalu menampilkan hasilnya.
     async function handleSubmit(event) {
         event.preventDefault();
 

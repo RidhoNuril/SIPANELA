@@ -4,10 +4,12 @@ import Icon from '../../../components/common/Icon.jsx';
 import Toast from '../../../components/common/Toast.jsx';
 import { requestPasswordReset, verifyPasswordResetOtp } from '../../../services/authService.js';
 
+// Memverifikasi kode OTP dan mengelola hitung mundur pengiriman ulang.
 export default function VerifikasiOtp() {
     const OTP_LENGTH = 6;
     const location = useLocation();
     const navigate = useNavigate();
+    // Menyimpan digit OTP serta sisa waktu sebelum kode dapat dikirim ulang.
     const [otp, setOtp] = useState(Array(OTP_LENGTH).fill(''));
     const [secondsLeft, setSecondsLeft] = useState(59);
     const [error, setError] = useState('');
@@ -35,6 +37,7 @@ export default function VerifikasiOtp() {
         if (!email) navigate('/lupa-password', { replace: true });
     }, [email, navigate]);
 
+    // Memperbarui OTP sesuai masukan terbaru.
     function updateOtp(index, value) {
         const digit = value.replace(/\D/g, '').slice(-1);
         setOtp((current) => {
@@ -49,6 +52,7 @@ export default function VerifikasiOtp() {
         }
     }
 
+    // Menangani tombol keyboard untuk navigasi atau penutupan dialog.
     function handleKeyDown(index, event) {
         if (event.key === 'Backspace' && !otp[index] && index > 0) {
             inputRefs.current[index - 1]?.focus();
@@ -63,6 +67,7 @@ export default function VerifikasiOtp() {
         }
     }
 
+    // Mengisi bidang kode OTP dari teks yang ditempel pengguna.
     function handlePaste(event) {
         event.preventDefault();
         const digits = event.clipboardData
@@ -82,6 +87,7 @@ export default function VerifikasiOtp() {
         inputRefs.current[Math.min(digits.length, OTP_LENGTH) - 1]?.focus();
     }
 
+    // Memvalidasi formulir, mengirim data ke layanan, lalu menampilkan hasilnya.
     async function handleSubmit(event) {
         event.preventDefault();
 
@@ -112,6 +118,7 @@ export default function VerifikasiOtp() {
         }
     }
 
+    // Meminta pengiriman ulang kode OTP melalui layanan autentikasi.
     async function resendOtp() {
         try {
             await requestPasswordReset(email);

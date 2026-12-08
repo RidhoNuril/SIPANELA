@@ -6,6 +6,7 @@ import Navbar from '../../../components/common/Navbar.jsx';
 import Icon from '../../../components/common/Icon.jsx';
 import { getEducationArticle } from '../../../services/berandaService.js';
 
+// Memformat artikel tanggal sebelum ditampilkan.
 function formatArticleDate(date) {
     if (!date) return '';
     const timestamp = Date.parse(date);
@@ -18,8 +19,10 @@ function formatArticleDate(date) {
     }).format(timestamp);
 }
 
+// Memuat artikel berdasarkan rute dan menampilkan isi lengkapnya.
 export default function ArtikelDetail() {
     const { id } = useParams();
+    // Menyimpan artikel terpilih dan status pemuatan detailnya.
     const [article, setArticle] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState('');

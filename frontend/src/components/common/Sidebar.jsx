@@ -30,8 +30,10 @@ const menuItems = [
 	},
 ];
 
+// Menampilkan navigasi dashboard sesuai peran dan status buka-tutup menu.
 export default function Sidebar() {
 	const location = useLocation();
+	// Mengendalikan buka-tutup menu samping pada tampilan responsif.
 	const [isOpen, setIsOpen] = useState(false);
 	const { user } = useAuth();
 	const visibleMenuItems = menuItems
@@ -41,6 +43,7 @@ export default function Sidebar() {
 		}))
 		.filter((section) => section.links.length > 0);
 
+	// Menentukan apakah is active memenuhi kondisi.
 	const isActive = (path) => path === '/dashboard'
 		? location.pathname === path
 		: location.pathname === path || location.pathname.startsWith(`${path}/`);

@@ -10,17 +10,13 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
+    // Mendaftarkan binding layanan yang digunakan aplikasi.
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
+    // Menghubungkan observer agar perubahan model memperbarui cache artikel publik.
     public function boot(): void
     {
         Artikel::observe(PublicArticleObserver::class);

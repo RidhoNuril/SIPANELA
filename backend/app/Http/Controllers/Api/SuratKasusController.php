@@ -40,9 +40,11 @@ class SuratKasusController extends Controller
         'surat_pernyataan_wajib_lapor' => ['nomor_surat', 'nama_mahasiswa', 'npm_prodi', 'hari_wajib_lapor', 'waktu_wajib_lapor', 'penandatangan'],
     ];
 
+    // Mengambil daftar data yang boleh diakses pengguna dan mengembalikannya dalam response API.
     public function index(Request $request): JsonResponse
     {
         $query = $this->visibleLettersQuery($request);
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $filters = $request->validate([
             'id_berita_acara' => ['sometimes', 'required', 'integer', Rule::exists('berita_acara_sidak', 'id_berita_acara')],
         ]);
@@ -68,6 +70,7 @@ class SuratKasusController extends Controller
         ], 'Arsip surat kasus berhasil diambil.');
     }
 
+    // Mengambil detail satu data yang boleh diakses dan mengembalikannya dalam response API.
     public function show(Request $request, int $letter): JsonResponse
     {
         $letter = $this->visibleLettersQuery($request)
@@ -84,6 +87,7 @@ class SuratKasusController extends Controller
         ], 'Detail surat kasus berhasil diambil.');
     }
 
+    // Mengirim foto berita acara atau surat setelah pemeriksaan akses.
     public function showPhoto(Request $request, int $letter, int $photo): StreamedResponse
     {
         $letter = $this->visibleLettersQuery($request)->findOrFail($letter);
@@ -98,6 +102,7 @@ class SuratKasusController extends Controller
         ]);
     }
 
+    // Memvalidasi input, menyimpan data baru, lalu mengembalikan hasil melalui response API.
     public function store(Request $request): JsonResponse
     {
         $this->authorizeStaff($request);
@@ -105,6 +110,7 @@ class SuratKasusController extends Controller
         $storedPhotoPaths = [];
 
         try {
+            // Menjaga operasi database dalam satu kesatuan: semua berhasil atau dibatalkan.
             $letter = DB::transaction(function () use ($request, $validated, &$storedPhotoPaths): SuratKasus {
                 $inspection = $this->findVisibleInspection($request, (int) $validated['id_berita_acara'], true);
                 $existingLetters = SuratKasus::query()
@@ -170,6 +176,7 @@ class SuratKasusController extends Controller
         ], 'Surat kasus berhasil diterbitkan.', 201);
     }
 
+    // Memvalidasi perubahan, memperbarui data yang dipilih, lalu mengembalikan response API.
     public function update(Request $request, int $letter): JsonResponse
     {
         $letter = $this->visibleLettersQuery($request)->findOrFail($letter);
@@ -178,6 +185,7 @@ class SuratKasusController extends Controller
         $storedPhotoPaths = [];
 
         try {
+            // Menjaga operasi database dalam satu kesatuan: semua berhasil atau dibatalkan.
             DB::transaction(function () use ($request, $letter, $validated, &$storedPhotoPaths): void {
                 $inspection = $this->findVisibleInspection($request, $letter->id_berita_acara, true);
                 $duplicateType = SuratKasus::query()
@@ -243,6 +251,7 @@ class SuratKasusController extends Controller
         ], 'Surat kasus berhasil diperbarui.');
     }
 
+    // Menghapus data yang dipilih sesuai izin pengguna dan mengembalikan response API.
     public function destroy(Request $request, int $letter): JsonResponse
     {
         $letter = $this->visibleLettersQuery($request)->findOrFail($letter);
@@ -255,6 +264,7 @@ class SuratKasusController extends Controller
         return ApiResponse::success(null, 'Surat kasus berhasil dihapus.');
     }
 
+    // Menerapkan aturan validasi dan menyiapkan data yang boleh diproses.
     private function validatedInput(Request $request, bool $isUpdate = false, ?int $letterId = null): array
     {
         foreach (['data_surat', 'foto_bukti'] as $field) {
@@ -287,6 +297,7 @@ class SuratKasusController extends Controller
             $rules['id_berita_acara'] = ['required', 'integer', Rule::exists('berita_acara_sidak', 'id_berita_acara')];
         }
 
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = $request->validate($rules);
         $type = $validated['jenis_surat'];
         $numberUniqueRule = Rule::unique('surat_kasus', 'nomor_surat');
@@ -314,6 +325,7 @@ class SuratKasusController extends Controller
             $fieldRules['data_surat.barang_bukti'] = ['nullable', 'string', 'max:5000'];
         }
 
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $request->validate($fieldRules);
 
         foreach ($validated['foto_bukti'] ?? [] as $index => $photo) {
@@ -350,6 +362,7 @@ class SuratKasusController extends Controller
         return $validated;
     }
 
+    // Memastikan sumber foto bukti valid sebelum surat disimpan.
     private function resolveEvidencePhotos(
         Request $request,
         BeritaAcaraSidak $inspection,
@@ -422,6 +435,7 @@ class SuratKasusController extends Controller
         return $resolvedPhotos;
     }
 
+    // Menyimpan d photo paths dan menjaga catatan file terkait.
     private function storedPhotoPaths(array $photos): array
     {
         return array_values(array_filter(array_map(
@@ -430,6 +444,7 @@ class SuratKasusController extends Controller
         )));
     }
 
+    // Memastikan berita acara yang dirujuk dapat diakses pemohon.
     private function findVisibleInspection(Request $request, int $inspectionId, bool $lockForUpdate = false): BeritaAcaraSidak
     {
         $query = BeritaAcaraSidak::query()->whereKey($inspectionId);
@@ -443,11 +458,13 @@ class SuratKasusController extends Controller
         return $query->firstOrFail();
     }
 
+    // Memastikan pemohon memiliki peran petugas yang diizinkan.
     private function authorizeStaff(Request $request): void
     {
         abort_unless(in_array($request->user()->role, ['superadmin', 'petugas'], true), 403);
     }
 
+    // Membatasi query surat pada data yang boleh dilihat pengguna.
     private function visibleLettersQuery(Request $request): Builder
     {
         $this->authorizeStaff($request);
@@ -461,6 +478,7 @@ class SuratKasusController extends Controller
         return $query;
     }
 
+    // Menyusun nomor surat dari data surat yang telah disimpan.
     private function generatedNumber(SuratKasus $letter): string
     {
         $type = match ($letter->jenis_surat) {
@@ -480,6 +498,7 @@ class SuratKasusController extends Controller
         );
     }
 
+    // Menyusun data model dan relasi ke format response API.
     private function payload(SuratKasus $letter): array
     {
         return [

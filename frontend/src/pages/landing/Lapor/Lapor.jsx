@@ -8,13 +8,16 @@ import Step4 from './Step4.jsx';
 import Toast from '../../../components/common/Toast.jsx';
 import { createReport } from '../../../services/reportService.js';
 
+// Menghasilkan waktu saat ini sebagai nilai awal pelaporan.
 const getNow = () => {
   const now = new Date();
   now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
   return now.toISOString().slice(0, 16);
 };
 
+// Mengatur perpindahan tahap pelaporan dan mempertahankan data antar langkah.
 export default function Lapor() {
+    // Menyimpan langkah aktif beserta nilai formulir yang dibagikan antar tahap.
     const [step, setStep] = useState(1);
     const [description, setDescription] = useState('');
     const [category, setCategory] = useState('');
@@ -36,6 +39,7 @@ export default function Lapor() {
     });
     const fileInputRef = useRef(null);
 
+    // Memvalidasi pilihan berkas sebelum menambahkannya ke laporan.
     const selectFile = (file) => {
         if (!file) return;
 
@@ -55,6 +59,7 @@ export default function Lapor() {
         setSelectedFile(file);
     };
 
+    // Menghapus draf pelaporan dan data sementara yang terkait.
     const clearDraft = () => {
         document.getElementById('report-form')?.reset();
         setDescription('');
@@ -68,6 +73,7 @@ export default function Lapor() {
         setAgreedToRisk(false);
     };
 
+    // Memvalidasi formulir, mengirim data ke layanan, lalu menampilkan hasilnya.
     const handleSubmit = async (event) => {
         event.preventDefault();
 

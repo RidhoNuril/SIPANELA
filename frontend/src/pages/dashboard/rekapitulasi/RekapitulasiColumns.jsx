@@ -1,5 +1,6 @@
 import Icon from '../../../components/common/Icon';
 
+// Menyusun konfigurasi kolom dan aksi untuk tabel halaman ini.
 const columns = () => [
     {
         accessorKey: 'idTiket',

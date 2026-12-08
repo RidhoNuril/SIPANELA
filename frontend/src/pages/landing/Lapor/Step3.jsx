@@ -1,5 +1,6 @@
 import Icon from '../../../components/common/Icon';
 
+// Menampilkan ringkasan data laporan untuk diperiksa sebelum dikirim.
 export default function Step3({
     agreedToAccuracy,
     setAgreedToAccuracy,

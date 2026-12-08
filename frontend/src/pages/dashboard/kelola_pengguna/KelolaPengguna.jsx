@@ -8,9 +8,11 @@ import Toast from '../../../components/common/Toast.jsx';
 import Modal from '../../../components/common/Modal.jsx';
 import { deleteUser, getUsers } from '../../../services/userService.js';
 
+// Memuat akun pengguna dan menyediakan aksi pengelolaan melalui tabel.
 export default function KelolaPengguna() {
 	const location = useLocation();
 	const navigate = useNavigate();
+	// Menyimpan daftar pengguna, status pemuatan, dan pesan tindakan.
 	const [users, setUsers] = useState([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [errorMessage, setErrorMessage] = useState('');

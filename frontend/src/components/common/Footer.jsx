@@ -9,6 +9,7 @@ const navigationLinks = [
 ];
 const copyrightYear = new Date().getFullYear();
 
+// Menampilkan informasi penutup dan tautan pendukung pada halaman publik.
 export default function Footer() {
 	return (
 		<footer className="w-full bg-[#F1F6FA]">
