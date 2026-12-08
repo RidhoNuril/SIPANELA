@@ -50,7 +50,7 @@ function formatDateTime(value) {
 
 function getStageState(status, stageIndex) {
 	if (status === 'ditolak') {
-		return stageIndex === 0 ? 'complete' : 'current';
+		return stageIndex === 0 ? 'complete' : 'denied';
 	}
 
 	const currentIndex = STATUS_FLOW.findIndex((stage) => stage.key === status);
@@ -164,7 +164,7 @@ export default function Status() {
 			<div className="w-full space-y-5">
 				<header>
 					<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">Status Laporan</h2>
-					<p className="mt-1 text-xs text-slate-500">
+					<p className="mt-1 text-sm text-slate-600">
 						Status yang ditampilkan hanya untuk laporan terbaru milik akun Anda.
 					</p>
 				</header>
@@ -238,11 +238,12 @@ function ReportStatus({ report }) {
 								.reverse();
 							const isComplete = stageState === 'complete';
 							const isCurrent = stageState === 'current';
+							const isDenied = stageState === 'denied';
 							const markerClass = isComplete
 								? 'bg-emerald-600 text-white ring-4 ring-emerald-100'
 								: isCurrent
-									? 'bg-amber-600 text-white ring-4 ring-amber-100'
-									: 'bg-blue-100 text-slate-400 ring-4 ring-white';
+								? 'bg-amber-600 text-white ring-4 ring-amber-100'
+								: isDenied ? 'bg-rose-600 text-white ring-4 ring-rose-100' : 'bg-blue-100 text-slate-400 ring-4 ring-white';
 
 							return (
 								<li key={stage.key} className="relative flex gap-3 pb-5 last:pb-0 sm:gap-4">
@@ -250,7 +251,7 @@ function ReportStatus({ report }) {
 										<span className={`absolute bottom-0 left-2.75 top-6 w-px ${isComplete ? 'bg-emerald-500' : 'bg-blue-100'}`} aria-hidden="true" />
 									)}
 									<span className={`relative z-10 mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${markerClass}`}>
-										{isComplete ? <Icon name="check" size={15} /> : isCurrent ? <Icon name="clock" size={14} /> : <span className="h-2 w-2 rounded-full bg-slate-400/50" />}
+										{isComplete ? <Icon name="check" size={15} /> : isCurrent ? <Icon name="clock" size={14} /> : isDenied ? <Icon name="x" size={14} /> : <span className="h-2 w-2 rounded-full bg-slate-400/50" />}
 									</span>
 									<div className="min-w-0 flex-1">
 										<div className="flex flex-wrap items-center gap-2">
@@ -294,7 +295,7 @@ function ReportStatus({ report }) {
 											</time>
 										</div>
 										<p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-slate-600">
-											<span className="font-semibold text-slate-700">Catatan untuk Pelapor: </span>
+											<span className="font-semibold text-slate-700">Catatan: </span>
 											{entry.catatan_pelapor?.trim() || 'Belum ada catatan untuk pelapor.'}
 										</p>
 									</li>

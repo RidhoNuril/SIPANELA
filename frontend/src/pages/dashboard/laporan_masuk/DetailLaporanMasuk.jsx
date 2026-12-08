@@ -420,7 +420,7 @@ export default function DetailLaporanMasuk() {
 							<ReadOnlyField label="Petugas yang Ditugaskan" value={report.petugas} />
 						)}
 
-						{petugasReminderWhatsappUrl && (
+						{(petugasReminderWhatsappUrl && isSuperAdmin) && (
 							<a
 								href={petugasReminderWhatsappUrl}
 								target="_blank"
