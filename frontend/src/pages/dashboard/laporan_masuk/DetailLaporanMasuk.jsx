@@ -293,7 +293,10 @@ export default function DetailLaporanMasuk() {
 									/>
 
 									<div className="space-y-3">
-										<ReadOnlyField label="ID Tiket Aduan" value={report.idTiket} icon="lock-keyhole" trailing="Terkunci" />
+										<div className="grid gap-3 sm:grid-cols-2">
+											<ReadOnlyField label="ID Tiket Aduan" value={report.idTiket} icon="lock-keyhole" trailing="Terkunci" />
+											<ReadOnlyField label="Waktu Pelaporan Masuk" value={formatDateTime(report.waktu)} icon="clock" />
+										</div>
 										<div className="grid gap-3 sm:grid-cols-2">
 											<ReadOnlyField label="Pelapor" value={report.pelapor} />
 											<div>
@@ -330,7 +333,7 @@ export default function DetailLaporanMasuk() {
 
 										<div className="grid gap-3 sm:grid-cols-2">
 											<ReadOnlyField label="Kategori Dugaan Kasus" value={report.kategori} />
-											<ReadOnlyField label="Waktu Pelaporan Masuk" value={formatDateTime(report.waktu)} icon="clock" />
+											<ReadOnlyField label="Waktu Kejadian" value={formatDateTime(report.waktu_kejadian)} />
 										</div>
 
 										<ReadOnlyField label="Lokasi Kejadian (Area Kampus)" value={report.lokasi} icon="geo-alt" />
