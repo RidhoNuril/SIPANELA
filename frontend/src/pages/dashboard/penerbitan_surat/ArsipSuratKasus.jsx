@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react';
 import Icon from '../../../components/common/Icon.jsx';
 import Modal from '../../../components/common/Modal.jsx';
 import Toast from '../../../components/common/Toast.jsx';
-import { deleteCaseLetter, getCaseLetters } from '../../../services/caseLetterService.js';
+import { deleteCaseLetter, downloadCaseLetterDocx, getCaseLetters } from '../../../services/caseLetterService.js';
 import { getCaseLetterType } from './caseLetterConfig.js';
-import { printCaseLetter } from './caseLetterDocument.js';
 
 // Memformat tanggal untuk tampilan atau keluaran dokumen.
 function formatDate(value) {
@@ -21,6 +20,7 @@ export default function ArsipSuratKasus({ inspectionId, onEdit, onDeleted }) {
 	const [reloadKey, setReloadKey] = useState(0);
 	const [pendingDelete, setPendingDelete] = useState(null);
 	const [deletingId, setDeletingId] = useState(null);
+	const [downloadingId, setDownloadingId] = useState(null);
 	const [toast, setToast] = useState(null);
 
 	useEffect(() => {
@@ -76,14 +76,23 @@ export default function ArsipSuratKasus({ inspectionId, onEdit, onDeleted }) {
 		}
 	}
 
-	// Menangani interaksi cetak pada komponen.
-	function handlePrint(letter) {
-		if (!printCaseLetter(letter)) {
+	async function handleDownloadDocx(letter) {
+		setDownloadingId(letter.id_surat);
+		try {
+			await downloadCaseLetterDocx(letter.id_surat, letter.nomor_surat);
+			setToast({
+				type: 'success',
+				title: 'Dokumen Word diunduh',
+				message: 'Dokumen surat kasus berhasil diunduh.',
+			});
+		} catch (error) {
 			setToast({
 				type: 'error',
-				title: 'Dokumen tidak dapat dibuka',
-				message: 'Izinkan pop-up pada browser, lalu coba unduh kembali.',
+				title: 'Dokumen Word gagal diunduh',
+				message: error.response?.data?.message || 'Silakan coba kembali.',
 			});
+		} finally {
+			setDownloadingId(null);
 		}
 	}
 
@@ -202,14 +211,17 @@ export default function ArsipSuratKasus({ inspectionId, onEdit, onDeleted }) {
 												Hapus
 											</button>
 										</div>
-										<button
-											type="button"
-											onClick={() => handlePrint(letter)}
-											className="inline-flex items-center gap-2 rounded-lg bg-[#0B3C65] px-3 py-2 text-xs font-semibold text-white hover:bg-[#082F50]"
-										>
-											<Icon name="download" />
-											Unduh Surat
-										</button>
+										<div className="flex flex-wrap items-center gap-2">
+											<button
+												type="button"
+												disabled={downloadingId === letter.id_surat}
+												onClick={() => handleDownloadDocx(letter)}
+												className="inline-flex items-center gap-2 rounded-lg border border-[#0B3C65] px-3 py-2 text-xs font-semibold text-[#0B3C65] hover:bg-slate-50 disabled:opacity-50"
+											>
+												<Icon name="download" />
+												{downloadingId === letter.id_surat ? 'Menyiapkan Word...' : 'Download Word (.docx)'}
+											</button>
+										</div>
 									</div>
 								</div>
 							</article>

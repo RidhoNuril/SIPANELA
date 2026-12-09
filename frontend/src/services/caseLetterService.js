@@ -38,3 +38,37 @@ export function updateCaseLetter(id, letter, photoFiles = []) {
 export function deleteCaseLetter(id) {
 	return api.delete(`/case-letters/${encodeURIComponent(id)}`);
 }
+
+// Mengunduh dokumen Word yang dibuat backend untuk surat kasus terpilih.
+export async function downloadCaseLetterDocx(id, number) {
+	let response;
+	try {
+		response = await api.get(`/case-letters/${encodeURIComponent(id)}/docx`, {
+			responseType: 'blob',
+		});
+	} catch (error) {
+		if (typeof Blob !== 'undefined' && error.response?.data instanceof Blob) {
+			const body = await error.response.data.text();
+			try {
+				error.response.data = JSON.parse(body);
+			} catch {
+				error.response.data = { message: body };
+			}
+		}
+		throw error;
+	}
+	const filename = String(number || 'surat-kasus')
+		.replace(/[<>:"/\\|?*]/g, '-')
+		.split('')
+		.filter((character) => character.charCodeAt(0) >= 0x20)
+		.join('')
+		.replace(/[. ]+$/g, '') || 'surat-kasus';
+	const url = window.URL.createObjectURL(response.data);
+	const link = document.createElement('a');
+	link.href = url;
+	link.download = `${filename}.docx`;
+	document.body.appendChild(link);
+	link.click();
+	link.remove();
+	window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+}

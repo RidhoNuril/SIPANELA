@@ -11,6 +11,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use PhpOffice\PhpWord\IOFactory;
+use PhpOffice\PhpWord\PhpWord;
+use PhpOffice\PhpWord\Settings;
 use Tests\TestCase;
 
 class SuratKasusApiTest extends TestCase
@@ -76,6 +79,165 @@ class SuratKasusApiTest extends TestCase
             ->assertJsonPath('data.surat.id_berita_acara', $inspection->id_berita_acara)
             ->assertJsonPath('data.surat.idTiket', null)
             ->assertJsonPath('data.surat.berita_acara.lokasi', 'Gedung Utama');
+    }
+
+    public function test_bap_case_letter_can_be_downloaded_as_docx_with_evidence_photo(): void
+    {
+        Storage::fake('local');
+        $staff = User::factory()->create(['role' => 'superadmin']);
+        $report = $this->createReport($staff);
+        $inspection = $this->createInspection($report, $staff);
+        $photoPath = UploadedFile::fake()->image('evidence.jpg')->store('case-letter-evidence', 'local');
+        $inspectionPhotoPath = UploadedFile::fake()->image('inspection-evidence.jpg')->store('field-inspection-photos', 'local');
+        $inspection->update(['foto_hasil' => [$inspectionPhotoPath]]);
+        $letter = SuratKasus::query()->create([
+            'id_berita_acara' => $inspection->id_berita_acara,
+            'id_pembuat' => $staff->getKey(),
+            'jenis_surat' => 'surat_berita_acara_pemeriksaan',
+            'nomor_surat' => '0001/BAP/SATGAS-AN/2026',
+            'tanggal_surat' => '2026-12-04',
+            'data_surat' => $this->validData('surat_berita_acara_pemeriksaan'),
+            'foto_bukti' => [
+                ['id' => 'inspection-photo', 'source' => 'berita_acara', 'index' => 0],
+                ['id' => 'evidence-photo', 'source' => 'upload', 'path' => $photoPath],
+            ],
+        ]);
+        Storage::disk('local')->put('templates/surat_berita_acara_pemeriksaan.docx', $this->createDocxTemplate([
+            'nomor_surat',
+            'nama_mahasiswa',
+            'npm_prodi',
+            'kategori_temuan',
+            'waktu_tempat_kejadian',
+            'barang_bukti',
+            'keterangan_singkat',
+            'pernyataan',
+            'foto_bukti_1',
+            'foto_bukti_2',
+        ], ['BERITA ACARA PEMERIKSAAN (BAP) INTERNAL SATGAS']));
+
+        $response = $this->actingAs($staff, 'web')
+            ->get('/api/case-letters/'.$letter->id_surat.'/docx')
+            ->assertOk()
+            ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+        [$xml, $temporaryPath, $mediaFileCount] = $this->readDownloadedDocx($response);
+
+        $this->assertStringContainsString('BERITA ACARA PEMERIKSAAN (BAP) INTERNAL SATGAS', $xml);
+        $this->assertGreaterThanOrEqual(2, $mediaFileCount);
+
+        $this->cleanDownloadedDocx($response, $temporaryPath);
+        Storage::disk('local')->assertExists($photoPath);
+        Storage::disk('local')->assertExists($inspectionPhotoPath);
+    }
+
+    public function test_docx_export_returns_a_clear_error_when_template_is_missing(): void
+    {
+        Storage::fake('local');
+        $staff = User::factory()->create(['role' => 'superadmin']);
+        $inspection = $this->createInspection(null, $staff);
+        $letter = SuratKasus::query()->create([
+            'id_berita_acara' => $inspection->id_berita_acara,
+            'id_pembuat' => $staff->getKey(),
+            'jenis_surat' => 'surat_pernyataan_wajib_lapor',
+            'nomor_surat' => 'SPN/WL/2026/0001',
+            'tanggal_surat' => '2026-12-04',
+            'data_surat' => $this->validData('surat_pernyataan_wajib_lapor'),
+        ]);
+
+        $this->actingAs($staff, 'web')
+            ->getJson('/api/case-letters/'.$letter->id_surat.'/docx')
+            ->assertNotFound()
+            ->assertJsonFragment([
+                'message' => 'Template Word untuk jenis surat ini belum tersedia. Unggah template terlebih dahulu melalui menu Kelola Template Surat.',
+            ]);
+    }
+
+    public function test_wajib_lapor_case_letter_can_be_downloaded_as_docx(): void
+    {
+        $staff = User::factory()->create(['role' => 'superadmin']);
+        $inspection = $this->createInspection(null, $staff);
+        $letter = SuratKasus::query()->create([
+            'id_berita_acara' => $inspection->id_berita_acara,
+            'id_pembuat' => $staff->getKey(),
+            'jenis_surat' => 'surat_pernyataan_wajib_lapor',
+            'nomor_surat' => 'SPN/WL/2026/0001',
+            'tanggal_surat' => '2026-12-04',
+            'data_surat' => $this->validData('surat_pernyataan_wajib_lapor'),
+        ]);
+        Storage::disk('local')->put('templates/surat_pernyataan_wajib_lapor.docx', $this->createDocxTemplate([
+            'nomor_surat',
+            'hari_wajib_lapor',
+            'waktu_wajib_lapor',
+            'nama_mahasiswa',
+            'penandatangan',
+        ], [
+            'SURAT PERNYATAAN & KOMITMEN WAJIB LAPOR (KATEGORI RINGAN)',
+            'Saya yang bertanda tangan di bawah ini berjanji untuk:',
+            '2. Kegiatan Positif: Mengikuti program olahraga rutin di bawah pengawasan Satgas.',
+            '3. Bebas Narkoba: Bersedia dilakukan tes urine sewaktu-waktu tanpa pemberitahuan.',
+        ]));
+
+        $response = $this->actingAs($staff, 'web')
+            ->get('/api/case-letters/'.$letter->id_surat.'/docx')
+            ->assertOk();
+        [$xml, $temporaryPath] = $this->readDownloadedDocx($response);
+
+        $this->assertStringContainsString('SURAT PERNYATAAN &amp; KOMITMEN WAJIB LAPOR (KATEGORI RINGAN)', $xml);
+        $this->assertStringContainsString('Senin dan Kamis', $xml);
+        $this->assertStringContainsString('Kegiatan Positif', $xml);
+
+        $this->cleanDownloadedDocx($response, $temporaryPath);
+    }
+
+    public function test_general_case_letter_docx_includes_dynamic_fields_and_localized_date(): void
+    {
+        $staff = User::factory()->create(['role' => 'superadmin']);
+        $report = $this->createReport($staff);
+        $inspection = $this->createInspection($report, $staff);
+        $letter = SuratKasus::query()->create([
+            'id_berita_acara' => $inspection->id_berita_acara,
+            'id_pembuat' => $staff->getKey(),
+            'jenis_surat' => 'surat_panggilan_klarifikasi',
+            'nomor_surat' => '0001/SPK/SATGAS-AN/2026',
+            'tanggal_surat' => '2026-12-04',
+            'data_surat' => [
+                ...$this->validData('surat_panggilan_klarifikasi'),
+                'tanggal_agenda' => '2026-12-05',
+                'nomor_surat' => '0001/SPK/SATGAS-AN/2026',
+                'isi_surat' => "Isi <surat> & klarifikasi.\nBaris kedua.",
+            ],
+        ]);
+        Storage::disk('local')->put('templates/surat_panggilan_klarifikasi.docx', $this->createDocxTemplate([
+            'nomor_surat',
+            'tanggal_surat',
+            'id_tiket',
+            'lokasi_kasus',
+            'kategori_kasus',
+            'nama_mahasiswa',
+            'alasan_pemanggilan',
+            'tanggal_agenda',
+            'waktu_agenda',
+            'lokasi_agenda',
+            'isi_surat',
+            'jabatan_penandatangan',
+            'penandatangan',
+            'unknown_field',
+        ], ['SURAT PANGGILAN KLARIFIKASI', 'Lampung, ${tanggal_surat}']));
+
+        $response = $this->actingAs($staff, 'web')
+            ->get('/api/case-letters/'.$letter->id_surat.'/docx')
+            ->assertOk();
+        [$xml, $temporaryPath] = $this->readDownloadedDocx($response);
+
+        $this->assertStringContainsString('SURAT PANGGILAN KLARIFIKASI', $xml);
+        $this->assertStringContainsString('Lampung, 04 Desember 2026', $xml);
+        $this->assertStringContainsString('Ruang Konseling', $xml);
+        $this->assertStringContainsString('Isi &lt;surat&gt; &amp; klarifikasi.', $xml);
+        $this->assertStringContainsString('Baris kedua.', $xml);
+        $this->assertStringContainsString('<w:br/>', $xml);
+        $this->assertStringNotContainsString('${unknown_field}', $xml);
+        $this->assertStringContainsString('SPN-'.str_pad((string) $report->id_laporan, 6, '0', STR_PAD_LEFT), $xml);
+
+        $this->cleanDownloadedDocx($response, $temporaryPath);
     }
 
     public function test_petugas_can_only_create_letters_for_assigned_reports(): void
@@ -395,6 +557,10 @@ class SuratKasusApiTest extends TestCase
         $this->actingAs($reporter, 'web')
             ->getJson('/api/case-letters')
             ->assertForbidden();
+
+        $this->actingAs($reporter, 'web')
+            ->get('/api/case-letters/1/docx')
+            ->assertForbidden();
     }
 
     public function test_case_letter_type_fields_are_validated(): void
@@ -552,5 +718,73 @@ class SuratKasusApiTest extends TestCase
             ],
             default => [],
         };
+    }
+
+    private function readDownloadedDocx($response): array
+    {
+        $path = $response->baseResponse->getFile()->getPathname();
+        $archive = new \ZipArchive;
+        $this->assertSame(true, $archive->open($path));
+        $xml = $archive->getFromName('word/document.xml');
+        $styles = $archive->getFromName('word/styles.xml');
+        $archive->close();
+        $this->assertIsString($xml);
+        $this->assertIsString($styles);
+        $this->assertStringContainsString('Times New Roman', $styles);
+        $this->assertNotFalse(simplexml_load_string($xml));
+
+        return [$xml, $path, $this->countEmbeddedImages($path)];
+    }
+
+    private function cleanDownloadedDocx($response, string $path): void
+    {
+        ob_start();
+        $response->baseResponse->sendContent();
+        ob_end_clean();
+
+        $this->assertFileDoesNotExist($path);
+    }
+
+    private function createDocxTemplate(array $variables, array $fixedText = []): string
+    {
+        $document = new PhpWord;
+        $document->setDefaultFontName('Times New Roman');
+        $section = $document->addSection();
+        foreach ($fixedText as $text) {
+            $section->addText($text);
+        }
+        foreach ($variables as $variable) {
+            $section->addText('${'.$variable.'}');
+        }
+
+        $path = tempnam(sys_get_temp_dir(), 'case-letter-template-');
+        $this->assertNotFalse($path);
+        $previousOutputEscaping = Settings::isOutputEscapingEnabled();
+        Settings::setOutputEscapingEnabled(true);
+        try {
+            IOFactory::createWriter($document, 'Word2007')->save($path);
+        } finally {
+            Settings::setOutputEscapingEnabled($previousOutputEscaping);
+        }
+        $contents = file_get_contents($path);
+        unlink($path);
+        $this->assertIsString($contents);
+
+        return $contents;
+    }
+
+    private function countEmbeddedImages(string $path): int
+    {
+        $archive = new \ZipArchive;
+        $this->assertSame(true, $archive->open($path));
+        $count = 0;
+        for ($index = 0; $index < $archive->numFiles; $index++) {
+            if (str_starts_with($archive->getNameIndex($index), 'word/media/')) {
+                $count++;
+            }
+        }
+        $archive->close();
+
+        return $count;
     }
 }

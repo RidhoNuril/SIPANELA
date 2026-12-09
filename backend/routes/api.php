@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\ArtikelController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BeritaAcaraSidakController;
+use App\Http\Controllers\Api\CaseLetterTemplateController;
 use App\Http\Controllers\Api\KategoriArtikelController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\SuratKasusController;
@@ -54,6 +55,12 @@ Route::middleware(['auth:sanctum', ConditionalApiResponse::class])->group(functi
     Route::get('/case-letters/{letter}/photos/{photo}', [SuratKasusController::class, 'showPhoto'])
         ->whereNumber(['letter', 'photo'])
         ->name('case-letters.photos.show');
+    Route::get('/case-letter-templates', [CaseLetterTemplateController::class, 'index']);
+    Route::post('/case-letter-templates', [CaseLetterTemplateController::class, 'store']);
+    Route::put('/case-letter-templates/{jenisSurat}', [CaseLetterTemplateController::class, 'update']);
+    Route::get('/case-letter-templates/{jenisSurat}/download', [CaseLetterTemplateController::class, 'download']);
+    Route::delete('/case-letter-templates/{jenisSurat}', [CaseLetterTemplateController::class, 'destroy']);
+    Route::get('/case-letters/{letter}/docx', [SuratKasusController::class, 'downloadDocx'])->whereNumber('letter');
     Route::get('/case-letters/{letter}', [SuratKasusController::class, 'show'])->whereNumber('letter');
     Route::put('/case-letters/{letter}', [SuratKasusController::class, 'update'])->whereNumber('letter');
     Route::delete('/case-letters/{letter}', [SuratKasusController::class, 'destroy'])->whereNumber('letter');

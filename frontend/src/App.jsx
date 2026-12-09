@@ -18,6 +18,7 @@ const FormPengguna = lazy(() => import('./pages/dashboard/kelola_pengguna/FormPe
 const KelolaArtikel = lazy(() => import('./pages/dashboard/kelola_artikel/KelolaArtikel.jsx'));
 const FormKategori = lazy(() => import('./pages/dashboard/kelola_kategori/FormKategori.jsx'));
 const FormArtikel = lazy(() => import('./pages/dashboard/kelola_artikel/FormArtikel.jsx'));
+const KelolaTemplateSurat = lazy(() => import('./pages/dashboard/kelola_template_surat/KelolaTemplateSurat.jsx'));
 const Rekapitulasi = lazy(() => import('./pages/dashboard/rekapitulasi/Rekapitulasi.jsx'));
 const Profil = lazy(() => import('./pages/dashboard/Profil.jsx'));
 const Status = lazy(() => import('./pages/dashboard/Status.jsx'));
@@ -94,6 +95,7 @@ export default function App() {
                         <Route path="/dashboard/sidak-lapangan" element={protect(<SidakLapangan />, ADMIN_AND_STAFF)} />
                         <Route path="/dashboard/sidak-lapangan/tambah" element={protect(<FormSidakLapangan />, ADMIN_AND_STAFF)} />
                         <Route path="/dashboard/sidak-lapangan/:id/edit" element={protect(<FormSidakLapangan mode="edit" />, ADMIN_AND_STAFF)} />
+                        <Route path="/dashboard/template-surat" element={protectLazy(<KelolaTemplateSurat />, SUPERADMIN)} />
                         <Route path="/dashboard/rekapitulasi" element={protect(<Rekapitulasi />, ADMIN_AND_STAFF)} />
                         <Route path="/dashboard/kategori" element={protect(<KelolaKategori />, SUPERADMIN)} />
                         <Route path="/dashboard/kategori/tambah" element={protect(<FormKategori />, SUPERADMIN)} />

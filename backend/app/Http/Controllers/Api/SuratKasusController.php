@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\BeritaAcaraSidak;
 use App\Models\SuratKasus;
+use App\Services\SuratKasusDocxService;
 use App\Support\ApiResponse;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -15,6 +16,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
@@ -32,10 +34,10 @@ class SuratKasusController extends Controller
     ];
 
     private const REQUIRED_FIELDS = [
-        'surat_peringatan' => ['nomor_surat', 'pihak_terkait', 'tingkat_peringatan', 'tindakan_perbaikan', 'isi_surat', 'penandatangan'],
-        'surat_panggilan_klarifikasi' => ['nomor_surat', 'pihak_terkait', 'alasan_pemanggilan', 'tanggal_agenda', 'waktu_agenda', 'lokasi_agenda', 'isi_surat', 'penandatangan'],
-        'surat_rujukan_konseling_rehab' => ['nomor_surat', 'pihak_terkait', 'tujuan_rujukan', 'alamat_rujukan', 'catatan_rujukan', 'isi_surat', 'penandatangan'],
-        'surat_pemanggilan' => ['nomor_surat', 'pihak_terkait', 'alasan_pemanggilan', 'tanggal_agenda', 'waktu_agenda', 'lokasi_agenda', 'isi_surat', 'penandatangan'],
+        'surat_peringatan' => ['nomor_surat', 'nama_mahasiswa', 'tingkat_peringatan', 'tindakan_perbaikan', 'penandatangan'],
+        'surat_panggilan_klarifikasi' => ['nomor_surat', 'nama_mahasiswa', 'alasan_pemanggilan', 'tanggal_agenda', 'waktu_agenda', 'lokasi_agenda', 'penandatangan'],
+        'surat_rujukan_konseling_rehab' => ['nomor_surat', 'nama_mahasiswa', 'tujuan_rujukan', 'alamat_rujukan', 'catatan_rujukan', 'penandatangan'],
+        'surat_pemanggilan' => ['nomor_surat', 'nama_mahasiswa', 'alasan_pemanggilan', 'tanggal_agenda', 'waktu_agenda', 'lokasi_agenda', 'penandatangan'],
         'surat_berita_acara_pemeriksaan' => ['nomor_surat', 'nama_mahasiswa', 'npm_prodi', 'kategori_temuan', 'waktu_tempat_kejadian', 'keterangan_singkat', 'pernyataan', 'penandatangan'],
         'surat_pernyataan_wajib_lapor' => ['nomor_surat', 'nama_mahasiswa', 'npm_prodi', 'hari_wajib_lapor', 'waktu_wajib_lapor', 'penandatangan'],
     ];
@@ -100,6 +102,20 @@ class SuratKasusController extends Controller
             'Content-Type' => Storage::disk('local')->mimeType($path) ?: 'application/octet-stream',
             'X-Content-Type-Options' => 'nosniff',
         ]);
+    }
+
+    // Mengunduh dokumen Word setelah memastikan surat dapat diakses pemohon.
+    public function downloadDocx(Request $request, int $letter, SuratKasusDocxService $docx): BinaryFileResponse
+    {
+        $letter = $this->visibleLettersQuery($request)
+            ->with([
+                'beritaAcara:id_berita_acara,id_laporan,id_pembuat,lokasi_sidak,foto_hasil',
+                'beritaAcara.laporan:id_laporan,id_jenis,nama_tempat,detail_tempat',
+                'beritaAcara.laporan.jenis:id_jenis,nama_jenis',
+            ])
+            ->findOrFail($letter);
+
+        return $docx->download($letter);
     }
 
     // Memvalidasi input, menyimpan data baru, lalu mengembalikan hasil melalui response API.
