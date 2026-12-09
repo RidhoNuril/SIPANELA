@@ -24,7 +24,7 @@ class SuratKasusDocxService
         abort_unless(
             $disk->exists($relativePath),
             404,
-            'Template Word untuk jenis surat ini belum tersedia. Unggah template terlebih dahulu melalui menu Kelola Template Surat.',
+            'Template Word untuk jenis surat ini belum tersedia.',
         );
 
         $processor = new TemplateProcessor($disk->path($relativePath));
@@ -92,8 +92,6 @@ class SuratKasusDocxService
             ? trim($report->nama_tempat.' '.$report->detail_tempat)
             : '';
         $values['kategori_kasus'] = $report?->jenis?->nama_jenis ?? '';
-        $values['jabatan_penandatangan'] = $values['jabatan_penandatangan'] ?? '';
-        $values['isi_surat'] = $values['isi_surat'] ?? '';
 
         return $values;
     }

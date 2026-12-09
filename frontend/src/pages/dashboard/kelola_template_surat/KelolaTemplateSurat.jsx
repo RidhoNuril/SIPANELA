@@ -18,8 +18,6 @@ const BASE_VARIABLES = [
 	'id_tiket',
 	'lokasi_kasus',
 	'kategori_kasus',
-	'jabatan_penandatangan',
-	'isi_surat',
 ];
 
 function getTemplateVariables(type) {
@@ -281,17 +279,17 @@ export default function KelolaTemplateSurat() {
 									)}
 								</div>
 								<details className="mt-4 border-t border-slate-100 pt-3">
-									<summary className="cursor-pointer text-xs font-semibold text-[#0B3C65]">
+									<summary className="cursor-pointer text-sm font-semibold text-[#0B3C65]">
 										Panduan placeholder variabel
 									</summary>
-									<p className="mt-2 text-xs leading-5 text-slate-500">
+									<p className="mt-2 text-xs leading-5 text-slate-600">
 										Gunakan placeholder persis seperti di bawah ini pada dokumen Word:
 									</p>
 									<div className="mt-2 flex flex-wrap gap-1.5">
 										{variables.map((variable) => (
 											<code
 												key={variable}
-												className="rounded bg-slate-100 px-2 py-1 text-[11px] text-slate-700"
+												className="rounded bg-slate-100 px-2 py-1 text-[11px] text-black"
 											>
 												{'${'}{variable}{'}'}
 											</code>

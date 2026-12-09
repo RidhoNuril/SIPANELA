@@ -155,7 +155,7 @@ class CaseLetterTemplateController extends Controller
 
     private function authorizeSuperadmin(Request $request): void
     {
-        abort_unless(in_array($request->user()->role, ['superadmin', 'petugas'], true), 403);
+        abort_unless($request->user()?->role === 'superadmin', 403, 'Akses hanya untuk superadmin.');
     }
 
     private function assertKnownType(string $type): void

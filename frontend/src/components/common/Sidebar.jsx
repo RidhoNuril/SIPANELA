@@ -10,7 +10,7 @@ const menuItems = [
 			{ to: '/dashboard', label: 'Dashboard', icon: 'grid-3x3-gap-fill', roles: ['superadmin', 'petugas', 'pelapor'] },
 			{ to: '/dashboard/laporan', label: 'Laporan Masuk', icon: 'file-earmark-text', roles: ['superadmin', 'petugas'] },
 			{ to: '/dashboard/sidak-lapangan', label: 'Berita Acara Sidak', icon: 'file-pen', roles: ['superadmin', 'petugas'] },
-			{ to: '/dashboard/template-surat', label: 'Kelola Template Surat', icon: 'file-check', roles: ['superadmin', 'petugas'] },
+			{ to: '/dashboard/template-surat', label: 'Kelola Template Surat', icon: 'file-check', roles: ['superadmin'] },
 			{ to: '/dashboard/rekapitulasi', label: 'Rekapitulasi', icon: 'bar-chart-line-fill', roles: ['superadmin', 'petugas'] },
 			{ to: '/dashboard/status', label: 'Status Laporan', icon: 'clock', roles: ['pelapor'] },
 			{ to: '/dashboard/survey', label: 'Survey Kepuasan', icon: 'square-check', roles: ['superadmin', 'petugas', 'pelapor'] },
