@@ -26,7 +26,7 @@ export default function ReportTrendChart({ activeTab, data, chartPeak, chartGrid
 
 			<div className="relative pt-6 pb-2">
 				<div className="absolute inset-x-0 top-6 bottom-10 flex flex-col justify-between pointer-events-none">
-					{chartGridLines.slice(0, 2).map((value, idx) => (
+					{chartGridLines.slice(0, 3).map((value, idx) => (
 						<div key={idx} className="border-b border-dashed border-gray-100 w-full relative">
 							<span className="absolute -top-3 right-0 text-[10px] text-gray-300 font-semibold">{value}</span>
 						</div>
