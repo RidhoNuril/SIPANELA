@@ -1,3 +1,6 @@
+import Icon from '../../../components/common/Icon';
+
+// Mengumpulkan informasi kejadian dan data pelapor pada tahap kedua.
 export default function Step2({
     zone,
     setZone,
@@ -10,7 +13,7 @@ export default function Step2({
             <div className="h-1.5 bg-[#1CA1C7]" />
             <div className="p-6 sm:p-8">
                 <header>
-                    <h1 className="text-lg font-bold leading-tight text-[#17243A] sm:text-2xl">Tentukan Titik &amp; Patokan Lokasi Kejadian</h1>
+                    <h1 className="text-lg font-bold leading-tight text-[#17243A] sm:text-2xl">Tentukan Lokasi Kejadian</h1>
                     <p className="mt-1 text-sm leading-relaxed text-[#52657C]">
                         Pilih area lingkungan kampus Politeknik Negeri Lampung (POLINELA) tempat terjadinya insiden untuk memudahkan verifikasi satgas.
                     </p>
@@ -57,11 +60,12 @@ export default function Step2({
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#EDF1F5] pt-4">
-                    <button type="button" onClick={onPrevious} className="rounded-lg border border-[#DCE5EE] bg-white px-4 py-2 text-sm font-medium text-[#263D58] transition-colors hover:bg-[#F7F9FB]">
-                        ← Sebelumnya: Detail Kejadian
+                    <button type="button" onClick={onPrevious} className="inline-flex items-center gap-2 rounded-lg border border-[#DCE5EE] bg-white px-4 py-2 text-sm font-medium text-[#263D58] transition-colors hover:bg-[#F7F9FB]">
+                        <Icon name="arrow-left-outline" className="h-4 w-4" />
+                        Sebelumnya: Detail Kejadian
                     </button>
                     <button type="submit" disabled={!zone || specificLocation.trim().length < 10} className="inline-flex items-center gap-2 rounded-lg bg-[#0B3C65] px-4 py-2 text-sm font-medium text-white shadow-[0_2px_4px_rgba(11,60,101,0.22)] transition-colors hover:bg-[#082F50] disabled:cursor-not-allowed disabled:opacity-50">
-                        Selanjutnya: Konfirmasi &amp; Kirim →
+                        Selanjutnya: Konfirmasi <Icon name="arrow-right-long" className="h-4 w-4" />
                     </button>
                 </div>
             </div>

@@ -56,3 +56,15 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Berita Acara Sidak
+
+The authenticated `GET`, `POST`, `PUT`, and `DELETE /api/field-inspections` endpoints manage field inspection records. Only superadmins and staff can use them; staff can access records they created and may link only reports assigned to them. Set `id_laporan` to a report ID to associate a record, or omit it for a standalone inspection.
+
+Records include the inspection date, time, location, team members, encountered party and contact, findings, evidence, witnesses, violation level (`ringan`, `sedang`, or `berat`), and up to five JPG, PNG, WEBP, HEIC, or HEIF photos (10 MB each). HEIC/HEIF uploads are converted to JPEG before storage. This conversion requires the PHP Imagick extension and an ImageMagick build with the libheif delegate enabled. The API checks for both at runtime and returns a validation error explaining what is missing if they are unavailable; other supported formats continue to work.
+
+List fields are arrays; photo uploads use the `foto_hasil[]` multipart field. On updates, `foto_hasil_hapus` is an array of existing photo indexes to remove; the server validates each index, preserves the remaining photos, and limits the final total to five. Photos are kept on Laravel's private `local` disk and served only through the authenticated `/api/field-inspections/{inspection}/photos/{photo}` endpoint.
+
+To verify a backend runtime has the required HEIC support, run `php -m` and confirm `imagick` is listed, then run `php -r "var_export(Imagick::queryFormats('HEIC'));"` and confirm the result is not empty. Install an Imagick build matching the PHP version, thread-safety mode, architecture, and compiler in use; install ImageMagick with its libheif delegate; then restart the PHP web server. The PHP runtime serving web requests must have the same extension and delegate support as the CLI runtime used for these checks.
+
+Apply the database migration with `php artisan migrate`.

@@ -8,9 +8,11 @@ import Toast from '../../../components/common/Toast.jsx';
 import Modal from '../../../components/common/Modal.jsx';
 import { deleteCategory, getCategories } from '../../../services/categoryService.js';
 
+// Memuat kategori dan menyediakan aksi pengelolaan melalui tabel.
 export default function KelolaKategori() {
 	const location = useLocation();
 	const navigate = useNavigate();
+	// Menyimpan daftar kategori, status pemuatan, dan pesan hasil tindakan.
 	const [categories, setCategories] = useState([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [errorMessage, setErrorMessage] = useState('');
@@ -83,6 +85,7 @@ export default function KelolaKategori() {
 
 	const columns = useMemo(() => KelolaKategoriColumns(requestDelete), [requestDelete]);
 
+	// Memuat ulang kategori setelah permintaan sebelumnya gagal.
 	function retryLoadCategories() {
 		setReloadKey((key) => key + 1);
 	}
@@ -93,7 +96,7 @@ export default function KelolaKategori() {
 			<div className="flex flex-wrap items-center justify-between mb-6">
 				<div className="mb-6 lg:mb-0">
 					<h2 className="text-2xl font-bold text-[#0B3C65] tracking-tight">Kelola Kategori</h2>
-					<p className="text-sm text-gray-500 mt-1">Pengelolaan kategori kasus di lingkungan kampus.</p>
+					<p className="text-sm text-slate-600 mt-1">Pengelolaan kategori kasus di lingkungan kampus.</p>
 				</div>
 					<Link to="/dashboard/kategori/tambah" className="flex items-center px-4 py-3 bg-[#0B3C65] text-white rounded-xl text-sm font-medium hover:bg-[#0A2E4D] transition-colors">
 						<Icon name="plus-lg" className="me-2" /> Tambah Kategori Baru
@@ -108,7 +111,8 @@ export default function KelolaKategori() {
 					</button>
 				</div>
 			) : isLoading ? (
-				<p className="rounded-xl bg-white p-5 text-sm text-slate-600" role="status">
+				<p className="rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status">
+					<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
 					Memuat kategori...
 				</p>
 			) : (

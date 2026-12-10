@@ -14,10 +14,12 @@ const EMPTY_USER = {
 	password: '',
 };
 
+// Menyediakan formulir untuk membuat akun atau menyunting data pengguna.
 export default function FormPengguna({ mode = 'create' }) {
 	const { id } = useParams();
 	const navigate = useNavigate();
 	const isEditing = mode === 'edit';
+	// Menyimpan nilai formulir pengguna dan status pemuatan data awal.
 	const [form, setForm] = useState(EMPTY_USER);
 	const [isLoading, setIsLoading] = useState(isEditing);
 	const [loadError, setLoadError] = useState('');
@@ -57,12 +59,14 @@ export default function FormPengguna({ mode = 'create' }) {
 		};
 	}, [id, isEditing, reloadKey]);
 
+	// Memperbarui bidang sesuai masukan terbaru.
 	function updateField(event) {
 		const { name, value } = event.target;
 		setForm((current) => ({ ...current, [name]: value }));
 		setFieldErrors((current) => ({ ...current, [name]: undefined }));
 	}
 
+	// Memvalidasi formulir, mengirim data ke layanan, lalu menampilkan hasilnya.
 	async function handleSubmit(event) {
 		event.preventDefault();
 		setFieldErrors({});
@@ -113,7 +117,10 @@ export default function FormPengguna({ mode = 'create' }) {
 	if (isLoading) {
 		return (
 			<DashboardLayout>
-				<p className="rounded-xl bg-white p-5 text-sm text-slate-600" role="status">Memuat pengguna...</p>
+				<p className="rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status">
+					<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
+					Memuat pengguna...
+				</p>
 			</DashboardLayout>
 		);
 	}
@@ -142,7 +149,7 @@ export default function FormPengguna({ mode = 'create' }) {
 						<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">
 							{isEditing ? 'Edit Pengguna' : 'Tambah Pengguna'}
 						</h2>
-						<p className="mt-1 text-sm text-gray-500">
+						<p className="mt-1 text-sm text-slate-600">
 							{isEditing ? 'Perbarui data akun pengguna.' : 'Buat akun pengguna baru untuk sistem.'}
 						</p>
 					</div>

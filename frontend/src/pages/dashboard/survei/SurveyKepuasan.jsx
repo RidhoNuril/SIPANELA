@@ -5,8 +5,10 @@ import { useAuth } from '../../../contexts/authContext.js';
 import { getSatisfactionSurveys } from '../../../services/surveyService.js';
 import SurveyKepuasanColumns from './SurveyKepuasanColumns';
 
+// Memuat survei kepuasan dan mengarahkan petugas ke detail hasilnya.
 export default function SurveyKepuasan() {
 	const { user } = useAuth();
+	// Menyimpan daftar survei dan status pemuatan dari API.
 	const [surveys, setSurveys] = useState([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [errorMessage, setErrorMessage] = useState('');
@@ -34,6 +36,7 @@ export default function SurveyKepuasan() {
 		};
 	}, [reloadKey]);
 
+	// Memuat ulang daftar survei setelah permintaan sebelumnya gagal.
 	function retryLoadSurveys() {
 		setIsLoading(true);
 		setErrorMessage('');
@@ -47,7 +50,7 @@ export default function SurveyKepuasan() {
 					<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">
 						Survei Kepuasan Pelaporan
 					</h2>
-					<p className="mt-1 text-xs text-[#8292a5]">
+					<p className="mt-1 text-sm text-slate-600">
 						{user?.role === 'pelapor'
 							? 'Isi survei untuk laporan Anda yang telah selesai atau lihat jawaban yang sudah dikirim.'
 							: 'Lihat survei yang telah dikirim untuk laporan yang menjadi cakupan Anda.'}
@@ -62,7 +65,8 @@ export default function SurveyKepuasan() {
 						</button>
 					</div>
 				) : isLoading ? (
-					<p className="rounded-xl bg-white p-5 text-sm text-slate-600" role="status">
+					<p className="rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status">
+						<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
 						Memuat survei...
 					</p>
 				) : (

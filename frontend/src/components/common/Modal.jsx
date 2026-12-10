@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import Icon from './Icon.jsx';
 
+// Menampilkan dialog dan meneruskan aksi penutupan ke lapisan luar.
 export default function Modal({
 	isOpen,
 	title,

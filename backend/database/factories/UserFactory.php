@@ -12,12 +12,12 @@ use Illuminate\Support\Facades\Hash;
 class UserFactory extends Factory
 {
     /**
-     * The current password being used by the factory.
+     * Menyimpan hash kata sandi yang dipakai ulang selama proses factory.
      */
     protected static ?string $password;
 
     /**
-     * Define the model's default state.
+     * Menyusun atribut acak untuk akun pengguna pada data uji.
      *
      * @return array<string, mixed>
      */
@@ -35,6 +35,6 @@ class UserFactory extends Factory
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * Menghasilkan akun dengan email yang belum diverifikasi.
      */
 }

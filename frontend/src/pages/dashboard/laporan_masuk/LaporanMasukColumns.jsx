@@ -9,13 +9,14 @@ const statusLabels = {
 };
 
 const statusClasses = {
-	menunggu: 'bg-gray-100 text-gray-700',
-	diverifikasi: 'bg-sky-100 text-sky-700',
-	investigasi: 'bg-amber-100 text-amber-700',
-	selesai: 'bg-emerald-100 text-emerald-700',
-	ditolak: 'bg-rose-100 text-rose-700',
+	menunggu: 'bg-slate-100 text-slate-800',
+	diverifikasi: 'bg-sky-100 text-sky-900',
+	investigasi: 'bg-amber-100 text-amber-900',
+	selesai: 'bg-emerald-100 text-emerald-900',
+	ditolak: 'bg-rose-100 text-rose-900',
 };
 
+// Menyusun konfigurasi kolom dan aksi untuk tabel halaman ini.
 const columns = (onOpen) => [
 	{
 		accessorKey: 'idTiket',
@@ -69,7 +70,7 @@ const columns = (onOpen) => [
 				<button
 					type="button"
 					onClick={() => onOpen(info.row.original)}
-					className="px-5 py-1.5 bg-[#0B3C65] hover:bg-blue-900 text-white font-medium text-xs rounded-xl shadow-xs transition-colors"
+					className="px-5 py-1.5 bg-[#0B3C65] hover:bg-blue-900 text-white font-medium text-xs rounded-xl shadow-xs transition-colors min-w-max"
 				>
 					Buka Laporan
 				</button>

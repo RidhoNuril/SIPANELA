@@ -56,7 +56,10 @@ import {
 	UsersRound,
 	X,
 	LogOut,
-	SquareCheckBig
+	SquareCheckBig,
+	FilePen,
+	PanelLeftOpen,
+	PanelLeftClose
 } from 'lucide-react';
 
 const iconComponents = {
@@ -66,6 +69,7 @@ const iconComponents = {
 	'clipboard-list': ClipboardList,
 	'clock-3': Clock3,
 	'file-text': FileText,
+	'file-pen': FilePen,
 	'graduation-cap': GraduationCap,
 	'heart-pulse': HeartPulse,
 	image: Image,
@@ -129,9 +133,12 @@ const iconComponents = {
 	'circle-info-outline': Info,
 	'verified-badge': BadgeCheck,
 	'bell-outline': Bell,
-	'log-out': LogOut
+	'log-out': LogOut,
+	'panel-left-open': PanelLeftOpen,
+	'panel-left-close': PanelLeftClose
 };
 
+// Memilih ikon berdasarkan nama dan meneruskan atribut tampilannya.
 export default function Icon({ name, ...props }) {
 	const LucideIcon = iconComponents[name];
 

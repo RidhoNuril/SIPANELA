@@ -8,6 +8,7 @@ const Toast = ({
     onClose,
     duration = 3000,
 }) => {
+    // Mengendalikan kemunculan toast setelah pesan diterima.
     const [isVisible, setIsVisible] = useState(false);
 
     const handleClose = useCallback(() => {

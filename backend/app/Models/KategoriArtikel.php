@@ -15,6 +15,7 @@ class KategoriArtikel extends Model
 
     protected $fillable = ['nama_kategori'];
 
+    // Mendefinisikan relasi kategori dengan seluruh artikel yang menggunakannya.
     public function artikel(): HasMany
     {
         return $this->hasMany(Artikel::class, 'id_category', 'id_category');

@@ -1,6 +1,7 @@
 import Icon from '../../../components/common/Icon';
 
-const columns = ({ onViewBeritaAcara }) => [
+// Menyusun konfigurasi kolom dan aksi untuk tabel halaman ini.
+const columns = () => [
     {
         accessorKey: 'idTiket',
         header: 'ID TIKET',
@@ -72,44 +73,22 @@ const columns = ({ onViewBeritaAcara }) => [
         cell: ({ row }) => {
             const status = row.original.status || '-';
             const statusStyle = {
-                selesai: 'bg-emerald-50 text-emerald-600 ring-emerald-200',
-                investigasi: 'bg-amber-50 text-amber-700 ring-amber-200',
-                diverifikasi: 'bg-sky-50 text-sky-600 ring-sky-200',
-                verifikasi: 'bg-sky-50 text-sky-600 ring-sky-200',
-                menunggu: 'bg-slate-100 text-slate-500 ring-slate-200',
-                ditolak: 'bg-rose-50 text-rose-600 ring-rose-200',
+                menunggu: 'bg-slate-100 text-slate-800',
+                diverifikasi: 'bg-sky-100 text-sky-900',
+                investigasi: 'bg-amber-100 text-amber-900',
+                selesai: 'bg-emerald-100 text-emerald-900',
+                ditolak: 'bg-rose-100 text-rose-900',
             }[status];
             const label = status === '-' ? '-' : status.charAt(0).toUpperCase() + status.slice(1);
 
             return (
-                <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 font-semibold text-[12px] ring-1 ring-inset ${statusStyle || 'bg-slate-100 text-slate-600 ring-slate-200'}`}>
+                <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 font-semibold text-[12px] ${statusStyle}`}>
                     <span className="mr-1.5 mt-1 h-1.5 w-1.5 rounded-full bg-current" />
                     {label}
                 </span>
             );
         },
-    },
-    {
-        id: 'beritaAcara',
-        header: 'BERITA ACARA',
-        enableGlobalFilter: false,
-        cell: ({ row }) => {
-            const report = row.original;
-            const isComplete = report.status?.toLowerCase() === 'selesai';
-
-            return (
-                <button
-                    type="button"
-                    onClick={() => onViewBeritaAcara(report)}
-                    disabled={!isComplete}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#0B3C65] px-3 py-2 text-xs font-semibold text-[#0B3C65] hover:bg-slate-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-400 disabled:hover:bg-white"
-                    aria-label={`Lihat Berita Acara ${report.idTiket}`}
-                >
-                    <Icon name="file-text" /> Lihat Berita Acara
-                </button>
-            );
-        },
-    },
+    }
 ];
 
 export default columns;

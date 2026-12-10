@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import Icon from '../../../components/common/Icon';
 
+// Menyusun konfigurasi kolom dan aksi untuk tabel halaman ini.
 const columns = (onDelete) => [
 	{
 		accessorKey: 'id_users',

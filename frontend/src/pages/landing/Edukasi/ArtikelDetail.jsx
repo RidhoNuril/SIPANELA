@@ -6,6 +6,7 @@ import Navbar from '../../../components/common/Navbar.jsx';
 import Icon from '../../../components/common/Icon.jsx';
 import { getEducationArticle } from '../../../services/berandaService.js';
 
+// Memformat artikel tanggal sebelum ditampilkan.
 function formatArticleDate(date) {
     if (!date) return '';
     const timestamp = Date.parse(date);
@@ -18,8 +19,10 @@ function formatArticleDate(date) {
     }).format(timestamp);
 }
 
+// Memuat artikel berdasarkan rute dan menampilkan isi lengkapnya.
 export default function ArtikelDetail() {
     const { id } = useParams();
+    // Menyimpan artikel terpilih dan status pemuatan detailnya.
     const [article, setArticle] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
@@ -53,20 +56,21 @@ export default function ArtikelDetail() {
 
     return (
         <div className="flex min-h-screen flex-col bg-[#F1F6FA] text-[#102B49]">
-            <Navbar activePage="Edukasi" />
+            <Navbar activePage="Artikel" />
 
             <main className="w-full flex-1 px-6 pb-12 pt-7 sm:px-8 sm:pt-9">
                 <article className="mx-auto max-w-3xl">
                     <Link
-                        to="/edukasi"
+                        to="/artikel"
                         className="inline-flex items-center gap-2 text-xs font-medium text-[#42566C] transition-colors hover:text-[#0878B8]"
                     >
                         <Icon name="chevron-left" className="h-3 w-3" />
-                        Kembali ke Beranda Edukasi
+                        Kembali ke Beranda Artikel
                     </Link>
 
                     {isLoading ? (
-                        <p role="status" className="mt-7 rounded-xl bg-white p-5 text-sm text-slate-600">
+                        <p role="status" className="mt-7 rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2">
+					        <span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
                             Memuat artikel...
                         </p>
                     ) : loadError ? (
@@ -102,6 +106,7 @@ export default function ArtikelDetail() {
                                 src={article.image}
                                 alt={article.imageAlt}
                                 crossOrigin="use-credentials"
+                                fetchPriority="high"
                                 className="mt-4 aspect-16/10 w-full rounded-lg object-cover shadow-sm"
                             />
 

@@ -14,9 +14,11 @@ const QUESTIONS = [
 	'Bagaimana penilaian Anda terhadap kecepatan dan kejelasan proses penanganan laporan kasus narkoba melalui SIPANELA?',
 ];
 
+// Menampilkan jawaban dan skor survei kepuasan untuk laporan terpilih.
 export default function DetailSurveyKepuasan() {
 	const { ticketId } = useParams();
 	const navigate = useNavigate();
+	// Menyimpan jawaban survei, skor tiap aspek, dan status pengiriman.
 	const [surveyData, setSurveyData] = useState(null);
 	const [ratings, setRatings] = useState([null, null, null]);
 	const [loadedTicketId, setLoadedTicketId] = useState(null);
@@ -55,6 +57,7 @@ export default function DetailSurveyKepuasan() {
 		};
 	}, [ticketId]);
 
+	// Memperbarui rating sesuai masukan terbaru.
 	const updateRating = (questionIndex, rating) => {
 		setRatings((currentRatings) =>
 			currentRatings.map((currentRating, index) =>
@@ -65,6 +68,7 @@ export default function DetailSurveyKepuasan() {
 		setToast(null);
 	};
 
+	// Memvalidasi formulir, mengirim data ke layanan, lalu menampilkan hasilnya.
 	const handleSubmit = async (event) => {
 		event.preventDefault();
 
@@ -119,12 +123,13 @@ export default function DetailSurveyKepuasan() {
 					<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">
 						Survei Kepuasan Pelaporan
 					</h2>
-					<p className="mt-1 text-sm text-[#8292a5]">Berikan penilaian Anda terhadap layanan pelaporan dan penanganan Satgas Anti Narkoba POLINELA.
+					<p className="mt-1 text-sm text-slate-600">Berikan penilaian Anda terhadap layanan pelaporan dan penanganan Satgas Anti Narkoba POLINELA.
 					</p>
 				</div>
 
 				{isLoading ? (
-					<p className="rounded-xl bg-white p-5 text-sm text-slate-600" role="status">
+					<p className="rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status">
+						<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
 						Memuat detail survei...
 					</p>
 				) : !surveyData ? (
@@ -147,7 +152,7 @@ export default function DetailSurveyKepuasan() {
 						type="text"
 						value={surveyData.report.idTiket}
 						readOnly
-						className="w-full rounded-lg bg-[#edf4ff] px-3 py-2 text-xs font-semibold text-[#91a2ba] outline-none"
+						className="w-full rounded-lg bg-[#edf4ff] px-3 py-2 text-xs font-semibold text-slate-600 outline-none"
 					/>
 
 					{surveyData.survey && (

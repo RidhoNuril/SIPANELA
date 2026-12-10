@@ -4,7 +4,9 @@ import Icon from '../../components/common/Icon';
 import Toast from '../../components/common/Toast';
 import { changePassword } from '../../services/authService.js';
 
+// Mengelola validasi dan pengiriman perubahan kata sandi pengguna.
 export default function UbahPassword() {
+	// Menyimpan kata sandi saat ini, kata sandi baru, dan konfirmasinya.
 	const [values, setValues] = useState({
 		currentPassword: '',
 		newPassword: '',
@@ -18,19 +20,23 @@ export default function UbahPassword() {
 	const [toast, setToast] = useState(null);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
+	// Menyiapkan pesan toast untuk hasil tindakan pengguna.
 	function showToast(type, title, message) {
 		setToast({ type, title, message });
 	}
 
+	// Memperbarui bidang sesuai masukan terbaru.
 	function updateField(event) {
 		const { name, value } = event.target;
 		setValues((current) => ({ ...current, [name]: value }));
 	}
 
+	// Mengubah keterlihatan nilai kata sandi pada formulir.
 	function toggleVisibility(field) {
 		setVisible((current) => ({ ...current, [field]: !current[field] }));
 	}
 
+	// Memvalidasi dan mengirim perubahan kata sandi.
 	async function submitPassword(event) {
 		event.preventDefault();
 
@@ -82,6 +88,7 @@ export default function UbahPassword() {
 		}
 	}
 
+	// Menampilkan bidang kata sandi beserta kontrol keterlihatannya.
 	function passwordField(field, label, placeholder, autoComplete) {
 		return (
 			<label className="block text-sm font-semibold text-slate-700" htmlFor={field}>

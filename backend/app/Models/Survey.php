@@ -15,6 +15,7 @@ class Survey extends Model
 
     protected $fillable = ['id_users', 'id_laporan', 'jawaban_detail', 'tanggal_pengisian'];
 
+    // Menentukan konversi tipe untuk atribut model saat dibaca atau disimpan.
     protected function casts(): array
     {
         return [
@@ -23,11 +24,13 @@ class Survey extends Model
         ];
     }
 
+    // Mendefinisikan relasi model dengan laporan terkait.
     public function laporan(): BelongsTo
     {
         return $this->belongsTo(Laporan::class, 'id_laporan', 'id_laporan');
     }
 
+    // Mengembalikan data pengguna yang sedang terautentikasi.
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_users', 'id_users');

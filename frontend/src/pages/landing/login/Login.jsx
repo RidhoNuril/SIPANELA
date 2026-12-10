@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import Logo from '../../../assets/logo_sipanela.svg';
 import LogoPolinela from '../../../assets/logo_polinela.svg';
 import Icon from '../../../components/common/Icon.jsx';
 import { login } from '../../../services/authService.js';
 import Toast from '../../../components/common/Toast.jsx';
 import { useAuth } from '../../../contexts/authContext.js';
 
+// Mengirim kredensial pengguna dan mengarahkan akun yang berhasil masuk.
 export default function Login() {
+    // Mengendalikan keterlihatan kata sandi dan status pengiriman kredensial.
     const [showPassword, setShowPassword] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [validationErrors, setValidationErrors] = useState({});
@@ -21,6 +22,7 @@ export default function Login() {
         message: location.state?.toast?.message || "",
     });
 
+    // Memeriksa nilai registrasi dan menyusun pesan kesalahan untuk tiap bidang.
     function validateForm(values) {
         const errors = {};
 
@@ -35,6 +37,7 @@ export default function Login() {
         return errors;
     }
 
+    // Memperbarui validasi ketika nilai bidang formulir berubah.
     function handleFieldChange(event) {
         const formData = new FormData(event.currentTarget.form);
         const values = Object.fromEntries(formData.entries());
@@ -44,6 +47,7 @@ export default function Login() {
         ));
     }
 
+    // Memvalidasi formulir, mengirim data ke layanan, lalu menampilkan hasilnya.
     async function handleSubmit(event) {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
@@ -111,7 +115,7 @@ export default function Login() {
 
             <section className="relative z-10 w-full max-w-105 rounded-4xl border border-white/80 bg-white/70 px-8 py-10 shadow-[0_18px_55px_rgba(15,35,53,0.16)] backdrop-blur-xl sm:px-8 sm:py-12">
                 <div className="flex flex-col items-center text-center">
-                    <img src={Logo} alt="Logo SIPANELA" className="w-32 h-33 mb-4" />
+                    <img src="/logo_sipanela.svg" alt="Logo SIPANELA" className="w-32 h-33 mb-4" />
                     <h1 className="font-extrabold tracking-tight text-[#001D33] text-[32px] mb-3">LOGIN</h1>
                     <p className="text-xs font-medium text-[#555B63] sm:text-sm">
                         Selamat Datang Di Sistem Pelaporan <br></br> Anti Narkoba

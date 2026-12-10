@@ -12,6 +12,7 @@ use Illuminate\Validation\Rule;
 
 class KategoriArtikelController extends Controller
 {
+    // Mengambil daftar data yang boleh diakses pengguna dan mengembalikannya dalam response API.
     public function index(Request $request): JsonResponse
     {
         abort_unless(
@@ -27,6 +28,7 @@ class KategoriArtikelController extends Controller
         ], 'Data kategori berhasil diambil.');
     }
 
+    // Mengambil detail satu data yang boleh diakses dan mengembalikannya dalam response API.
     public function show(Request $request, int $category): JsonResponse
     {
         $this->authorizeSuperadmin($request);
@@ -37,9 +39,11 @@ class KategoriArtikelController extends Controller
         ], 'Detail kategori berhasil diambil.');
     }
 
+    // Memvalidasi input, menyimpan data baru, lalu mengembalikan hasil melalui response API.
     public function store(Request $request): JsonResponse
     {
         $this->authorizeSuperadmin($request);
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = $request->validate([
             'nama_kategori' => ['required', 'string', 'max:50', 'unique:kategori_artikel,nama_kategori'],
         ]);
@@ -50,10 +54,12 @@ class KategoriArtikelController extends Controller
         ], 'Kategori berhasil ditambahkan.', 201);
     }
 
+    // Memvalidasi perubahan, memperbarui data yang dipilih, lalu mengembalikan response API.
     public function update(Request $request, int $category): JsonResponse
     {
         $this->authorizeSuperadmin($request);
         $category = KategoriArtikel::query()->findOrFail($category);
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = $request->validate([
             'nama_kategori' => [
                 'required',
@@ -69,6 +75,7 @@ class KategoriArtikelController extends Controller
         ], 'Kategori berhasil diperbarui.');
     }
 
+    // Menghapus data yang dipilih sesuai izin pengguna dan mengembalikan response API.
     public function destroy(Request $request, int $category): JsonResponse
     {
         $this->authorizeSuperadmin($request);
@@ -87,6 +94,7 @@ class KategoriArtikelController extends Controller
         return ApiResponse::success(null, 'Kategori berhasil dihapus.');
     }
 
+    // Memastikan pengguna memiliki peran superadmin.
     private function authorizeSuperadmin(Request $request): void
     {
         abort_unless($request->user()?->role === 'superadmin', 403, 'Akses hanya untuk superadmin.');

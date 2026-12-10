@@ -6,9 +6,11 @@ import Toast from '../../../components/common/Toast.jsx';
 import LaporanMasukColumns from './LaporanMasukColumns';
 import { getIncomingReports } from '../../../services/reportService.js';
 
+// Memuat laporan masuk dan menyediakan penyaringan serta navigasi ke detail.
 export default function LaporanMasuk() {
 	const navigate = useNavigate();
 	const location = useLocation();
+	// Menyimpan notifikasi halaman, daftar laporan, dan status pemuatan.
 	const [toast, setToast] = useState(() => location.state?.toast ?? null);
 	const [laporan, setLaporan] = useState([]);
 	const [activeCategory, setActiveCategory] = useState('Semua Kategori');
@@ -52,6 +54,7 @@ export default function LaporanMasuk() {
 		};
 	}, [reloadKey]);
 
+	// Memuat ulang daftar laporan setelah permintaan sebelumnya gagal.
 	function retryLoadReports() {
 		setIsLoading(true);
 		setErrorMessage('');
@@ -77,7 +80,7 @@ export default function LaporanMasuk() {
 		<DashboardLayout>
 			<div className="mb-6">
 				<h2 className="text-2xl font-bold text-[#0B3C65] tracking-tight">Laporan Masuk</h2>
-				<p className="text-sm text-gray-500 mt-1">Pemantauan laporan di lingkungan kampus.</p>
+				<p className="text-sm text-slate-600 mt-1">Pemantauan laporan di lingkungan kampus.</p>
 			</div>
 
 			<div className="flex flex-wrap items-center gap-2 mb-6">
@@ -107,7 +110,8 @@ export default function LaporanMasuk() {
 					</button>
 				</div>
 			) : isLoading ? (
-				<p className="rounded-xl bg-white p-5 text-sm text-slate-600" role="status">
+				<p className="rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status">
+					<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
 					Memuat laporan masuk...
 				</p>
 			) : (

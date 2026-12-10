@@ -1,6 +1,7 @@
-import api from '../api/axiosConfig.js';
+import api, { getCached } from '../api/axiosConfig.js';
 import { getCategories } from './categoryService.js';
 
+// Mengubah data artikel dari API ke bentuk yang digunakan antarmuka.
 function mapArticle(article) {
 	return {
 		id: article.id_artikel,
@@ -16,6 +17,7 @@ function mapArticle(article) {
 	};
 }
 
+// Menyusun data dan berkas formulir untuk dikirim melalui API.
 function toFormData(article) {
 	const formData = new FormData();
 	formData.append('judul', article.judul);
@@ -30,29 +32,35 @@ function toFormData(article) {
 	return formData;
 }
 
+// Mengambil daftar artikel dari API.
 export function getArticles() {
-	return api.get('/articles')
+	return getCached('/articles')
 		.then((response) => response.data.articles.map(mapArticle));
 }
 
+// Mengambil kategori yang tersedia untuk penyaringan artikel.
 export function getArticleFilterCategories() {
 	return getCategories().then((categories) => categories.map((category) => category.nama_kategori));
 }
 
+// Mengambil kategori yang tersedia pada formulir artikel.
 export function getArticleFormCategories() {
 	return getCategories();
 }
 
+// Mengambil detail artikel berdasarkan ID melalui API.
 export function getArticleById(id) {
-	return api.get(`/articles/${encodeURIComponent(id)}`)
+	return getCached(`/articles/${encodeURIComponent(id)}`)
 		.then((response) => mapArticle(response.data.article));
 }
 
+// Mengirim artikel baru ke API dalam format yang mendukung unggahan thumbnail.
 export function createArticle(article) {
 	return api.post('/articles', toFormData(article))
 		.then((response) => mapArticle(response.data.article));
 }
 
+// Mengirim perubahan artikel ke API dalam format yang mendukung unggahan thumbnail.
 export function updateArticle(id, article) {
 	const formData = toFormData(article);
 	formData.append('_method', 'PUT');
@@ -60,6 +68,7 @@ export function updateArticle(id, article) {
 		.then((response) => mapArticle(response.data.article));
 }
 
+// Menghapus artikel melalui API.
 export function deleteArticle(id) {
 	return api.delete(`/articles/${encodeURIComponent(id)}`).then((response) => response.data);
 }

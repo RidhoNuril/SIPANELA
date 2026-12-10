@@ -1,5 +1,6 @@
 import Icon from '../../../components/common/Icon';
 
+// Menampilkan konfirmasi bahwa laporan berhasil dikirim beserta waktu pengiriman.
 export default function Step4({ submittedAt }) {
     return (
         <section className="overflow-hidden rounded-xl border border-[#E1E8EF] bg-white">

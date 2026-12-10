@@ -60,6 +60,38 @@ class ReportApiTest extends TestCase
         $evidencePath = $report->buktiPendukung()->value('file_path');
     }
 
+    public function test_authenticated_user_can_submit_heic_evidence(): void
+    {
+        Storage::fake('local');
+
+        $user = User::factory()->create(['role' => 'pelapor']);
+        $jenis = JenisLaporan::query()->create([
+            'nama_jenis' => 'Penyalahgunaan Narkotika',
+            'deskripsi' => 'Laporan dugaan penyalahgunaan narkotika.',
+        ]);
+
+        $this->actingAs($user, 'web')->post('/api/reports', [
+            'category' => $jenis->nama_jenis,
+            'description' => 'Terlihat aktivitas mencurigakan di area kampus.',
+            'dateTime' => '2026-11-29T19:00',
+            'zone' => 'Gedung GSG POLINELA',
+            'specificLocation' => 'Sisi tangga dekat gerbang utama',
+            'attachment' => UploadedFile::fake()->image('bukti.heic'),
+        ], ['Accept' => 'application/json'])
+            ->assertCreated()
+            ->assertJsonPath('status', 'success');
+
+        $report = Laporan::query()->firstOrFail();
+        $this->assertDatabaseHas('bukti_pendukung', [
+            'id_laporan' => $report->id_laporan,
+        ]);
+
+        $evidencePath = $report->buktiPendukung()->value('file_path');
+        $this->assertStringEndsWith('.jpg', $evidencePath);
+        Storage::disk('local')->assertExists($evidencePath);
+        $this->assertStringStartsWith("\xFF\xD8", Storage::disk('local')->get($evidencePath));
+    }
+
     public function test_submitting_a_report_notifies_only_the_reporter_and_superadmin(): void
     {
         $reporter = User::factory()->create(['role' => 'pelapor']);

@@ -6,7 +6,9 @@ import Toast from './Toast';
 import Modal from './Modal.jsx';
 import { useAuth } from '../../contexts/authContext.js';
 
-export default function DashboardNavbar() {
+// Menampilkan navigasi dashboard dan panel notifikasi.
+export default function DashboardNavbar({ onToggleSidebar, isMinimized }) {
+    // Mengendalikan menu navigasi dan panel notifikasi pada bilah dashboard.
     const [isOpen, setIsOpen] = useState(false);
     const [isNotifOpen, setIsNotifOpen] = useState(false);
     const [toast, setToast] = useState(null);
@@ -44,6 +46,7 @@ export default function DashboardNavbar() {
         return () => { cancelled = true; };
     }, [user?.id_users]);
 
+    // Membuka atau menutup panel notifikasi.
     function handleToggleNotifications() {
         const nextOpen = !isNotifOpen;
         setIsNotifOpen(nextOpen);
@@ -58,12 +61,14 @@ export default function DashboardNavbar() {
         }
     }
 
+    // Mengirim permintaan API untuk menandai notifikasi sebagai sudah dibaca.
     async function handleMarkNotificationsAsRead() {
         await markNotificationsAsRead();
         setNotifications((items) => items.map((item) => ({ ...item, status_baca: true })));
         setUnreadCount(0);
     }
 
+    // Mengakhiri sesi pengguna melalui layanan autentikasi.
     async function handleLogout() {
         setToast(null);
 
@@ -86,6 +91,7 @@ export default function DashboardNavbar() {
 
     // Menutup jika pengguna mengklik di luar area
     useEffect(() => {
+        // Menutup menu atau panel ketika pengguna mengeklik area di luarnya.
         function handleClickOutside(event) {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
                 setIsOpen(false);
@@ -101,7 +107,16 @@ export default function DashboardNavbar() {
 
     return (
         <>
-        <header className="bg-white border-b border-gray-100 h-20 px-8 flex items-center justify-end w-full fixed sm:sticky top-0 z-30">
+        <header className="bg-white border-b border-gray-100 h-20 px-8 flex items-center justify-end lg:justify-between w-full fixed sm:sticky top-0 z-30">
+            <button
+                type="button"
+                onClick={onToggleSidebar}
+                className="hidden lg:flex items-center justify-center p-2.5 rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
+                aria-label="Toggle sidebar"
+                title="Toggle sidebar"
+            >
+                <Icon name={`${isMinimized == true ? 'panel-left-close':'panel-left-open'}`} className="w-5 h-5" />
+            </button>
             <div className="flex items-center space-x-4">
 
                 <div className="relative" ref={notifRef}>
@@ -198,9 +213,9 @@ export default function DashboardNavbar() {
                         </div>
                         <div className="hidden sm:block text-left">
                             <p className="text-sm font-bold text-gray-800 leading-none">{displayName}</p>
-                            <p className="text-xs text-gray-400 mt-1">{user?.jabatan}</p>
+                            <p className="text-xs text-gray-600 mt-1">{user?.jabatan}</p>
                         </div>
-                        <Icon name="chevron-down" className={`w-4 h-4 text-gray-400 ml-1 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                        <Icon name="chevron-down" className={`w-4 h-4 text-gray-600 ml-1 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
                     </button>
 
                     {/* Pop-up Dropdown Menu */}
@@ -276,6 +291,7 @@ export default function DashboardNavbar() {
     );
 }
 
+// Mengubah waktu notifikasi menjadi keterangan relatif yang mudah dibaca.
 function formatRelativeTime(value) {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return '';

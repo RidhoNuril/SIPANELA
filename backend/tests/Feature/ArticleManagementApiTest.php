@@ -61,14 +61,29 @@ class ArticleManagementApiTest extends TestCase
         $publicArticle = $this->createArticle($author, $category, true, 'articles/public.jpg');
         $draftArticle = $this->createArticle($author, $category);
 
-        $this->getJson('/api/public/articles')
+        $articlesResponse = $this->getJson('/api/public/articles')
             ->assertOk()
             ->assertJsonCount(1, 'data.articles')
+            ->assertHeader('ETag')
             ->assertJsonPath('data.articles.0.id_artikel', $publicArticle->id_artikel)
-            ->assertJsonPath('data.articles.0.image_url', '/public/articles/'.$publicArticle->id_artikel.'/image');
+            ->assertJsonPath(
+                'data.articles.0.image_url',
+                '/public/articles/'.$publicArticle->id_artikel.'/image?v='.substr(hash('sha256', $publicArticle->file_foto), 0, 16),
+            );
 
-        $this->get('/api/public/articles/'.$publicArticle->id_artikel.'/image')
-            ->assertOk();
+        $this->getJson('/api/public/articles', [
+            'If-None-Match' => $articlesResponse->headers->get('ETag'),
+        ])->assertStatus(304)
+            ->assertContent('');
+
+        $imageResponse = $this->get('/api/public/articles/'.$publicArticle->id_artikel.'/image');
+        $imageResponse->assertOk()->assertHeader('Last-Modified')->assertHeader('ETag');
+        $this->assertStringContainsString('public', $imageResponse->headers->get('Cache-Control'));
+        $this->assertStringContainsString('max-age=86400', $imageResponse->headers->get('Cache-Control'));
+
+        $this->get('/api/public/articles/'.$publicArticle->id_artikel.'/image', [
+            'If-None-Match' => $imageResponse->headers->get('ETag'),
+        ])->assertStatus(304);
 
         $this->getJson('/api/public/articles/'.$draftArticle->id_artikel.'/image')
             ->assertNotFound();
@@ -88,6 +103,33 @@ class ArticleManagementApiTest extends TestCase
 
         $this->getJson('/api/public/articles/'.$draftArticle->id_artikel)
             ->assertNotFound();
+    }
+
+    public function test_public_article_etag_changes_when_article_or_related_public_data_changes(): void
+    {
+        $author = User::factory()->create(['role' => 'petugas']);
+        $category = $this->createCategory();
+        $article = $this->createArticle($author, $category, true);
+        $etag = $this->getJson('/api/public/articles')
+            ->assertOk()
+            ->headers->get('ETag');
+
+        $category->update(['nama_kategori' => 'Edukasi terbaru']);
+        $response = $this->getJson('/api/public/articles', ['If-None-Match' => $etag])
+            ->assertOk()
+            ->assertJsonPath('data.articles.0.kategori', 'Edukasi terbaru');
+        $etag = $response->headers->get('ETag');
+
+        $author->update(['name' => 'Penulis terbaru']);
+        $response = $this->getJson('/api/public/articles', ['If-None-Match' => $etag])
+            ->assertOk()
+            ->assertJsonPath('data.articles.0.penulis', 'Penulis terbaru');
+        $etag = $response->headers->get('ETag');
+
+        $article->update(['judul' => 'Judul terbaru']);
+        $this->getJson('/api/public/articles', ['If-None-Match' => $etag])
+            ->assertOk()
+            ->assertJsonPath('data.articles.0.judul', 'Judul terbaru');
     }
 
     public function test_petugas_article_creation_defaults_to_private_and_cannot_change_visibility(): void

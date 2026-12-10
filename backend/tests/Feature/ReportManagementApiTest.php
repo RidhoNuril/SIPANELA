@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\BeritaAcaraSidak;
 use App\Models\JenisLaporan;
 use App\Models\Laporan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class ReportManagementApiTest extends TestCase
@@ -18,6 +20,15 @@ class ReportManagementApiTest extends TestCase
             ->assertUnauthorized()
             ->assertJsonPath('status', 'error')
             ->assertJsonPath('data', null);
+    }
+
+    public function test_report_and_verification_tables_have_the_refactored_columns(): void
+    {
+        $this->assertFalse(Schema::hasColumn('laporan', 'catatan_penanganan'));
+        $this->assertFalse(Schema::hasColumn('laporan', 'hasil_akhir'));
+        $this->assertFalse(Schema::hasColumn('verifikasi_laporan', 'catatan'));
+        $this->assertTrue(Schema::hasColumn('verifikasi_laporan', 'catatan_pelapor'));
+        $this->assertTrue(Schema::hasColumn('verifikasi_laporan', 'catatan_petugas'));
     }
 
     public function test_superadmin_can_list_all_reports(): void
@@ -34,6 +45,22 @@ class ReportManagementApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('status', 'success')
             ->assertJsonCount(2, 'data.reports');
+    }
+
+    public function test_report_list_can_filter_out_reports_with_a_field_inspection(): void
+    {
+        $superadmin = User::factory()->create(['role' => 'superadmin']);
+        $reporter = User::factory()->create(['role' => 'pelapor']);
+        $jenis = $this->createJenis();
+        $reportWithInspection = $this->createReport($reporter, $jenis, null);
+        $reportWithoutInspection = $this->createReport($reporter, $jenis, null);
+        $this->createBeritaAcara($reportWithInspection, $superadmin);
+
+        $this->actingAs($superadmin, 'web')
+            ->getJson('/api/reports?without_berita_acara=1')
+            ->assertOk()
+            ->assertJsonCount(1, 'data.reports')
+            ->assertJsonPath('data.reports.0.id_laporan', $reportWithoutInspection->id_laporan);
     }
 
     public function test_petugas_only_sees_and_opens_assigned_reports(): void
@@ -64,7 +91,7 @@ class ReportManagementApiTest extends TestCase
         $report = $this->createReport($reporter, $this->createJenis(), null);
 
         $this->actingAs($superadmin, 'web')
-            ->patchJson('/api/reports/'.$report->id_laporan, [
+            ->patchJson('/api/reports/'.$report->id_laporan.'/assignment', [
                 'id_petugas' => $petugas->getKey(),
             ])
             ->assertOk()
@@ -80,6 +107,29 @@ class ReportManagementApiTest extends TestCase
             'judul' => 'Laporan ditugaskan kepada Anda',
             'status_baca' => false,
         ]);
+
+        $this->actingAs($superadmin, 'web')
+            ->patchJson('/api/reports/'.$report->id_laporan.'/assignment', [
+                'id_petugas' => null,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.report.id_petugas', null)
+            ->assertJsonPath('data.report.status', 'menunggu');
+    }
+
+    public function test_superadmin_can_read_phone_numbers_for_petugas_assignees(): void
+    {
+        $superadmin = User::factory()->create(['role' => 'superadmin']);
+        $petugas = User::factory()->create([
+            'role' => 'petugas',
+            'no_hp' => '08123456789',
+        ]);
+
+        $this->actingAs($superadmin, 'web')
+            ->getJson('/api/reports/assignees')
+            ->assertOk()
+            ->assertJsonPath('data.users.0.id_users', $petugas->getKey())
+            ->assertJsonPath('data.users.0.no_hp', $petugas->no_hp);
     }
 
     public function test_superadmin_does_not_notify_a_petugas_when_report_is_not_assigned(): void
@@ -92,6 +142,7 @@ class ReportManagementApiTest extends TestCase
         $this->actingAs($superadmin, 'web')
             ->patchJson('/api/reports/'.$report->id_laporan, [
                 'status' => 'diverifikasi',
+                'catatan_pelapor' => 'Laporan sedang ditinjau.',
             ])
             ->assertOk();
 
@@ -101,22 +152,32 @@ class ReportManagementApiTest extends TestCase
         ]);
     }
 
-    public function test_petugas_can_update_handling_fields_but_cannot_reassign(): void
+    public function test_petugas_can_update_status_but_cannot_assign_reports(): void
     {
-        $petugas = User::factory()->create(['role' => 'petugas']);
+        $petugas = User::factory()->create([
+            'role' => 'petugas',
+            'no_hp' => '08123456789',
+        ]);
         $anotherPetugas = User::factory()->create(['role' => 'petugas']);
         $reporter = User::factory()->create(['role' => 'pelapor']);
         $report = $this->createReport($reporter, $this->createJenis(), $petugas);
 
         $this->actingAs($petugas, 'web')
+            ->getJson('/api/reports/'.$report->id_laporan)
+            ->assertOk()
+            ->assertJsonPath('data.report.petugas_no_hp', $petugas->no_hp);
+
+        $this->actingAs($petugas, 'web')
             ->patchJson('/api/reports/'.$report->id_laporan, [
                 'status' => 'investigasi',
-                'catatan_penanganan' => 'Sedang dilakukan verifikasi.',
-                'hasil_akhir' => 'Pemeriksaan masih berlangsung.',
+                'catatan_pelapor' => 'Pemeriksaan sedang berlangsung.',
+                'catatan_petugas' => 'Koordinasikan pemeriksaan lanjutan.',
             ])
             ->assertOk()
             ->assertJsonPath('data.report.status', 'investigasi')
-            ->assertJsonPath('data.report.detail', 'Sedang dilakukan verifikasi.');
+            ->assertJsonPath('data.report.petugas_no_hp', $petugas->no_hp)
+            ->assertJsonPath('data.report.riwayat_verifikasi.0.catatan_pelapor', 'Pemeriksaan sedang berlangsung.')
+            ->assertJsonPath('data.report.riwayat_verifikasi.0.catatan_petugas', 'Koordinasikan pemeriksaan lanjutan.');
 
         $this->assertDatabaseHas('laporan', [
             'id_laporan' => $report->id_laporan,
@@ -125,12 +186,120 @@ class ReportManagementApiTest extends TestCase
         ]);
 
         $this->actingAs($petugas, 'web')
-            ->patchJson('/api/reports/'.$report->id_laporan, [
+            ->patchJson('/api/reports/'.$report->id_laporan.'/assignment', [
                 'id_petugas' => $anotherPetugas->getKey(),
             ])
+            ->assertForbidden();
+    }
+
+    public function test_status_update_does_not_process_assignment_input(): void
+    {
+        $superadmin = User::factory()->create(['role' => 'superadmin']);
+        $petugas = User::factory()->create(['role' => 'petugas']);
+        $anotherPetugas = User::factory()->create(['role' => 'petugas']);
+        $reporter = User::factory()->create(['role' => 'pelapor']);
+        $report = $this->createReport($reporter, $this->createJenis(), $petugas);
+
+        $this->actingAs($superadmin, 'web')
+            ->patchJson('/api/reports/'.$report->id_laporan, [
+                'status' => 'diverifikasi',
+                'catatan_pelapor' => 'Laporan sedang diperiksa.',
+                'id_petugas' => $anotherPetugas->getKey(),
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.report.status', 'diverifikasi')
+            ->assertJsonPath('data.report.id_petugas', $petugas->getKey());
+
+        $this->assertDatabaseHas('laporan', [
+            'id_laporan' => $report->id_laporan,
+            'id_petugas' => $petugas->getKey(),
+        ]);
+    }
+
+    public function test_status_updates_append_audit_rows_and_allow_reopening(): void
+    {
+        $superadmin = User::factory()->create(['role' => 'superadmin']);
+        $reporter = User::factory()->create(['role' => 'pelapor']);
+        $report = $this->createReport($reporter, $this->createJenis(), null);
+
+        $this->actingAs($superadmin, 'web')
+            ->patchJson('/api/reports/'.$report->id_laporan, [
+                'status' => 'investigasi',
+                'catatan_pelapor' => 'Penanganan sedang berlangsung.',
+                'catatan_petugas' => 'Periksa bukti tambahan.',
+            ])
+            ->assertOk();
+
+        $this->actingAs($superadmin, 'web')
+            ->patchJson('/api/reports/'.$report->id_laporan, [
+                'status' => 'diverifikasi',
+                'catatan_pelapor' => 'Laporan dikembalikan ke tahap verifikasi.',
+                'catatan_petugas' => 'Perlu validasi ulang.',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.report.status', 'diverifikasi')
+            ->assertJsonPath('data.report.riwayat_verifikasi.0.status_verifikasi', 'diverifikasi')
+            ->assertJsonPath('data.report.riwayat_verifikasi.1.status_verifikasi', 'investigasi');
+
+        $this->assertDatabaseCount('verifikasi_laporan', 2);
+        $this->assertDatabaseHas('laporan', [
+            'id_laporan' => $report->id_laporan,
+            'status' => 'diverifikasi',
+        ]);
+        $this->assertDatabaseHas('verifikasi_laporan', [
+            'id_laporan' => $report->id_laporan,
+            'id_user' => $superadmin->getKey(),
+            'status_verifikasi' => 'investigasi',
+            'catatan_pelapor' => 'Penanganan sedang berlangsung.',
+        ]);
+    }
+
+    public function test_report_cannot_be_completed_without_a_field_inspection(): void
+    {
+        $superadmin = User::factory()->create(['role' => 'superadmin']);
+        $reporter = User::factory()->create(['role' => 'pelapor']);
+        $report = $this->createReport($reporter, $this->createJenis(), null);
+
+        $this->actingAs($superadmin, 'web')
+            ->patchJson('/api/reports/'.$report->id_laporan, [
+                'status' => 'selesai',
+                'catatan_pelapor' => 'Laporan telah selesai ditangani.',
+            ])
             ->assertUnprocessable()
-            ->assertJsonPath('status', 'error')
-            ->assertJsonStructure(['data' => ['errors' => ['id_petugas']]]);
+            ->assertJsonPath('message', 'Berita Acara wajib dibuat terlebih dahulu sebelum menyelesaikan laporan.');
+
+        $this->assertDatabaseHas('laporan', [
+            'id_laporan' => $report->id_laporan,
+            'status' => 'menunggu',
+        ]);
+        $this->assertDatabaseCount('verifikasi_laporan', 0);
+    }
+
+    public function test_report_can_be_completed_when_a_field_inspection_exists(): void
+    {
+        $superadmin = User::factory()->create(['role' => 'superadmin']);
+        $reporter = User::factory()->create(['role' => 'pelapor']);
+        $report = $this->createReport($reporter, $this->createJenis(), null);
+        $inspection = $this->createBeritaAcara($report, $superadmin);
+
+        $this->actingAs($superadmin, 'web')
+            ->getJson('/api/reports/'.$report->id_laporan)
+            ->assertOk()
+            ->assertJsonPath('data.report.berita_acara_sidak.0.id_berita_acara', $inspection->id_berita_acara);
+
+        $this->actingAs($superadmin, 'web')
+            ->patchJson('/api/reports/'.$report->id_laporan, [
+                'status' => 'selesai',
+                'catatan_pelapor' => 'Laporan telah selesai ditangani.',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.report.status', 'selesai')
+            ->assertJsonPath('data.report.riwayat_verifikasi.0.catatan_pelapor', 'Laporan telah selesai ditangani.');
+
+        $this->assertDatabaseHas('laporan', [
+            'id_laporan' => $report->id_laporan,
+            'status' => 'selesai',
+        ]);
     }
 
     public function test_superadmin_cannot_assign_a_report_to_a_non_petugas(): void
@@ -140,7 +309,7 @@ class ReportManagementApiTest extends TestCase
         $report = $this->createReport($reporter, $this->createJenis(), null);
 
         $this->actingAs($superadmin, 'web')
-            ->patchJson('/api/reports/'.$report->id_laporan, [
+            ->patchJson('/api/reports/'.$report->id_laporan.'/assignment', [
                 'id_petugas' => $reporter->getKey(),
             ])
             ->assertUnprocessable()
@@ -167,6 +336,25 @@ class ReportManagementApiTest extends TestCase
             'waktu_kejadian' => now(),
             'status' => 'menunggu',
             'tanggal_laporan' => now(),
+        ]);
+    }
+
+    private function createBeritaAcara(Laporan $report, User $creator): BeritaAcaraSidak
+    {
+        return BeritaAcaraSidak::query()->create([
+            'id_laporan' => $report->id_laporan,
+            'id_pembuat' => $creator->getKey(),
+            'tanggal_sidak' => '2026-12-03',
+            'waktu_sidak' => '10:30:00',
+            'lokasi_sidak' => 'Gedung Utama lantai 1',
+            'anggota_sidak' => ['Petugas A'],
+            'pihak_ditemui' => 'Pengurus Gedung',
+            'kontak_pihak' => null,
+            'uraian_temuan' => 'Pemeriksaan selesai.',
+            'barang_bukti' => [],
+            'saksi' => [],
+            'tingkat_pelanggaran' => 'ringan',
+            'foto_hasil' => [],
         ]);
     }
 }

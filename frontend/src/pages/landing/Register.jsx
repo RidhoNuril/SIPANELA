@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import Logo from '../../assets/logo_sipanela.svg';
 import LogoPolinela from '../../assets/logo_polinela.svg';
 import Icon from '../../components/common/Icon';
 import { register } from '../../services/authService.js';
 import Toast from '../../components/common/Toast.jsx';
 
+// Menampilkan satu bidang registrasi beserta label dan pesan validasinya.
 function RegisterField({ id, label, children, error }) {
     return (
         <div className="mb-5">
@@ -18,7 +18,9 @@ function RegisterField({ id, label, children, error }) {
     );
 }
 
+// Menampilkan formulir pendaftaran akun dan umpan balik prosesnya.
 export default function Register() {
+    // Menyimpan nilai kata sandi dan status tampil/sembunyinya pada formulir.
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -32,6 +34,7 @@ export default function Register() {
         message: "",
     });
 
+    // Memeriksa nilai registrasi dan menyusun pesan kesalahan untuk tiap bidang.
     function validateForm(values) {
         const errors = {};
         const identityNumber = values.identityNumber?.trim() || '';
@@ -83,6 +86,7 @@ export default function Register() {
         return errors;
     }
 
+    // Memperbarui validasi ketika nilai bidang formulir berubah.
     function handleFieldChange(event) {
         const formData = new FormData(event.currentTarget.form);
         const values = Object.fromEntries(formData.entries());
@@ -92,6 +96,7 @@ export default function Register() {
         ));
     }
 
+    // Memvalidasi formulir, mengirim data ke layanan, lalu menampilkan hasilnya.
     async function handleSubmit(event) {
         event.preventDefault();
         const form = event.currentTarget;
@@ -176,7 +181,7 @@ export default function Register() {
 
             <section className="relative z-10 w-full rounded-4xl border border-white/80 bg-white/75 px-8 py-10 shadow-[0_18px_55px_rgba(15,35,53,0.16)] backdrop-blur-xl sm:max-w-120 sm:px-8 sm:py-12">
                 <div className="flex flex-col items-center text-center">
-                    <img src={Logo} alt="Logo SIPANELA" className="w-32 h-33 mb-4" />
+                    <img src="/logo_sipanela.svg" alt="Logo SIPANELA" className="w-32 h-33 mb-4" />
                     <h1 className="text-[32px] font-extrabold tracking-wide text-[#001D33] mb-3">DAFTAR AKUN</h1>
                     <p className="text-xs sm:text-sm leading-relaxed text-[#555B63]">
                         Registrasi Pengguna Sistem Pelaporan <br></br>Anti Narkoba

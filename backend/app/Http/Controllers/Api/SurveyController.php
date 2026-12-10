@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 class SurveyController extends Controller
 {
+    // Mengambil daftar data yang boleh diakses pengguna dan mengembalikannya dalam response API.
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -59,6 +60,7 @@ class SurveyController extends Controller
         ], 'Data survei berhasil diambil.');
     }
 
+    // Mengambil detail satu data yang boleh diakses dan mengembalikannya dalam response API.
     public function show(Request $request, int $reportId): JsonResponse
     {
         $user = $request->user();
@@ -105,15 +107,18 @@ class SurveyController extends Controller
         ], 'Detail survei berhasil diambil.');
     }
 
+    // Memvalidasi input, menyimpan data baru, lalu mengembalikan hasil melalui response API.
     public function store(Request $request, int $reportId): JsonResponse
     {
         abort_unless($request->user()->role === 'pelapor', 403);
 
+        // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = $request->validate([
             'ratings' => ['required', 'array', 'size:3'],
             'ratings.*' => ['required', 'integer', 'between:1,5'],
         ]);
 
+        // Menjaga operasi database dalam satu kesatuan: semua berhasil atau dibatalkan.
         $survey = DB::transaction(function () use ($request, $reportId, $validated): Survey {
             $report = Laporan::query()
                 ->whereKey($reportId)
@@ -144,6 +149,7 @@ class SurveyController extends Controller
         ], 'Survei berhasil dikirim.', 201);
     }
 
+    // Menyusun baris survei dari laporan dan status pengisian surveinya.
     private function reportRow(Laporan $report, ?Survey $survey): array
     {
         return [

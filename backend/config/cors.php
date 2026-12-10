@@ -11,7 +11,7 @@ return [
     )),
     'allowed_origins_patterns' => [],
     'allowed_headers' => ['*'],
-    'exposed_headers' => [],
+    'exposed_headers' => ['ETag', 'Last-Modified'],
     'max_age' => 0,
     'supports_credentials' => true,
 ];

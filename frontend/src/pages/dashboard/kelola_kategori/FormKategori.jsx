@@ -5,10 +5,12 @@ import Icon from '../../../components/common/Icon';
 import Toast from '../../../components/common/Toast.jsx';
 import { createCategory, getCategoryById, updateCategory } from '../../../services/categoryService.js';
 
+// Menyediakan formulir untuk membuat kategori atau menyunting kategori terpilih.
 export default function FormKategori({ mode = 'create', initialValues = {} }) {
 	const { id } = useParams();
 	const navigate = useNavigate();
 	const isEditing = mode === 'edit';
+	// Menyimpan nama kategori dan status pemuatan saat data awal diambil.
 	const [namaKategori, setNamaKategori] = useState(initialValues.nama_kategori ?? '');
 	const [isLoading, setIsLoading] = useState(isEditing);
 	const [loadError, setLoadError] = useState('');
@@ -39,6 +41,7 @@ export default function FormKategori({ mode = 'create', initialValues = {} }) {
 		};
 	}, [id, isEditing, reloadKey]);
 
+	// Memvalidasi formulir, mengirim data ke layanan, lalu menampilkan hasilnya.
 	async function handleSubmit(event) {
 		event.preventDefault();
 		setFieldErrors({});
@@ -83,7 +86,10 @@ export default function FormKategori({ mode = 'create', initialValues = {} }) {
 	if (isEditing && isLoading) {
 		return (
 			<DashboardLayout>
-				<p className="rounded-xl bg-white p-5 text-sm text-slate-600" role="status">Memuat kategori...</p>
+				<p className="rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status">
+					<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
+					Memuat kategori...
+				</p>
 			</DashboardLayout>
 		);
 	}
@@ -115,7 +121,7 @@ export default function FormKategori({ mode = 'create', initialValues = {} }) {
 					<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">
 						{isEditing ? 'Edit Kategori' : 'Tambah Kategori'}
 					</h2>
-					<p className="mt-1 max-w-2xl text-sm text-gray-500">
+					<p className="mt-1 max-w-2xl text-sm text-slate-600">
 						Manajemen publikasi berita, edukasi bahaya narkoba, dan sosialisasi kampus POLINELA.
 					</p>
 				</div>

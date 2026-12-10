@@ -15,6 +15,7 @@ class JenisLaporan extends Model
 
     protected $fillable = ['nama_jenis', 'deskripsi'];
 
+    // Mendefinisikan relasi model dengan laporan terkait.
     public function laporan(): HasMany
     {
         return $this->hasMany(Laporan::class, 'id_jenis', 'id_jenis');

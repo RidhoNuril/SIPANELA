@@ -8,9 +8,11 @@ import Toast from '../../../components/common/Toast.jsx';
 import Modal from '../../../components/common/Modal.jsx';
 import { deleteUser, getUsers } from '../../../services/userService.js';
 
+// Memuat akun pengguna dan menyediakan aksi pengelolaan melalui tabel.
 export default function KelolaPengguna() {
 	const location = useLocation();
 	const navigate = useNavigate();
+	// Menyimpan daftar pengguna, status pemuatan, dan pesan tindakan.
 	const [users, setUsers] = useState([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [errorMessage, setErrorMessage] = useState('');
@@ -86,7 +88,7 @@ export default function KelolaPengguna() {
 			<div className="mb-6 flex flex-wrap items-center justify-between gap-4">
 				<div>
 					<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">Kelola Pengguna</h2>
-					<p className="mt-1 text-sm text-gray-500">Manajemen akun admin, satgas, dan pengguna sistem.</p>
+					<p className="mt-1 text-sm text-slate-600">Manajemen akun admin, satgas, dan pengguna sistem.</p>
 				</div>
 				<Link
 					to="/dashboard/pengguna/tambah"
@@ -108,7 +110,10 @@ export default function KelolaPengguna() {
 					</button>
 				</div>
 			) : isLoading ? (
-				<p className="rounded-xl bg-white p-5 text-sm text-slate-600" role="status">Memuat pengguna...</p>
+				<p className="rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status">
+					<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
+					Memuat pengguna...
+				</p>
 			) : (
 				<DataTable
 					data={users}

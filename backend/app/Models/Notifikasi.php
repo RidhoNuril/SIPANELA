@@ -22,6 +22,7 @@ class Notifikasi extends Model
         'tanggal',
     ];
 
+    // Menentukan konversi tipe untuk atribut model saat dibaca atau disimpan.
     protected function casts(): array
     {
         return [
@@ -30,6 +31,7 @@ class Notifikasi extends Model
         ];
     }
 
+    // Mendefinisikan relasi model dengan laporan terkait.
     public function laporan(): BelongsTo
     {
         return $this->belongsTo(Laporan::class, 'id_laporan', 'id_laporan');
