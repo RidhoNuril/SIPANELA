@@ -3,6 +3,7 @@ import DOMPurify from 'dompurify';
 import { withMockDelay } from './mockUtils.js';
 import HeroImage1 from '../assets/images/hero_image1.jpg';
 import HeroImage2 from '../assets/images/hero_image2.jpg';
+import HeroImage3 from '../assets/images/hero_image3.jpg';
 import ImageJenis1 from '../assets/images/image1-jenis-narkoba.jpg';
 import ImageJenis2 from '../assets/images/image2-jenis-narkoba.jpg';
 import ImagePreventionCollaboration from '../assets/images/edukasi-pencegahan-kolaborasi.jpg';
@@ -43,9 +44,13 @@ export const HERO_IMAGES = [
 		alt: 'Gedung kampus',
 	},
 	{
+		src: HeroImage3,
+		alt: 'Satgas anti narkoba polinela',
+	},
+	{
 		src: HeroImage2,
 		alt: 'Suasana lingkungan perguruan tinggi',
-	},
+	}
 ];
 
 export const EDUCATION_IMAGE = {

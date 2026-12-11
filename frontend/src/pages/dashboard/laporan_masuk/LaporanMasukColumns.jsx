@@ -24,11 +24,6 @@ const columns = (onOpen) => [
 		cell: (info) => <span className="font-bold text-[#0B3C65]">#{info.getValue()}</span>,
 	},
 	{
-		accessorKey: 'pelapor',
-		header: 'PELAPOR',
-		cell: (info) => <span className="text-gray-700 font-medium">{info.getValue()}</span>,
-	},
-	{
 		accessorKey: 'kategori',
 		header: 'KATEGORI KASUS',
 		cell: (info) => <span className="text-gray-700">{info.getValue()}</span>,
@@ -42,6 +37,11 @@ const columns = (onOpen) => [
 				<span className="leading-tight">{info.getValue()}</span>
 			</div>
 		),
+	},
+	{
+		accessorKey: 'petugas',
+		header: 'PENUGASAN',
+		cell: (info) => <span className="text-gray-700 font-medium">{(info.getValue() == null ? '-' : info.getValue())}</span>,
 	},
 	{
 		accessorKey: 'waktu',

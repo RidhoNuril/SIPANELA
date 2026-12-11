@@ -32,11 +32,11 @@ export default function Beranda() {
         // Set interval berganti gambar setiap 3 detik
         const interval = setInterval(() => {
             changeImage('right');
-        }, 3000);
+        }, 7000);
 
         // Cleanup interval saat komponen di-unmount atau callback berubah
         return () => clearInterval(interval);
-    }, [changeImage]);
+    }, [changeImage, activeImage]);
 
     return (
         <div className="min-h-screen bg-white flex flex-col text-[#1E293B]">
