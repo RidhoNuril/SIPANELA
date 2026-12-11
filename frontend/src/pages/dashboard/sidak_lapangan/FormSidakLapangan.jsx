@@ -109,6 +109,7 @@ export default function FormSidakLapangan({ mode = 'create' }) {
 							kategori: 'Laporan tertaut',
 							lokasi: inspection.laporan?.lokasi ?? 'Laporan sebelumnya',
 							waktu_kejadian: `${inspection.tanggal_sidak}T${inspection.waktu_sidak}`,
+							tingkat_pelanggaran: null,
 						});
 					}
 					setForm({

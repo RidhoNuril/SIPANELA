@@ -26,6 +26,7 @@ class Laporan extends Model
         'waktu_kejadian',
         'status',
         'tanggal_laporan',
+        'tingkat_penanganan',
     ];
 
     // Menentukan konversi tipe untuk atribut model saat dibaca atau disimpan.

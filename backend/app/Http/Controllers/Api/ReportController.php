@@ -105,6 +105,7 @@ class ReportController extends Controller
                 'integer',
                 Rule::exists('users', 'id_users')->where('role', 'petugas'),
             ],
+            'tingkat_penanganan' => ['required', Rule::in(['rendah', 'sedang', 'tinggi'])],
         ]);
 
         // Menjaga operasi database dalam satu kesatuan: semua berhasil atau dibatalkan.
@@ -115,6 +116,9 @@ class ReportController extends Controller
                 ->firstOrFail();
             $wasAssignedTo = $reportRecord->id_petugas;
             $reportRecord->id_petugas = $validated['id_petugas'];
+            if (array_key_exists('tingkat_penanganan', $validated)) {
+                $reportRecord->tingkat_penanganan = $validated['tingkat_penanganan'];
+            }
             $reportRecord->save();
 
             if ($validated['id_petugas']
@@ -526,6 +530,7 @@ class ReportController extends Controller
             'deskripsi_kejadian' => $report->deskripsi_kejadian,
             'status' => $report->status,
             'id_petugas' => $report->id_petugas,
+            'tingkat_penanganan' => $report->tingkat_penanganan,
             'petugas' => $report->petugas?->name ?: $report->petugas?->username,
             'bukti_pendukung_count' => $report->bukti_pendukung_count,
             'bukti_pendukung' => $report->buktiPendukung

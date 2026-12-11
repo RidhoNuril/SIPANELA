@@ -121,6 +121,7 @@ export default function DetailLaporanMasuk() {
 	const [report, setReport] = useState(null);
 	const [status, setStatus] = useState('menunggu');
 	const [petugas, setPetugas] = useState('');
+	const [tingkatPenanganan, setTingkatPenanganan] = useState('');
 	const [assignees, setAssignees] = useState([]);
 	const [catatanPelapor, setCatatanPelapor] = useState('');
 	const [catatanPetugas, setCatatanPetugas] = useState('');
@@ -159,6 +160,7 @@ export default function DetailLaporanMasuk() {
 				setErrorMessage('');
 				setStatus(foundReport.status ?? 'menunggu');
 				setPetugas(foundReport.id_petugas ? String(foundReport.id_petugas) : '');
+				setTingkatPenanganan(foundReport.tingkat_penanganan ?? '');
 				setAssignees(users);
 			})
 			.catch((error) => {
@@ -234,9 +236,14 @@ export default function DetailLaporanMasuk() {
 		setToast(null);
 
 		try {
-			const updatedReport = await assignReportPetugas(report.id_laporan, petugas || null);
+			const updatedReport = await assignReportPetugas(
+				report.id_laporan,
+				petugas || null,
+				tingkatPenanganan || null,
+			);
 			setReport(updatedReport);
 			setPetugas(updatedReport.id_petugas ? String(updatedReport.id_petugas) : '');
+			setTingkatPenanganan(updatedReport.tingkat_penanganan ?? '');
 			setToast({
 				type: 'success',
 				title: 'Penugasan diperbarui',
@@ -420,6 +427,22 @@ export default function DetailLaporanMasuk() {
 													))}
 												</select>
 											</label>
+											<label className="mt-3 block">
+												<span className="mb-1.5 block text-sm font-semibold text-[#163B5B]">
+													Urgensi Penanganan
+												</span>
+												<select
+													value={tingkatPenanganan}
+													onChange={(event) => setTingkatPenanganan(event.target.value)}
+													className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-sky-400"
+													required
+												>
+													<option value="">-- Belum ditentukan --</option>
+													<option value="rendah">Rendah</option>
+													<option value="sedang">Sedang</option>
+													<option value="tinggi">Tinggi</option>
+												</select>
+											</label>
 											<button
 												type="submit"
 												disabled={isAssigning}
@@ -429,7 +452,12 @@ export default function DetailLaporanMasuk() {
 											</button>
 										</form>
 									) : (
-										<ReadOnlyField label="Petugas yang Ditugaskan" value={report.petugas} />
+										<>
+											<div className="mb-3">
+												<ReadOnlyField label="Petugas yang Ditugaskan" value={report.petugas} />
+											</div>
+											<ReadOnlyField label="Urgensi Penanganan" value={tingkatPenanganan} />
+										</>
 									)}
 
 									{(petugasReminderWhatsappUrl && isSuperAdmin) && (

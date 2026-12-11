@@ -163,8 +163,9 @@ export function updateReport(id, updates) {
 }
 
 // Mengirim perubahan penugasan petugas untuk laporan melalui API.
-export function assignReportPetugas(id, idPetugas) {
+export function assignReportPetugas(id, idPetugas, tingkatPenanganan) {
 	return api.patch(`/reports/${encodeURIComponent(id)}/assignment`, {
 		id_petugas: idPetugas,
+		tingkat_penanganan: tingkatPenanganan,
 	}).then((response) => response.data.report);
 }

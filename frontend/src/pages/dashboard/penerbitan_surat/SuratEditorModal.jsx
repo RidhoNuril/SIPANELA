@@ -156,6 +156,9 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 		: '';
 	const isInspectionAtLimit = reportLetters.length >= MAX_CASE_LETTERS_PER_INSPECTION;
 	const isBap = type === BAP_TYPE;
+	const violationLevel = inspection?.tingkat_pelanggaran
+		? `${inspection.tingkat_pelanggaran[0]}${inspection.tingkat_pelanggaran.slice(1)}`
+		: 'Belum ditentukan';
 	const selectedEvidenceCount = selectedExistingPhotoIds.length + selectedInspectionPhotoIndices.length;
 	const photoError = Object.entries(errors)
 		.find(([field]) => (
@@ -397,7 +400,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 				>
 					<header className="flex items-start justify-between gap-4 border-b border-slate-100 bg-[#EFF5FF] px-5 py-4 sm:px-7">
 						<div className="flex items-start gap-3">
-							<span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#0B3C65]">
+							<span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0B3C65] text-white">
 								<Icon name="mail" className="text-lg" />
 							</span>
 							<div>
@@ -414,40 +417,45 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 							onClick={onClose}
 							disabled={isSaving}
 							aria-label="Tutup formulir"
-							className="rounded-lg p-2 text-slate-500 hover:bg-white hover:text-[#0B3C65] disabled:opacity-50"
+							className="rounded-lg p-2 text-slate-800 hover:bg-white transition-all duration-200 disabled:opacity-50"
 						>
 							<Icon name="x" />
 						</button>
 					</header>
 
-					<nav aria-label="Konten surat" className="flex gap-2 border-b border-slate-100 px-5 py-3 sm:px-7">
-						<button
-							type="button"
-							onClick={() => setActiveView('form')}
-							aria-current={!isArchiveVisible ? 'page' : undefined}
-							className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${!isArchiveVisible
-								? 'bg-[#0B3C65] text-white'
-								: 'text-slate-600 hover:bg-[#EFF5FF] hover:text-[#0B3C65]'
-								}`}
-						>
-							Penerbitan Surat
-						</button>
-						<button
-							type="button"
-							onClick={() => {
-								setActiveView('archive')
-								if (isEditing) {
-									resetForm();
-								}
-							}}
-							aria-current={isArchiveVisible ? 'page' : undefined}
-							className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${isArchiveVisible
-								? 'bg-[#0B3C65] text-white'
-								: 'text-slate-600 hover:bg-[#EFF5FF] hover:text-[#0B3C65]'
-								}`}
-						>
-							Arsip Surat ({reportLetters.length})
-						</button>
+					<nav aria-label="Konten surat" className="flex gap-2 items-center sm:justify-between flex-wrap-reverse border-b border-slate-100 px-5 py-3 sm:px-7">
+						<div className='flex gap-2'>
+							<button
+								type="button"
+								onClick={() => setActiveView('form')}
+								aria-current={!isArchiveVisible ? 'page' : undefined}
+								className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${!isArchiveVisible
+									? 'bg-[#0B3C65] text-white'
+									: 'text-slate-600 hover:bg-[#EFF5FF] hover:text-[#0B3C65]'
+									}`}
+							>
+								Penerbitan Surat
+							</button>
+							<button
+								type="button"
+								onClick={() => {
+									setActiveView('archive')
+									if (isEditing) {
+										resetForm();
+									}
+								}}
+								aria-current={isArchiveVisible ? 'page' : undefined}
+								className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${isArchiveVisible
+									? 'bg-[#0B3C65] text-white'
+									: 'text-slate-600 hover:bg-[#EFF5FF] hover:text-[#0B3C65]'
+									}`}
+							>
+								Arsip Surat ({reportLetters.length})
+							</button>
+						</div>
+						<p className="text-xs font-medium text-slate-700 sm:mb-0 sm:p-0 mb-2 p-2">
+							Tingkat Pelanggaran : <span className={`capitalize px-2.5 py-1 rounded-lg ${violationLevel == 'ringan' ? 'bg-emerald-100 text-emerald-800' : (violationLevel == 'sedang') ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'}`}>{violationLevel}</span>
+						</p>
 					</nav>
 
 					{isArchiveVisible ? (
@@ -478,6 +486,7 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 									retryAvailabilityCheck={retryAvailabilityCheck}
 									reportLetters={reportLetters}
 									errors={errors}
+									tingkatPelanggaran={inspection?.tingkat_pelanggaran}
 								/>
 								<LetterDetailsForm
 									isInspectionAtLimit={isInspectionAtLimit}

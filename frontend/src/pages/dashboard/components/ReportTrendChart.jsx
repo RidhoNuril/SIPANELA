@@ -27,8 +27,8 @@ export default function ReportTrendChart({ activeTab, data, chartPeak, chartGrid
 			<div className="relative pt-6 pb-2">
 				<div className="absolute inset-x-0 top-6 bottom-10 flex flex-col justify-between pointer-events-none">
 					{chartGridLines.slice(0, 3).map((value, idx) => (
-						<div key={idx} className="border-b border-dashed border-gray-100 w-full relative">
-							<span className="absolute -top-3 right-0 text-[10px] text-gray-300 font-semibold">{value}</span>
+						<div key={idx} className={`border-b ${value != 0 ? 'border-dashed border-gray-200' : 'border-gray-400'} w-full relative`}>
+							<span className="absolute -top-5 right-0 text-[10px] text-gray-600 font-semibold">{value}</span>
 						</div>
 					))}
 				</div>
@@ -59,15 +59,11 @@ export default function ReportTrendChart({ activeTab, data, chartPeak, chartGrid
 									></div>
 								)}
 							</div>
-							<span className="text-xs font-semibold text-gray-600 mt-3">{item.label}</span>
+							<span className="text-xs font-semibold text-gray-600 mt-4">{item.label}</span>
 						</div>
 					))}
 				</div>
 
-				<div className="border-t border-gray-200 mt-2 flex justify-between items-center pt-2">
-					<span className="text-[10px] text-transparent">0</span>
-					<span className="text-[10px] text-gray-600 font-semibold">0</span>
-				</div>
 			</div>
 		</div>
 	);

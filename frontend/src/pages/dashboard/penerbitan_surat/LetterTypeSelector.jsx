@@ -1,7 +1,7 @@
 import { CASE_LETTER_TYPES, MAX_CASE_LETTERS_PER_INSPECTION } from './caseLetterConfig.js';
 
 // Menampilkan pilihan jenis surat dan ketersediaan penerbitannya.
-export default function LetterTypeSelector({ isEditing, type, issuedTypes, editingLetter, isAvailabilityLoading, availabilityError, isInspectionAtLimit, selectLetterType, setErrors, retryAvailabilityCheck, reportLetters, errors }) {
+export default function LetterTypeSelector({ isEditing, type, issuedTypes, editingLetter, isAvailabilityLoading, availabilityError, isInspectionAtLimit, selectLetterType, setErrors, retryAvailabilityCheck, reportLetters, errors, tingkatPelanggaran }) {
 	return (
 		<>
 			{!isEditing && (
@@ -23,6 +23,7 @@ export default function LetterTypeSelector({ isEditing, type, issuedTypes, editi
 									const isAlreadyIssued = issuedTypes.has(item.value)
 										&& item.value !== editingLetter?.jenis_surat;
 									const availabilityUnknown = isAvailabilityLoading || Boolean(availabilityError);
+									const isRecommended = item.recommendedLevels?.includes(tingkatPelanggaran);
 
 									return (
 										<label
@@ -48,7 +49,14 @@ export default function LetterTypeSelector({ isEditing, type, issuedTypes, editi
 												className="mt-1 h-4 w-4 shrink-0 accent-[#0B3C65] disabled:cursor-not-allowed"
 											/>
 											<span className={isAlreadyIssued ? 'opacity-50' : ''}>
-												<span className="block text-sm font-semibold text-[#163B5B]">{item.label}</span>
+												<span className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-[#163B5B]">
+													{item.label}
+													{isRecommended && (
+														<span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+															Rekomendasi
+														</span>
+													)}
+												</span>
 												<span className="mt-1 block text-xs leading-relaxed text-slate-500">{item.description}</span>
 												{isAlreadyIssued && (
 													<span className="mt-1 block text-[11px] font-semibold text-amber-700">Sudah diterbitkan</span>

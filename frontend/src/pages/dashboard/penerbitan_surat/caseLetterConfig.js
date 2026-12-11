@@ -11,6 +11,7 @@ export const CASE_LETTER_TYPES = [
 		value: 'surat_peringatan',
 		label: 'Surat Peringatan',
 		description: 'Pemberitahuan resmi mengenai pelanggaran beserta tindakan perbaikan yang diharapkan.',
+		recommendedLevels: ['ringan'],
 		fields: [
 			{ name: 'nomor_surat', label: 'Nomor Surat Peringatan', type: 'text', required: true, placeholder: 'Contoh: 0001/SP/SATGAS-AN/2026' },
 			...COMMON_LETTER_FIELDS,
@@ -23,6 +24,7 @@ export const CASE_LETTER_TYPES = [
 		value: 'surat_panggilan_klarifikasi',
 		label: 'Surat Panggilan Klarifikasi',
 		description: 'Permintaan keterangan dari pihak terkait pada jadwal dan lokasi klarifikasi yang ditentukan.',
+		recommendedLevels: ['ringan', 'sedang', 'berat'],
 		fields: [
 			{ name: 'nomor_surat', label: 'Nomor Surat Klarifikasi', type: 'text', required: true, placeholder: 'Contoh: 0001/SPK/SATGAS-AN/2026' },
 			...COMMON_LETTER_FIELDS,
@@ -35,8 +37,9 @@ export const CASE_LETTER_TYPES = [
 	},
 	{
 		value: 'surat_rujukan_konseling_rehab',
-		label: 'Surat Rujukan Konseling / Rehabilitasi',
+		label: 'Surat Rujukan Konseling',
 		description: 'Pengantar pihak terkait ke layanan konseling atau rehabilitasi untuk memperoleh pendampingan.',
+		recommendedLevels: ['ringan'],
 		fields: [
 			{ name: 'nomor_surat', label: 'Nomor Surat Rujukan', type: 'text', required: true, placeholder: 'Contoh: 0001/SRK/SATGAS-AN/2026' },
 			...COMMON_LETTER_FIELDS,
@@ -50,6 +53,7 @@ export const CASE_LETTER_TYPES = [
 		value: 'surat_pemanggilan',
 		label: 'Surat Pemanggilan Orang Tua',
 		description: 'Panggilan resmi untuk orang tua / wali mahasiswa dalam proses tindak lanjut penanganan kasus.',
+		recommendedLevels: ['sedang', 'berat'],
 		fields: [
 			{ name: 'nomor_surat', label: 'Nomor Surat Pemanggilan', type: 'text', required: true, placeholder: 'Contoh: 0001/SPO/SATGAS-AN/2026' },
 			...COMMON_LETTER_FIELDS,
@@ -64,6 +68,7 @@ export const CASE_LETTER_TYPES = [
 		value: 'surat_berita_acara_pemeriksaan',
 		label: 'Surat Berita Acara Pemeriksaan',
 		description: 'Dokumen pencatatan pemeriksaan, termasuk waktu, tempat, dan uraian pemeriksaan.',
+		recommendedLevels: ['sedang', 'berat'],
 		fields: [
 			{ name: 'nomor_surat', label: 'Nomor Surat BAP', type: 'text', required: true, placeholder: 'Contoh: 0001/BAP/SATGAS-AN/2026' },
 			...COMMON_LETTER_FIELDS,
@@ -79,6 +84,7 @@ export const CASE_LETTER_TYPES = [
 		value: 'surat_pernyataan_wajib_lapor',
 		label: 'Surat Pernyataan Wajib Lapor',
 		description: 'Komitmen mahasiswa kategori ringan untuk wajib lapor, mengikuti kegiatan positif, dan bebas narkoba.',
+		recommendedLevels: ['ringan'],
 		fields: [
 			{ name: 'nomor_surat', label: 'Nomor Surat Pernyataan', type: 'text', required: true, placeholder: 'Contoh: 0001/SPWL/SATGAS-AN/2026' },
 			...COMMON_LETTER_FIELDS,

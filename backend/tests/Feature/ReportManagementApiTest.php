@@ -24,6 +24,7 @@ class ReportManagementApiTest extends TestCase
 
     public function test_report_and_verification_tables_have_the_refactored_columns(): void
     {
+        $this->assertTrue(Schema::hasColumn('laporan', 'tingkat_pelanggaran'));
         $this->assertFalse(Schema::hasColumn('laporan', 'catatan_penanganan'));
         $this->assertFalse(Schema::hasColumn('laporan', 'hasil_akhir'));
         $this->assertFalse(Schema::hasColumn('verifikasi_laporan', 'catatan'));
@@ -61,6 +62,84 @@ class ReportManagementApiTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data.reports')
             ->assertJsonPath('data.reports.0.id_laporan', $reportWithoutInspection->id_laporan);
+    }
+
+    public function test_report_list_and_detail_include_the_violation_level(): void
+    {
+        $superadmin = User::factory()->create(['role' => 'superadmin']);
+        $reporter = User::factory()->create(['role' => 'pelapor']);
+        $report = $this->createReport($reporter, $this->createJenis(), null);
+        $report->update(['tingkat_pelanggaran' => 'sedang']);
+
+        $this->actingAs($superadmin, 'web')
+            ->getJson('/api/reports')
+            ->assertOk()
+            ->assertJsonPath('data.reports.0.tingkat_pelanggaran', 'sedang');
+
+        $this->actingAs($superadmin, 'web')
+            ->getJson('/api/reports/'.$report->id_laporan)
+            ->assertOk()
+            ->assertJsonPath('data.report.tingkat_pelanggaran', 'sedang');
+    }
+
+    public function test_assignment_saves_and_validates_the_violation_level(): void
+    {
+        $superadmin = User::factory()->create(['role' => 'superadmin']);
+        $petugas = User::factory()->create(['role' => 'petugas']);
+        $reporter = User::factory()->create(['role' => 'pelapor']);
+        $report = $this->createReport($reporter, $this->createJenis(), null);
+
+        $this->actingAs($superadmin, 'web')
+            ->patchJson('/api/reports/'.$report->id_laporan.'/assignment', [
+                'id_petugas' => $petugas->getKey(),
+                'tingkat_pelanggaran' => 'berat',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.report.tingkat_pelanggaran', 'berat');
+
+        $this->assertDatabaseHas('laporan', [
+            'id_laporan' => $report->id_laporan,
+            'tingkat_pelanggaran' => 'berat',
+        ]);
+
+        $this->actingAs($superadmin, 'web')
+            ->patchJson('/api/reports/'.$report->id_laporan.'/assignment', [
+                'id_petugas' => $petugas->getKey(),
+                'tingkat_pelanggaran' => 'invalid',
+            ])
+            ->assertUnprocessable();
+    }
+
+    public function test_report_update_can_set_or_clear_the_violation_level(): void
+    {
+        $superadmin = User::factory()->create(['role' => 'superadmin']);
+        $reporter = User::factory()->create(['role' => 'pelapor']);
+        $report = $this->createReport($reporter, $this->createJenis(), null);
+
+        $this->actingAs($superadmin, 'web')
+            ->patchJson('/api/reports/'.$report->id_laporan, [
+                'tingkat_pelanggaran' => 'ringan',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.report.tingkat_pelanggaran', 'ringan');
+
+        $this->actingAs($superadmin, 'web')
+            ->patchJson('/api/reports/'.$report->id_laporan, [
+                'tingkat_pelanggaran' => null,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.report.tingkat_pelanggaran', null);
+
+        $this->actingAs($superadmin, 'web')
+            ->patchJson('/api/reports/'.$report->id_laporan, [
+                'tingkat_pelanggaran' => 'invalid',
+            ])
+            ->assertUnprocessable();
+
+        $this->assertDatabaseHas('laporan', [
+            'id_laporan' => $report->id_laporan,
+            'tingkat_pelanggaran' => null,
+        ]);
     }
 
     public function test_petugas_only_sees_and_opens_assigned_reports(): void

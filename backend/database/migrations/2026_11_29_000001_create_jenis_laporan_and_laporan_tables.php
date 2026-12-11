@@ -28,6 +28,7 @@ return new class extends Migration
             $table->enum('status', ['menunggu', 'diverifikasi', 'investigasi', 'selesai', 'ditolak']);
             $table->timestamp('tanggal_laporan');
             $table->unsignedInteger('id_petugas')->nullable();
+            $table->enum('tingkat_penanganan', ['rendah', 'sedang', 'tinggi'])->nullable()->default(null);
 
             $table->foreign('id_user')->references('id_users')->on('users');
             $table->foreign('id_jenis')->references('id_jenis')->on('jenis_laporan');
