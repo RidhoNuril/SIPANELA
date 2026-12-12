@@ -64,11 +64,6 @@ export default function SurveyKepuasan() {
 							Coba lagi
 						</button>
 					</div>
-				) : isLoading ? (
-					<p className="rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status">
-						<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
-						Memuat survei...
-					</p>
 				) : (
 					<DataTable
 						data={surveys}
@@ -78,6 +73,7 @@ export default function SurveyKepuasan() {
 						emptyMessage={user?.role === 'pelapor'
 							? 'Belum ada laporan Anda yang berstatus selesai.'
 							: 'Belum ada survei yang tersedia.'}
+						isLoading={isLoading}
 					/>
 				)}
 			</div>

@@ -3,6 +3,7 @@ import Footer from '../../../components/common/Footer.jsx';
 import Navbar from '../../../components/common/Navbar.jsx';
 import { Link } from 'react-router-dom';
 import Icon from '../../../components/common/Icon.jsx';
+import Skeleton from '../../../components/common/Skeleton.jsx';
 import { getEducationArticles } from '../../../services/berandaService.js';
 
 // Menampilkan ringkasan artikel sebagai kartu yang dapat dibuka.
@@ -99,10 +100,29 @@ export default function Artikel() {
                             {loadError}
                         </p>
                     ) : isLoading ? (
-                        <p role="status" className="rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2">
-					        <span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
-                            Memuat artikel ...
-                        </p>
+                        <div role="status" aria-label="Memuat artikel" aria-busy="true">
+                            <span className="sr-only">Memuat artikel...</span>
+                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                                {Array.from({ length: 6 }, (_, index) => (
+                                    <article key={index} aria-hidden="true" className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#E1E8EF] bg-white shadow-sm">
+                                        <Skeleton className="h-40 w-full rounded-none" />
+                                        <div className="flex flex-1 flex-col px-4 pb-4 pt-3">
+                                            <div className="flex items-center gap-2">
+                                                <Skeleton className="h-3 w-16" />
+                                                <Skeleton className="h-3 w-20" />
+                                            </div>
+                                            <Skeleton className="mt-3 h-5 w-3/4" />
+                                            <Skeleton className="mt-2 h-3 w-full" />
+                                            <Skeleton className="mt-2 h-3 w-5/6" />
+                                            <Skeleton className="mt-2 h-3 w-2/3" />
+                                            <div className="mt-auto border-t border-[#E9EEF2] pt-3">
+                                                <Skeleton className="h-9 w-full rounded-full" />
+                                            </div>
+                                        </div>
+                                    </article>
+                                ))}
+                            </div>
+                        </div>
                     ) : articles.length > 0 ? (
                         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                             {articles.map((article) => (

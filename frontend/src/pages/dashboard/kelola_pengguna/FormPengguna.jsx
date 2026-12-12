@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import DashboardLayout from '../../../components/common/DashboardLayout';
+import Skeleton from '../../../components/common/Skeleton.jsx';
 import Toast from '../../../components/common/Toast.jsx';
 import { createUser, getUserById, updateUser } from '../../../services/userService.js';
 
@@ -117,10 +118,25 @@ export default function FormPengguna({ mode = 'create' }) {
 	if (isLoading) {
 		return (
 			<DashboardLayout>
-				<p className="rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status">
-					<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
-					Memuat pengguna...
-				</p>
+				<div role="status" aria-label="Memuat pengguna" aria-busy="true" className="max-w-full">
+					<span className="sr-only">Memuat pengguna...</span>
+					<div className="mb-5">
+						<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">Edit Pengguna</h2>
+						<p className="mt-1 text-sm text-slate-600">Perbarui data akun pengguna.</p>
+					</div>
+					<div aria-hidden="true" className="grid gap-x-3 gap-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2 sm:p-6">
+						{[0, 1, 2, 3, 4, 5, 6].map((field) => (
+							<div key={field}>
+								<Skeleton className="h-3 w-24" />
+								<Skeleton className="mt-2 h-9 w-full rounded-lg" />
+							</div>
+						))}
+						<div className="mt-1 flex justify-end gap-2 border-t border-slate-200 pt-3 sm:col-span-2">
+							<Skeleton className="h-11 w-24 rounded-lg" />
+							<Skeleton className="h-11 w-36 rounded-lg" />
+						</div>
+					</div>
+				</div>
 			</DashboardLayout>
 		);
 	}

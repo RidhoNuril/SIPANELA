@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Icon from '../../../components/common/Icon';
 import DashboardLayout from '../../../components/common/DashboardLayout';
+import Skeleton from '../../../components/common/Skeleton.jsx';
 import Toast from '../../../components/common/Toast.jsx';
 import { useAuth } from '../../../contexts/authContext.js';
 import { EvidenceLightbox, ReportEvidencePanel } from './ReportEvidencePanel.jsx';
@@ -263,10 +264,68 @@ export default function DetailLaporanMasuk() {
 	return (
 		<DashboardLayout>
 			{isLoading ? (
-				<p className="text-sm text-slate-500 flex items-center gap-2">
-					<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
-					Memuat detail laporan...
-				</p>
+				<div role="status" aria-label="Memuat detail laporan" aria-busy="true">
+					<span className="sr-only">Memuat detail laporan...</span>
+					<header className="mb-5">
+						<button
+							type="button"
+							onClick={() => navigate('/dashboard/laporan')}
+							className="mb-3 inline-flex items-center gap-2 text-xs font-semibold text-[#0B3C65] hover:underline"
+						>
+							<Icon name="arrow-left-outline" />
+							Kembali ke Laporan Masuk
+						</button>
+						<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">Edit Data Laporan Masuk</h2>
+						<p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600">
+							Perbarui dan sesuaikan rincian informasi laporan dugaan tindak penyalahgunaan atau
+							peredaran di lingkungan kampus POLINELA.
+						</p>
+					</header>
+					<div aria-hidden="true" className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)]">
+						<div className="space-y-5">
+							<section className="rounded-xl border-t-2 border-[#0B3C65] bg-white p-6 shadow-sm">
+								<Skeleton className="h-8 w-64" />
+								<div className="mt-4 grid gap-3 sm:grid-cols-2">
+									{[0, 1, 2, 3].map((field) => (
+										<div key={field}>
+											<Skeleton className="h-3 w-36" />
+											<Skeleton className="mt-2 h-10 w-full rounded-lg" />
+										</div>
+									))}
+								</div>
+								<Skeleton className="mt-4 h-10 w-full rounded-lg" />
+								<Skeleton className="mt-4 h-10 w-full rounded-lg" />
+								<Skeleton className="mt-4 h-20 w-full rounded-lg" />
+							</section>
+							<section className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+								<Skeleton className="h-8 w-52" />
+								<div className="mt-5 space-y-4">
+									{[0, 1].map((entry) => (
+										<div key={entry} className="border-l-2 border-[#D8E7F5] pl-4">
+											<Skeleton className="h-4 w-36" />
+											<Skeleton className="mt-2 h-3 w-48" />
+											<Skeleton className="mt-3 h-3 w-full" />
+											<Skeleton className="mt-2 h-3 w-4/5" />
+										</div>
+									))}
+								</div>
+							</section>
+						</div>
+						<div className="space-y-4">
+							<section className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+								<Skeleton className="h-8 w-48" />
+								<Skeleton className="mt-4 h-10 w-full rounded-lg" />
+								<Skeleton className="mt-3 h-10 w-full rounded-lg" />
+								<Skeleton className="mt-3 h-10 w-full rounded-lg" />
+							</section>
+							<section className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+								<Skeleton className="h-8 w-40" />
+								<Skeleton className="mt-4 h-10 w-full rounded-lg" />
+								<Skeleton className="mt-3 h-24 w-full rounded-lg" />
+							</section>
+						</div>
+					</div>
+				</div>
 			) : !report ? (
 				<div>
 					<p role="alert" className="mb-4 text-sm text-rose-600">

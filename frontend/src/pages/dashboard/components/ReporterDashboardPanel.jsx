@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Icon from '../../../components/common/Icon.jsx';
+import Skeleton from '../../../components/common/Skeleton.jsx';
 
 const reportingSteps = [
 	{
@@ -75,14 +76,13 @@ export default function ReporterDashboardPanel({ dashboardError, setReloadKey, r
 								<Icon name={stat.icon} className="text-[13px]" />
 							</span>
 						</div>
-						<div className="mt-2 text-[26px] font-extrabold leading-none text-[#17314D]">{stat.value}</div>
+						<div className="mt-2 text-[26px] font-extrabold leading-none text-[#17314D]">
+							{isLoadingReporterData ? <Skeleton className="h-7 w-20" /> : stat.value}
+						</div>
 						<p className={`mt-2 text-[12px] font-semibold flex items-center gap-2 ${stat.noteClass}`}>
 							{stat.label === 'TOTAL ADUAN' && <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#315EAF]" />}
-							{isLoadingReporterData && (
-								<span className="h-4 w-4 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
-							)}
 							{isLoadingReporterData
-								? 'Memuat data...'
+								? <Skeleton className="h-3 w-24" />
 								: stat.label === 'DALAM PROSES' && latestReport
 									? `Tahap ${latestReport.status}`
 									: stat.label === 'TOTAL ADUAN' && latestReport

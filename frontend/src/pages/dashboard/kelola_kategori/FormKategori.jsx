@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import DashboardLayout from '../../../components/common/DashboardLayout';
 import Icon from '../../../components/common/Icon';
+import Skeleton from '../../../components/common/Skeleton.jsx';
 import Toast from '../../../components/common/Toast.jsx';
 import { createCategory, getCategoryById, updateCategory } from '../../../services/categoryService.js';
 
@@ -86,10 +87,32 @@ export default function FormKategori({ mode = 'create', initialValues = {} }) {
 	if (isEditing && isLoading) {
 		return (
 			<DashboardLayout>
-				<p className="rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status">
-					<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
-					Memuat kategori...
-				</p>
+				<div role="status" aria-label="Memuat kategori" aria-busy="true" className="max-w-full">
+					<span className="sr-only">Memuat kategori...</span>
+					<div className="mb-6">
+						<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">Edit Kategori</h2>
+						<p className="mt-1 max-w-2xl text-sm text-slate-600">
+							Manajemen publikasi berita, edukasi bahaya narkoba, dan sosialisasi kampus POLINELA.
+						</p>
+					</div>
+					<div aria-hidden="true" className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+						<Skeleton className="h-4 w-32" />
+						<Skeleton className="mt-2 h-11 w-full rounded-xl" />
+						<Skeleton className="mt-3 h-3 w-3/4" />
+						<div className="mt-6 flex gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+							<Skeleton className="h-6 w-6 shrink-0 rounded-full" />
+							<div className="w-full">
+								<Skeleton className="h-4 w-36" />
+								<Skeleton className="mt-2 h-3 w-full" />
+								<Skeleton className="mt-2 h-3 w-4/5" />
+							</div>
+						</div>
+						<div className="mt-6 flex justify-end gap-3 border-t border-slate-200 pt-4">
+							<Skeleton className="h-12 w-28 rounded-xl" />
+							<Skeleton className="h-12 w-36 rounded-xl" />
+						</div>
+					</div>
+				</div>
 			</DashboardLayout>
 		);
 	}

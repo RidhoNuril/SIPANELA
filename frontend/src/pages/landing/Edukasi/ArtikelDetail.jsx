@@ -4,6 +4,7 @@ import DOMPurify from 'dompurify';
 import Footer from '../../../components/common/Footer.jsx';
 import Navbar from '../../../components/common/Navbar.jsx';
 import Icon from '../../../components/common/Icon.jsx';
+import Skeleton from '../../../components/common/Skeleton.jsx';
 import { getEducationArticle } from '../../../services/berandaService.js';
 
 // Memformat artikel tanggal sebelum ditampilkan.
@@ -69,10 +70,25 @@ export default function ArtikelDetail() {
                     </Link>
 
                     {isLoading ? (
-                        <p role="status" className="mt-7 rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2">
-					        <span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
-                            Memuat artikel...
-                        </p>
+                        <div role="status" aria-label="Memuat artikel" aria-busy="true" className="mt-7">
+                            <span className="sr-only">Memuat artikel...</span>
+                            <Skeleton className="h-8 w-3/4" />
+                            <div className="mt-3 flex flex-wrap gap-3">
+                                <Skeleton className="h-5 w-24" />
+                                <Skeleton className="h-5 w-20" />
+                                <Skeleton className="h-5 w-24" />
+                                <Skeleton className="h-5 w-16" />
+                            </div>
+                            <Skeleton className="mt-4 aspect-16/10 w-full rounded-lg" />
+                            <div className="mt-5 space-y-3">
+                                <Skeleton className="h-4 w-full" />
+                                <Skeleton className="h-4 w-full" />
+                                <Skeleton className="h-4 w-11/12" />
+                                <Skeleton className="h-4 w-full" />
+                                <Skeleton className="h-4 w-4/5" />
+                                <Skeleton className="h-4 w-full" />
+                            </div>
+                        </div>
                     ) : loadError ? (
                         <p role="alert" className="mt-7 rounded-xl border border-rose-100 bg-white p-5 text-sm text-rose-700">
                             {loadError}

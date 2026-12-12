@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Icon from '../../../components/common/Icon.jsx';
 import Modal from '../../../components/common/Modal.jsx';
+import Skeleton from '../../../components/common/Skeleton.jsx';
 import Toast from '../../../components/common/Toast.jsx';
 import { deleteCaseLetter, downloadCaseLetterDocx, getCaseLetters } from '../../../services/caseLetterService.js';
 import { getCaseLetterType } from './caseLetterConfig.js';
@@ -113,9 +114,33 @@ export default function ArsipSuratKasus({ inspectionId, onEdit, onDeleted }) {
 					</button>
 				</div>
 			) : isLoading ? (
-				<div className="flex items-center gap-3">
-					<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
-					<p className="rounded-xl bg-white text-sm text-slate-600" role="status">Memuat arsip surat...</p>
+				<div role="status" aria-label="Memuat arsip surat" aria-busy="true" className="grid gap-4 lg:grid-cols-2">
+					<span className="sr-only">Memuat arsip surat...</span>
+					{[0, 1].map((card) => (
+						<article key={card} aria-hidden="true" className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+							<div className="flex items-center justify-between gap-3 bg-[#0B3C65] px-6 py-3">
+								<Skeleton className="h-4 w-40 bg-slate-300" />
+								<Skeleton className="h-3 w-24 bg-slate-300" />
+							</div>
+							<div className="flex h-full flex-col justify-between p-6">
+								<div className="mb-2">
+									<Skeleton className="mt-2 h-4 w-36" />
+									<div className="mt-4 mb-3 grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-3">
+										{[0, 1, 2, 3].map((row) => (
+											<div key={row} className="contents">
+												<Skeleton className="h-3 w-20" />
+												<Skeleton className="h-3 w-3/4" />
+											</div>
+										))}
+									</div>
+								</div>
+								<div className="mt-4 flex gap-2 border-t border-slate-100 pt-4">
+									<Skeleton className="h-9 w-24 rounded-lg" />
+									<Skeleton className="h-9 w-28 rounded-lg" />
+								</div>
+							</div>
+						</article>
+					))}
 				</div>
 			) : letters.length ? (
 				<div className="grid gap-4 lg:grid-cols-2">

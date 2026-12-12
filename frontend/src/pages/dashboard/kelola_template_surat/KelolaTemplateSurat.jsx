@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import DashboardLayout from '../../../components/common/DashboardLayout.jsx';
 import Icon from '../../../components/common/Icon.jsx';
 import Modal from '../../../components/common/Modal.jsx';
+import Skeleton from '../../../components/common/Skeleton.jsx';
 import Toast from '../../../components/common/Toast.jsx';
 import { CASE_LETTER_TYPES, getCaseLetterFields } from '../penerbitan_surat/caseLetterConfig.js';
 import {
@@ -224,10 +225,29 @@ export default function KelolaTemplateSurat() {
 					</button>
 				</div>
 			) : isLoading ? (
-				<p className="flex items-center gap-3 rounded-xl bg-white p-5 text-sm text-slate-600" role="status">
-					<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
-					Memuat template...
-				</p>
+				<div role="status" aria-label="Memuat template" aria-busy="true" className="grid gap-4 lg:grid-cols-2">
+					<span className="sr-only">Memuat template...</span>
+					{[0, 1, 2, 3].map((card) => (
+						<article key={card} aria-hidden="true" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+							<div className="flex flex-wrap items-start justify-between gap-3">
+								<div className="w-full max-w-56">
+									<Skeleton className="h-5 w-3/4" />
+									<Skeleton className="mt-2 h-3 w-2/3" />
+								</div>
+								<Skeleton className="h-6 w-24 rounded-full" />
+							</div>
+							<div className="mt-5 space-y-3">
+								<Skeleton className="h-3 w-full" />
+								<Skeleton className="h-3 w-5/6" />
+								<Skeleton className="h-3 w-2/3" />
+							</div>
+							<div className="mt-5 flex gap-2 border-t border-slate-100 pt-4">
+								<Skeleton className="h-9 w-24 rounded-lg" />
+								<Skeleton className="h-9 w-28 rounded-lg" />
+							</div>
+						</article>
+					))}
+				</div>
 			) : (
 				<div className="grid gap-4 lg:grid-cols-2">
 					{CASE_LETTER_TYPES.map((type) => {

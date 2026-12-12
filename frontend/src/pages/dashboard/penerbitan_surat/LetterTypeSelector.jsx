@@ -1,4 +1,5 @@
 import { CASE_LETTER_TYPES, MAX_CASE_LETTERS_PER_INSPECTION } from './caseLetterConfig.js';
+import Skeleton from '../../../components/common/Skeleton.jsx';
 
 // Menampilkan pilihan jenis surat dan ketersediaan penerbitannya.
 export default function LetterTypeSelector({ isEditing, type, issuedTypes, editingLetter, isAvailabilityLoading, availabilityError, isInspectionAtLimit, selectLetterType, setErrors, retryAvailabilityCheck, reportLetters, errors, tingkatPelanggaran }) {
@@ -68,7 +69,9 @@ export default function LetterTypeSelector({ isEditing, type, issuedTypes, editi
 							</div>
 							{errors.jenis_surat && <p className="mt-2 text-xs text-rose-700" role="alert">{errors.jenis_surat}</p>}
 							{isAvailabilityLoading && (
-								<p className="mt-2 text-xs text-slate-500" role="status">Memeriksa surat yang sudah diterbitkan...</p>
+								<div className="mt-2" role="status" aria-label="Memeriksa surat yang sudah diterbitkan">
+									<Skeleton className="h-3 w-52" />
+								</div>
 							)}
 							{availabilityError && (
 								<div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-rose-700" role="alert">

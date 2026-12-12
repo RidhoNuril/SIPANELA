@@ -174,11 +174,6 @@ export default function Rekapitulasi() {
                             Coba lagi
                         </button>
                     </div>
-                ) : isLoading ? (
-                    <p className="rounded-xl border border-slate-100 bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status">
-					    <span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
-                        Memuat semua data laporan...
-                    </p>
                 ) : (
                     <DataTable
                         data={filteredReports}
@@ -186,6 +181,7 @@ export default function Rekapitulasi() {
                         initialPageSize={5}
                         infoLabel="laporan"
                         emptyMessage="Tidak ada laporan pada rentang tanggal yang dipilih."
+						isLoading={isLoading}
                     />
                 )}
             </div>

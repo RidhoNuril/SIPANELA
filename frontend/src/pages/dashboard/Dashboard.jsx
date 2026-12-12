@@ -4,6 +4,7 @@ import Icon from '../../components/common/Icon';
 import { useAuth } from '../../contexts/authContext.js';
 import { getMyLatestReport } from '../../services/reportService.js';
 import { getSatisfactionSurveys } from '../../services/surveyService.js';
+import Skeleton from '../../components/common/Skeleton.jsx';
 import ReportTrendChart from './components/ReportTrendChart.jsx';
 import ReporterDashboardPanel from './components/ReporterDashboardPanel.jsx';
 import {
@@ -206,10 +207,47 @@ function Dashboard() {
 					)}
 
 					{isLoadingStaffData ? (
-						<p className="mb-8 rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status">
-							<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
-							Memuat statistik laporan...
-						</p>
+						<div className="mb-8" role="status" aria-label="Memuat statistik laporan" aria-busy="true">
+							<span className="sr-only">Memuat statistik laporan...</span>
+							<div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-4">
+								{[
+									{ label: 'TOTAL LAPORAN MASUK', icon: 'box-arrow-in-down', iconClass: 'bg-blue-50 text-blue-600' },
+									{ label: 'TOTAL LAPORAN SELESAI', icon: 'check-circle-fill', iconClass: 'bg-emerald-50 text-emerald-600' },
+									{ label: 'TOTAL LAPORAN DITOLAK', icon: 'x', iconClass: 'bg-rose-50 text-rose-600' },
+									{ label: 'TOTAL KESELURUHAN LAPORAN', icon: 'exclamation-triangle-fill', iconClass: 'bg-amber-50 text-amber-600' },
+								].map((card) => (
+									<div key={card.label} className="relative flex min-h-36 flex-col justify-between overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-xs">
+										<div className="flex items-start justify-between">
+											<span className="text-xs font-bold tracking-wider text-gray-600">{card.label}</span>
+											<div className={`flex h-8 w-8 items-center justify-center rounded-full ${card.iconClass}`}>
+												<Icon name={card.icon} />
+											</div>
+										</div>
+										<div className="mt-6">
+											<Skeleton className="h-10 w-20" />
+										</div>
+									</div>
+								))}
+							</div>
+							<div aria-hidden="true" className="rounded-2xl border border-gray-100 bg-white p-6 shadow-xs">
+								<div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+									<div>
+										<Skeleton className="h-6 w-48" />
+										<Skeleton className="mt-2 h-3 w-72 max-w-full" />
+									</div>
+									<div className="flex flex-wrap gap-6">
+										<Skeleton className="h-4 w-24" />
+										<Skeleton className="h-4 w-24" />
+										<Skeleton className="h-4 w-24" />
+									</div>
+								</div>
+								<div className="flex h-48 items-end justify-between gap-3 px-8 pb-2">
+									{['h-16', 'h-24', 'h-20', 'h-36', 'h-28', 'h-40', 'h-32', 'h-24', 'h-36', 'h-28', 'h-40', 'h-20'].map((height, index) => (
+										<Skeleton key={index} className={`w-full max-w-3.5 rounded-t-md ${height}`} />
+									))}
+								</div>
+							</div>
+						</div>
 					) : (
 					<>
 					{/* Metric Cards Grid */}

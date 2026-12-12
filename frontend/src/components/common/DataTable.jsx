@@ -7,6 +7,7 @@ import {
 	useReactTable
 } from '@tanstack/react-table';
 import Icon from './Icon';
+import Skeleton from './Skeleton.jsx';
 
 // Menampilkan tabel dengan penyaringan, pengurutan, paginasi, dan aksi baris.
 export default function DataTable({
@@ -16,7 +17,8 @@ export default function DataTable({
 	pageSizeOptions = [],
 	initialPageSize = 5,
 	emptyMessage = 'Tidak ada data yang ditemukan.',
-	infoLabel = 'data'
+	infoLabel = 'data',
+	isLoading = false,
 }) {
 	// Menyimpan filter pencarian dan pengaturan halaman tabel.
 	const [globalFilter, setGlobalFilter] = useState('');
@@ -103,7 +105,11 @@ export default function DataTable({
 					</div>
 				)}
 			</div>
-			<div className="bg-white rounded-2xl border border-gray-100 shadow-xs max-w-screen overflow-auto">
+			<div
+				className="bg-white rounded-2xl border border-gray-100 shadow-xs max-w-screen overflow-auto"
+				aria-busy={isLoading}
+			>
+				{isLoading && <span className="sr-only" role="status">Memuat data...</span>}
 
 				{/* Table Container */}
 				<table className="w-full text-left border-collapse">
@@ -128,7 +134,20 @@ export default function DataTable({
 						))}
 					</thead>
 					<tbody className="divide-y divide-gray-100 text-sm">
-						{table.getRowModel().rows.length > 0 ? (
+						{isLoading ? (
+							Array.from({ length: 5 }, (_, rowIndex) => (
+								<tr key={`loading-row-${rowIndex}`} aria-hidden="true">
+									{columns.map((_, columnIndex) => {
+										const widths = ['w-3/4', 'w-1/2', 'w-full', 'w-2/3'];
+										return (
+											<td key={`loading-cell-${columnIndex}`} className="py-4 px-5">
+												<Skeleton className={`h-4 ${widths[(rowIndex + columnIndex) % widths.length]}`} />
+											</td>
+										);
+									})}
+								</tr>
+							))
+						) : table.getRowModel().rows.length > 0 ? (
 							table.getRowModel().rows.map((row) => (
 								<tr key={row.id} className="hover:bg-gray-50/50 transition-colors">
 									{row.getVisibleCells().map((cell) => (
@@ -150,43 +169,57 @@ export default function DataTable({
 
 				{/* Pagination Footer */}
 				<div className="flex flex-col sm:flex-row items-center justify-between p-4 border-t border-gray-100 gap-4">
-					<p className="text-xs text-gray-500">
-						Menampilkan {totalRows > 0 ? pageIndex * table.getState().pagination.pageSize + 1 : 0}–{' '}
-                        {Math.min((pageIndex + 1) * table.getState().pagination.pageSize, totalRows)}{' '}
-                        dari {totalRows} {infoLabel}
-					</p>
+					{isLoading ? (
+						<>
+							<Skeleton className="h-3 w-40" />
+							<div className="flex items-center space-x-1.5" aria-hidden="true">
+								<Skeleton className="h-8 w-8" />
+								<Skeleton className="h-8 w-8" />
+								<Skeleton className="h-8 w-8" />
+								<Skeleton className="h-8 w-8" />
+							</div>
+						</>
+					) : (
+						<>
+							<p className="text-xs text-gray-500">
+								Menampilkan {totalRows > 0 ? pageIndex * table.getState().pagination.pageSize + 1 : 0}–{' '}
+								{Math.min((pageIndex + 1) * table.getState().pagination.pageSize, totalRows)}{' '}
+								dari {totalRows} {infoLabel}
+							</p>
 
-					<div className="flex items-center space-x-1.5">
-						<button
-							onClick={() => table.previousPage()}
-							disabled={!table.getCanPreviousPage()}
-							aria-label="Halaman sebelumnya"
-							className="w-8 h-8 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-						>
-							<Icon name="chevron-left" className="text-xs" />
-						</button>
-						{ visiblePageNumbers.map((page, index) => (
-                            <div key={page}>
-                                {index >= 0 && page - visiblePageNumbers[index - 1] > 1 && <span className="text-slate-400 mr-2">…</span>}
-                                <button
-                                    type="button"
-                                    onClick={() => table.setPageIndex(page)}
-                                    aria-current={pageIndex === page ? 'page' : undefined}
-                                    className={`min-w-8 cursor-pointer rounded-lg border text-[12px] px-2 py-1.5 transition-colors disabled:opacity-40 ${pageIndex === page ? 'border-[#0B3C65] bg-[#0B3C65] text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'}`}
-                                >
-                                    {page + 1}
-                                </button>
-                            </div>
-                        ))}
-						<button
-							onClick={() => table.nextPage()}
-							disabled={!table.getCanNextPage()}
-							aria-label="Halaman setelahnya"
-							className="w-8 h-8 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-						>
-							<Icon name="chevron-right" className="text-xs" />
-						</button>
-					</div>
+							<div className="flex items-center space-x-1.5">
+								<button
+									onClick={() => table.previousPage()}
+									disabled={!table.getCanPreviousPage()}
+									aria-label="Halaman sebelumnya"
+									className="w-8 h-8 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+								>
+									<Icon name="chevron-left" className="text-xs" />
+								</button>
+								{visiblePageNumbers.map((page, index) => (
+									<div key={page}>
+										{index >= 0 && page - visiblePageNumbers[index - 1] > 1 && <span className="text-slate-400 mr-2">…</span>}
+										<button
+											type="button"
+											onClick={() => table.setPageIndex(page)}
+											aria-current={pageIndex === page ? 'page' : undefined}
+											className={`min-w-8 cursor-pointer rounded-lg border text-[12px] px-2 py-1.5 transition-colors disabled:opacity-40 ${pageIndex === page ? 'border-[#0B3C65] bg-[#0B3C65] text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'}`}
+										>
+											{page + 1}
+										</button>
+									</div>
+								))}
+								<button
+									onClick={() => table.nextPage()}
+									disabled={!table.getCanNextPage()}
+									aria-label="Halaman setelahnya"
+									className="w-8 h-8 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+								>
+									<Icon name="chevron-right" className="text-xs" />
+								</button>
+							</div>
+						</>
+					)}
 				</div>
 			</div>
 		</>

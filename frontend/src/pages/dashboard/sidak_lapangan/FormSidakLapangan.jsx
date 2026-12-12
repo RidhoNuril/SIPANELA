@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import DashboardLayout from '../../../components/common/DashboardLayout';
+import Skeleton from '../../../components/common/Skeleton.jsx';
 import Toast from '../../../components/common/Toast.jsx';
 import { getReportsWithoutBeritaAcara } from '../../../services/reportService.js';
 import {
@@ -295,7 +296,55 @@ export default function FormSidakLapangan({ mode = 'create' }) {
 	}
 
 	if (isLoading) {
-		return <DashboardLayout><p className="rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status"><span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />Memuat formulir...</p></DashboardLayout>;
+		return (
+			<DashboardLayout>
+				<div role="status" aria-label="Memuat formulir berita acara" aria-busy="true" className="mx-auto max-full">
+					<span className="sr-only">Memuat formulir...</span>
+					<div className="mb-6 flex items-start justify-between gap-4">
+						<div>
+							<Link to="/dashboard/sidak-lapangan" className="text-xs flex items-center gap-2 font-medium text-[#0B3C65] hover:underline">
+								<Icon name="arrow-left-outline" />
+								Kembali ke berita acara
+							</Link>
+							<h2 className="mt-3 text-2xl font-bold tracking-tight text-[#0B3C65]">
+								{isEditing ? 'Edit Berita Acara Sidak' : 'Buat Berita Acara Sidak'}
+							</h2>
+							<p className="mt-1 text-sm text-slate-600">Pilih laporan jika sidak menindaklanjuti laporan masuk, atau biarkan kosong untuk sidak mandiri.</p>
+						</div>
+					</div>
+					<div aria-hidden="true" className="space-y-5">
+						<div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)]">
+							<section className="rounded-xl border-t-2 border-[#0B3C65] bg-white p-5 shadow-sm sm:p-6">
+								<div className="mb-4 flex items-start gap-3 border-b border-slate-100 pb-3">
+									<Skeleton className="h-12 w-12 shrink-0 rounded-md" />
+									<div>
+										<Skeleton className="h-5 w-48" />
+										<Skeleton className="mt-2 h-3 w-64" />
+									</div>
+								</div>
+								<div className="grid gap-5 md:grid-cols-2">
+									{[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((field) => (
+										<div key={field} className={field === 0 || field === 7 || field === 10 ? 'md:col-span-2' : ''}>
+											<Skeleton className="h-3 w-32" />
+											<Skeleton className={`mt-2 w-full rounded-lg ${field === 4 || field === 7 || field === 8 || field === 9 ? 'h-28' : 'h-10'}`} />
+										</div>
+									))}
+								</div>
+							</section>
+							<aside className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+								<Skeleton className="h-5 w-36" />
+								<Skeleton className="mt-4 h-32 w-full rounded-xl" />
+								<Skeleton className="mt-3 h-3 w-3/4" />
+							</aside>
+						</div>
+						<div className="flex justify-end gap-3">
+							<Skeleton className="h-10 w-24 rounded-xl" />
+							<Skeleton className="h-10 w-40 rounded-xl" />
+						</div>
+					</div>
+				</div>
+			</DashboardLayout>
+		);
 	}
 
 	if (loadError) {

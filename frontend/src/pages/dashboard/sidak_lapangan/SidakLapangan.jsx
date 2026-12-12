@@ -128,11 +128,6 @@ export default function SidakLapangan() {
 						Coba lagi
 					</button>
 				</div>
-			) : isLoading ? (
-				<p className="rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status">
-					<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
-					Memuat berita acara...
-				</p>
 			) : (
 				<DataTable
 					data={records}
@@ -141,6 +136,7 @@ export default function SidakLapangan() {
 					searchPlaceholder="Cari lokasi, nomor laporan, atau pihak yang ditemui"
 					infoLabel="berita acara"
 					emptyMessage="Belum ada berita acara sidak."
+					isLoading={isLoading}
 				/>
 			)}
 			<Toast

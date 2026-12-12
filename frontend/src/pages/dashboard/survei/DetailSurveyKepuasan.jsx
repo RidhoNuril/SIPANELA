@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import DashboardLayout from '../../../components/common/DashboardLayout';
 import Toast from '../../../components/common/Toast.jsx';
 import Icon from '../../../components/common/Icon.jsx';
+import Skeleton from '../../../components/common/Skeleton.jsx';
 import {
 	getSatisfactionSurvey,
 	submitSatisfactionSurvey,
@@ -128,10 +129,31 @@ export default function DetailSurveyKepuasan() {
 				</div>
 
 				{isLoading ? (
-					<p className="rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status">
-						<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
-						Memuat detail survei...
-					</p>
+					<div role="status" aria-label="Memuat detail survei" aria-busy="true" className="mx-auto max-w-120 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+						<span className="sr-only">Memuat detail survei...</span>
+						<Skeleton className="h-4 w-32" />
+						<Skeleton className="mt-2 h-9 w-full rounded-lg" />
+						<Skeleton className="mt-3 h-3 w-48" />
+						<div className="my-3 border-t border-slate-100" />
+						<div className="space-y-4">
+							{[0, 1, 2].map((question) => (
+								<fieldset key={question} aria-hidden="true" className="min-w-0">
+									<Skeleton className="mb-3 h-4 w-3/4" />
+									<div className="grid grid-cols-5 gap-2">
+										{[0, 1, 2, 3, 4].map((rating) => (
+											<div key={rating}>
+												<Skeleton className="h-10 w-full rounded-md" />
+												<Skeleton className="mx-auto mt-1 h-3 w-4/5" />
+											</div>
+										))}
+									</div>
+								</fieldset>
+							))}
+						</div>
+						<div className="mt-3 border-t border-slate-100 pt-4">
+							<Skeleton className="h-10 w-full rounded-lg" />
+						</div>
+					</div>
 				) : !surveyData ? (
 					<p className="rounded-xl bg-white p-5 text-sm text-rose-700" role="alert">
 						{errorMessage || 'Survei tidak dapat dibuka.'}

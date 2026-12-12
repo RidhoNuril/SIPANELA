@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import DashboardLayout from '../../../components/common/DashboardLayout';
+import Skeleton from '../../../components/common/Skeleton.jsx';
 import Toast from '../../../components/common/Toast.jsx';
 import { useAuth } from '../../../contexts/authContext.js';
 import ArticlePublishingSidebar from './ArticlePublishingSidebar.jsx';
@@ -234,10 +235,57 @@ export default function FormArtikel({ mode = 'create', initialValues = {} }) {
 	if (isLoading) {
 		return (
 			<DashboardLayout>
-				<p className="rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status">
-					<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
-					Memuat formulir artikel...
-				</p>
+				<div role="status" aria-label="Memuat formulir artikel" aria-busy="true" className="mx-auto max-w-full">
+					<span className="sr-only">Memuat formulir artikel...</span>
+					<div className="mb-6">
+						<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">{isEditing ? 'Edit Artikel' : 'Tambah Artikel'}</h2>
+						<p className="mt-1 max-w-2xl text-sm text-slate-600">
+							Publikasikan informasi siaran pers, artikel edukasi bahaya narkoba, atau materi sosialisasi kampus.
+						</p>
+					</div>
+					<div aria-hidden="true">
+						<div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+							<section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+								<Skeleton className="h-4 w-32" />
+								<Skeleton className="mt-2 h-11 w-full rounded-xl" />
+								<Skeleton className="mt-5 h-4 w-36" />
+								<Skeleton className="mt-2 h-11 w-full rounded-xl" />
+								<Skeleton className="mt-5 h-4 w-40" />
+								<div className="mt-2 overflow-hidden rounded-xl border border-slate-200">
+									<div className="flex flex-wrap gap-2 border-b border-slate-200 bg-blue-50 px-2 py-2">
+										{[0, 1, 2, 3, 4, 5, 6, 7].map((item) => (
+											<Skeleton key={item} className="h-8 w-9 rounded" />
+										))}
+									</div>
+									<div className="min-h-64 space-y-3 px-4 py-3">
+										<Skeleton className="h-4 w-full" />
+										<Skeleton className="h-4 w-11/12" />
+										<Skeleton className="h-4 w-4/5" />
+										<Skeleton className="h-4 w-full" />
+									</div>
+								</div>
+							</section>
+							<aside className="space-y-5">
+								<section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+									<Skeleton className="h-4 w-24" />
+									<Skeleton className="mt-3 min-h-32 w-full rounded-xl" />
+									<Skeleton className="mt-3 h-3 w-3/4" />
+								</section>
+								{canSetVisibility && (
+									<section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+										<Skeleton className="h-4 w-24" />
+										<Skeleton className="mt-5 h-16 w-full rounded-xl" />
+										<Skeleton className="mt-2 h-16 w-full rounded-xl" />
+									</section>
+								)}
+							</aside>
+						</div>
+						<div className="mt-5 flex justify-end gap-3 border-t border-slate-200 pt-4">
+							<Skeleton className="h-12 w-24 rounded-xl" />
+							<Skeleton className="h-12 w-36 rounded-xl" />
+						</div>
+					</div>
+				</div>
 			</DashboardLayout>
 		);
 	}

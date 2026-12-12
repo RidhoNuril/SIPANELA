@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Icon from '../../../components/common/Icon.jsx';
+import Skeleton from '../../../components/common/Skeleton.jsx';
 import Toast from '../../../components/common/Toast.jsx';
 import {
 	createCaseLetter,
@@ -529,10 +530,13 @@ export default function SuratEditorModal({ isOpen, inspection, onClose }) {
 										role="status"
 										aria-live="polite"
 									>
-										<span className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
-										<span className="text-sm font-semibold text-[#163B5B]">
-											Memuat informasi surat dan memeriksa jenis yang tersedia...
-										</span>
+										<span className="sr-only">Memuat informasi surat dan memeriksa jenis yang tersedia...</span>
+										<div aria-hidden="true" className="w-full max-w-md space-y-3">
+											<Skeleton className="mx-auto h-6 w-44" />
+											<Skeleton className="h-10 w-full rounded-lg" />
+											<Skeleton className="h-10 w-5/6 rounded-lg" />
+											<Skeleton className="h-24 w-full rounded-lg" />
+										</div>
 									</div>
 								)}
 							</div>

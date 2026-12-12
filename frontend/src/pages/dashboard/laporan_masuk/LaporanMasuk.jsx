@@ -109,11 +109,6 @@ export default function LaporanMasuk() {
 						Coba lagi
 					</button>
 				</div>
-			) : isLoading ? (
-				<p className="rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status">
-					<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
-					Memuat laporan masuk...
-				</p>
 			) : (
 				<DataTable
 					data={filteredData}
@@ -122,6 +117,7 @@ export default function LaporanMasuk() {
 					searchPlaceholder="Cari nama pelapor atau ID tiket"
 					infoLabel="laporan masuk"
 					emptyMessage="Tidak ada laporan yang ditemukan."
+					isLoading={isLoading}
 				/>
 			)}
 			<Toast

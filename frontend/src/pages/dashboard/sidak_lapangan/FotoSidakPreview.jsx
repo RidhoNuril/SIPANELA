@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Icon from '../../../components/common/Icon.jsx';
+import Skeleton from '../../../components/common/Skeleton.jsx';
 import { getFieldInspectionPhoto } from '../../../services/fieldInspectionService.js';
 
 // Membuka galeri foto sidak dengan navigasi dan kendali keyboard.
@@ -135,10 +136,10 @@ export default function FotoSidakPreview({ photos = [], buttonLabel = 'Lihat fot
 								) : failedRequest === requestKey ? (
 									<p className="text-sm text-white" role="alert">Foto gagal dimuat. Tutup lalu coba lagi.</p>
 								) : isLoading ? (
-									<p className="text-sm text-white flex items-center gap-2" role="status">
-									<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
-										Memuat foto...
-									</p>
+									<div role="status" aria-label="Memuat foto" aria-busy="true" className="flex min-h-64 w-full items-center justify-center">
+										<span className="sr-only">Memuat foto...</span>
+										<Skeleton className="aspect-video max-h-[78vh] w-full max-w-3xl rounded-lg" />
+									</div>
 								) : null}
 							</div>
 							{photos.length > 1 && (

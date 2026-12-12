@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../../../components/common/Icon';
 import Toast from '../../../components/common/Toast.jsx';
 import Modal from '../../../components/common/Modal.jsx';
+import Skeleton from '../../../components/common/Skeleton.jsx';
 import {
 	deleteArticle,
 	getArticleFilterCategories,
@@ -133,7 +134,7 @@ export default function KelolaArtikel() {
 							</div>
 						</div>
 						<div className="mt-6">
-							<span className="text-4xl font-semibold text-[#0B3C65]">{publishedCount}</span>
+							{isLoading ? <Skeleton className="h-10 w-16" /> : <span className="text-4xl font-semibold text-[#0B3C65]">{publishedCount}</span>}
 						</div>
 					</div>
 
@@ -146,7 +147,7 @@ export default function KelolaArtikel() {
 							</div>
 						</div>
 						<div className="mt-6">
-							<span className="text-4xl font-semibold text-[#0B3C65]">{draftCount}</span>
+							{isLoading ? <Skeleton className="h-10 w-16" /> : <span className="text-4xl font-semibold text-[#0B3C65]">{draftCount}</span>}
 						</div>
 					</div>
 
@@ -159,7 +160,7 @@ export default function KelolaArtikel() {
 							</div>
 						</div>
 						<div className="mt-6">
-							<span className="text-4xl font-semibold text-[#0B3C65]">{categories.length}</span>
+							{isLoading ? <Skeleton className="h-10 w-16" /> : <span className="text-4xl font-semibold text-[#0B3C65]">{categories.length}</span>}
 						</div>
 					</div>
 				</div>
@@ -187,11 +188,6 @@ export default function KelolaArtikel() {
 						Coba lagi
 					</button>
 				</div>
-			) : isLoading ? (
-				<p className="rounded-xl bg-white p-5 text-sm text-slate-600 flex items-center gap-2" role="status">
-					<span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" />
-					Memuat artikel...
-				</p>
 			) : (
 				<DataTable
 					data={filteredData}
@@ -200,6 +196,7 @@ export default function KelolaArtikel() {
 					searchPlaceholder="Cari judul atau penulis"
 					infoLabel="artikel"
 					emptyMessage="Tidak ada artikel yang ditemukan."
+					isLoading={isLoading}
 				/>
 			)}
 			<Toast
