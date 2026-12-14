@@ -284,6 +284,13 @@ export default function DetailLaporanMasuk() {
 					<div aria-hidden="true" className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)]">
 						<div className="space-y-5">
 							<section className="rounded-xl border-t-2 border-[#0B3C65] bg-white p-6 shadow-sm">
+								<div className="mb-4 flex items-start gap-3 border-b border-slate-100 pb-3">
+									<Skeleton className="h-12 w-12 shrink-0 rounded-md" />
+									<div>
+										<Skeleton className="h-5 w-48" />
+										<Skeleton className="mt-2 h-3 w-64" />
+									</div>
+								</div>
 								<Skeleton className="h-8 w-64" />
 								<div className="mt-4 grid gap-3 sm:grid-cols-2">
 									{[0, 1, 2, 3].map((field) => (
@@ -298,7 +305,13 @@ export default function DetailLaporanMasuk() {
 								<Skeleton className="mt-4 h-20 w-full rounded-lg" />
 							</section>
 							<section className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
-								<Skeleton className="h-8 w-52" />
+								<div className="mb-4 flex items-start gap-3 border-b border-slate-100 pb-3">
+									<Skeleton className="h-12 w-12 shrink-0 rounded-md" />
+									<div>
+										<Skeleton className="h-5 w-48" />
+										<Skeleton className="mt-2 h-3 w-64" />
+									</div>
+								</div>
 								<div className="mt-5 space-y-4">
 									{[0, 1].map((entry) => (
 										<div key={entry} className="border-l-2 border-[#D8E7F5] pl-4">
@@ -313,12 +326,26 @@ export default function DetailLaporanMasuk() {
 						</div>
 						<div className="space-y-4">
 							<section className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+								<div className="mb-4 flex items-start gap-3 border-b border-slate-100 pb-3">
+									<Skeleton className="h-12 w-12 shrink-0 rounded-md" />
+									<div>
+										<Skeleton className="h-5 w-48" />
+										<Skeleton className="mt-2 h-3 w-64" />
+									</div>
+								</div>
 								<Skeleton className="h-8 w-48" />
 								<Skeleton className="mt-4 h-10 w-full rounded-lg" />
 								<Skeleton className="mt-3 h-10 w-full rounded-lg" />
 								<Skeleton className="mt-3 h-10 w-full rounded-lg" />
 							</section>
 							<section className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+								<div className="mb-4 flex items-start gap-3 border-b border-slate-100 pb-3">
+									<Skeleton className="h-12 w-12 shrink-0 rounded-md" />
+									<div>
+										<Skeleton className="h-5 w-48" />
+										<Skeleton className="mt-2 h-3 w-64" />
+									</div>
+								</div>
 								<Skeleton className="h-8 w-40" />
 								<Skeleton className="mt-4 h-10 w-full rounded-lg" />
 								<Skeleton className="mt-3 h-24 w-full rounded-lg" />

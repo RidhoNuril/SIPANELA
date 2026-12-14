@@ -332,6 +332,13 @@ export default function FormSidakLapangan({ mode = 'create' }) {
 								</div>
 							</section>
 							<aside className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+								<div className="mb-4 flex items-start gap-3 border-b border-slate-100 pb-3">
+									<Skeleton className="h-12 w-12 shrink-0 rounded-md" />
+									<div>
+										<Skeleton className="h-5 w-48" />
+										<Skeleton className="mt-2 h-3 w-64" />
+									</div>
+								</div>
 								<Skeleton className="h-5 w-36" />
 								<Skeleton className="mt-4 h-32 w-full rounded-xl" />
 								<Skeleton className="mt-3 h-3 w-3/4" />
