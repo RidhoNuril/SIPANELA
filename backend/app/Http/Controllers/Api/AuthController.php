@@ -16,14 +16,37 @@ use Throwable;
 
 class AuthController extends Controller
 {
+    // Jumlah digit identitas dan labelnya untuk tiap jabatan pengguna.
+    private const IDENTITY_DIGITS = [
+        'mahasiswa' => 8,
+        'dosen' => 18,
+        'karyawan' => 16,
+    ];
+
+    private const IDENTITY_LABELS = [
+        'mahasiswa' => 'NPM',
+        'dosen' => 'NIP',
+        'karyawan' => 'NIK',
+    ];
+
     // Memvalidasi data pendaftaran, membuat akun, lalu menyusun response autentikasi.
     public function register(Request $request): JsonResponse
     {
+        $jabatan = $request->input('jabatan');
+        $identityDigits = self::IDENTITY_DIGITS[$jabatan] ?? 8;
+        $identityLabel = self::IDENTITY_LABELS[$jabatan] ?? 'NPM / NIP / NIK';
+
         // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:75'],
-            'jabatan' => ['nullable', 'string', 'max:25'],
-            'username' => ['required', 'string', 'max:30', 'alpha_dash', 'unique:users,username'],
+            'jabatan' => ['required', 'string', 'in:mahasiswa,dosen,karyawan'],
+            'username' => [
+                'required',
+                'string',
+                "digits:{$identityDigits}",
+                'regex:/^[0-9]+$/',
+                'unique:users,username',
+            ],
             'email' => ['required', 'string', 'email', 'max:75', 'unique:users,email'],
             'no_hp' => ['required', 'string', 'regex:/^[0-9]+$/', 'min:9', 'max:13'],
             'password' => ['required', 'string', 'min:8', 'max:255'],
@@ -31,7 +54,8 @@ class AuthController extends Controller
             'required' => ':attribute wajib diisi.',
             'string' => ':attribute harus berupa teks.',
             'email' => 'Format :attribute tidak valid.',
-            'alpha_dash' => ':attribute hanya boleh berisi huruf, angka, tanda hubung (-), dan garis bawah (_).',
+            'in' => ':attribute harus salah satu dari: :values.',
+            'digits' => ':attribute harus tepat :digits digit.',
             'unique' => ':attribute sudah terdaftar, silakan gunakan yang lain.',
             'regex' => ':attribute hanya boleh berisi angka.',
             'min.string' => ':attribute minimal :min karakter.',
@@ -39,7 +63,7 @@ class AuthController extends Controller
         ], [
             'name' => 'Nama lengkap',
             'jabatan' => 'Jabatan',
-            'username' => 'NPM',
+            'username' => $identityLabel,
             'email' => 'Email',
             'no_hp' => 'Nomor HP',
             'password' => 'Password',
@@ -47,7 +71,7 @@ class AuthController extends Controller
 
         $user = User::create([
             'name' => $validated['name'],
-            'jabatan' => $validated['jabatan'] ?? 'mahasiswa',
+            'jabatan' => $validated['jabatan'],
             'username' => $validated['username'],
             'email' => $validated['email'],
             'no_hp' => $validated['no_hp'] ?? null,

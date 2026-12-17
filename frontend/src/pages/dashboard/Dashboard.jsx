@@ -7,11 +7,15 @@ import { getSatisfactionSurveys } from '../../services/surveyService.js';
 import Skeleton from '../../components/common/Skeleton.jsx';
 import ReportTrendChart from './components/ReportTrendChart.jsx';
 import ReporterDashboardPanel from './components/ReporterDashboardPanel.jsx';
+import ReporterPieChart from './components/ReporterPieChart.jsx';
+import ReportCategoryChart from './components/ReportCategoryChart.jsx';
+import { getMondayIso, parseIsoDate } from './components/dashboardFormatters.js';
 import {
-	getDashboardReports,
+	getDashboardStatistics,
 	getDashboardAssignees,
-	buildDashboardData,
 	DASHBOARD_PERIODS,
+	DASHBOARD_MODE_BY_TAB,
+	EMPTY_DASHBOARD_STATISTICS,
 } from '../../services/dashboardService.js';
 
 const emptyReportStats = [
@@ -68,11 +72,14 @@ function Dashboard() {
 	const [reloadKey, setReloadKey] = useState(0);
 	const [latestReport, setLatestReport] = useState(null);
 	const [isLoadingReporterData, setIsLoadingReporterData] = useState(false);
-	const [activeTab, setActiveTab] = useState('Mingguan');
-	const [data, setData] = useState({ cards: { masuk: 0, selesai: 0, ditolak: 0, total: 0 }, chart: [] });
+	const [activeTab, setActiveTab] = useState('Harian');
+	const [data, setData] = useState(EMPTY_DASHBOARD_STATISTICS);
 	const [isLoadingStaffData, setIsLoadingStaffData] = useState(false);
 	const [staffDashboardError, setStaffDashboardError] = useState('');
 	const [assignees, setAssignees] = useState([]);
+	const [weekStart, setWeekStart] = useState(() => getMondayIso(new Date()));
+	const [selectedMonth, setSelectedMonth] = useState(() => new Date().getMonth() + 1);
+	const [selectedYear, setSelectedYear] = useState(() => new Date().getFullYear());
 
 	useEffect(() => {
 		let isActive = true;
@@ -85,17 +92,19 @@ function Dashboard() {
 			setStaffDashboardError('');
 
 			try {
-				const requests = [getDashboardReports()];
+				const mode = DASHBOARD_MODE_BY_TAB[activeTab] || 'daily';
+				const filters = { mode, weekStart, month: selectedMonth, year: selectedYear };
+				const requests = [getDashboardStatistics(filters)];
 				if (user.role === 'superadmin') requests.push(getDashboardAssignees());
-				const [reports, users = []] = await Promise.all(requests);
+				const [statistics, users = []] = await Promise.all(requests);
 				if (!isActive) return;
 
-				setData(buildDashboardData(reports, activeTab));
+				setData({ ...EMPTY_DASHBOARD_STATISTICS, ...statistics });
 				setAssignees(users);
 			} catch (error) {
 				if (isActive) {
 					setStaffDashboardError(error.response?.data?.message || 'Gagal memuat data dashboard.');
-					setData({ cards: { masuk: 0, selesai: 0, ditolak:0, total: 0 }, chart: [] });
+					setData(EMPTY_DASHBOARD_STATISTICS);
 				}
 			} finally {
 				if (isActive) setIsLoadingStaffData(false);
@@ -107,7 +116,7 @@ function Dashboard() {
 		return () => {
 			isActive = false;
 		};
-	}, [activeTab, reloadKey, user?.role]);
+	}, [activeTab, weekStart, selectedMonth, selectedYear, reloadKey, user?.role]);
 
 	useEffect(() => {
 		let isActive = true;
@@ -161,8 +170,14 @@ function Dashboard() {
 		};
 	}, [reloadKey, user?.role]);
 
-	const chartPeak = Math.max(1, ...data.chart.map((entry) => Math.max(entry.masuk, entry.selesai, entry.ditolak)));
-	const chartGridLines = [chartPeak, Math.ceil(chartPeak / 3), 0];
+	const activeMode = DASHBOARD_MODE_BY_TAB[activeTab] || 'daily';
+
+	// Menormalkan tanggal pilihan pengguna ke hari Senin pada minggu tersebut.
+	const handleWeekStartChange = (value) => {
+		if (value) setWeekStart(getMondayIso(parseIsoDate(value)));
+	};
+	const handleMonthChange = (value) => setSelectedMonth(value);
+	const handleYearChange = (value) => setSelectedYear(value);
 
 	return (
 		<DashboardLayout>
@@ -207,7 +222,7 @@ function Dashboard() {
 					)}
 
 					{isLoadingStaffData ? (
-						<div className="mb-8" role="status" aria-label="Memuat statistik laporan" aria-busy="true">
+						<div role="status" aria-label="Memuat statistik laporan" aria-busy="true">
 							<span className="sr-only">Memuat statistik laporan...</span>
 							<div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-4">
 								{[
@@ -229,23 +244,24 @@ function Dashboard() {
 									</div>
 								))}
 							</div>
-							<div aria-hidden="true" className="rounded-2xl border border-gray-100 bg-white p-6 shadow-xs">
-								<div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-									<div>
-										<Skeleton className="h-6 w-48" />
-										<Skeleton className="mt-2 h-3 w-72 max-w-full" />
-									</div>
-									<div className="flex flex-wrap gap-6">
-										<Skeleton className="h-4 w-24" />
-										<Skeleton className="h-4 w-24" />
-										<Skeleton className="h-4 w-24" />
-									</div>
-								</div>
-								<div className="flex h-48 items-end justify-between gap-3 px-8 pb-2">
-									{['h-16', 'h-24', 'h-20', 'h-36', 'h-28', 'h-40', 'h-32', 'h-24', 'h-36', 'h-28', 'h-40', 'h-20'].map((height, index) => (
-										<Skeleton key={index} className={`w-full max-w-3.5 rounded-t-md ${height}`} />
-									))}
-								</div>
+							<ReportTrendChart
+								activeTab={activeTab}
+								mode={activeMode}
+								data={data}
+								weekStart={weekStart}
+								month={selectedMonth}
+								year={selectedYear}
+								availableYears={data.available_years}
+								disabled
+								isLoading
+								onWeekStartChange={handleWeekStartChange}
+								onMonthChange={handleMonthChange}
+								onYearChange={handleYearChange}
+							/>
+
+							<div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+								<ReporterPieChart data={data} periodLabel={data.period?.range_label} isLoading />
+								<ReportCategoryChart data={data} periodLabel={data.period?.range_label} isLoading />
 							</div>
 						</div>
 					) : (
@@ -307,10 +323,23 @@ function Dashboard() {
 
 					<ReportTrendChart
 						activeTab={activeTab}
+						mode={activeMode}
 						data={data}
-						chartPeak={chartPeak}
-						chartGridLines={chartGridLines}
+						weekStart={weekStart}
+						month={selectedMonth}
+						year={selectedYear}
+						availableYears={data.available_years}
+						disabled={isLoadingStaffData}
+						isLoading={isLoadingStaffData}
+						onWeekStartChange={handleWeekStartChange}
+						onMonthChange={handleMonthChange}
+						onYearChange={handleYearChange}
 					/>
+
+					<div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+						<ReporterPieChart data={data} periodLabel={data.period?.range_label} isLoading={isLoadingStaffData} />
+						<ReportCategoryChart data={data} periodLabel={data.period?.range_label} isLoading={isLoadingStaffData} />
+					</div>
 					</>
 					)}
 				</>

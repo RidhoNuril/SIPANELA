@@ -1,5 +1,7 @@
-import { Navigate, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/authContext.js';
+import Toast from './Toast.jsx';
 
 const ROLE_HOME = {
 	superadmin: '/dashboard',
@@ -11,6 +13,16 @@ const ROLE_HOME = {
 export default function ProtectedRoute({ allowedRoles, children }) {
 	const { user, isLoading, authError, refreshUser } = useAuth();
 	const location = useLocation();
+	const navigate = useNavigate();
+	const [toast, setToast] = useState(() => location.state?.authToast ?? null);
+
+	useEffect(() => {
+		if (!location.state?.authToast) return;
+		navigate(`${location.pathname}${location.search}${location.hash}`, {
+			replace: true,
+			state: null,
+		});
+	}, [location.hash, location.pathname, location.search, location.state, navigate]);
 
 	if (isLoading) {
 		return <div className="flex min-h-screen items-center justify-center gap-2"><span className="h-5 w-5 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3C65]" /> Memeriksa sesi...</div>;
@@ -35,5 +47,16 @@ export default function ProtectedRoute({ allowedRoles, children }) {
 		return <Navigate to={ROLE_HOME[user.role] || '/'} replace />;
 	}
 
-	return children;
+	return (
+		<>
+			{children}
+			<Toast
+				isOpen={Boolean(toast)}
+				type={toast?.type}
+				title={toast?.title}
+				message={toast?.message}
+				onClose={() => setToast(null)}
+			/>
+		</>
+	);
 }

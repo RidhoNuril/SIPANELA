@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import LogoPolinela from '../../../assets/logo_polinela.svg';
 import Icon from '../../../components/common/Icon.jsx';
@@ -21,6 +21,14 @@ export default function Login() {
         title: location.state?.toast?.title || "",
         message: location.state?.toast?.message || "",
     });
+
+    useEffect(() => {
+        if (!location.state?.toast) return;
+        navigate(`${location.pathname}${location.search}${location.hash}`, {
+            replace: true,
+            state: null,
+        });
+    }, [location.hash, location.pathname, location.search, location.state, navigate]);
 
     // Memeriksa nilai registrasi dan menyusun pesan kesalahan untuk tiap bidang.
     function validateForm(values) {
@@ -69,18 +77,18 @@ export default function Login() {
             
             if (response.status === 'success') {
                 setAuthenticatedUser(response.user);
-                setToast({
-                    isOpen: true,
-                    type: "success",
-                    title: "Login Berhasil!",
-                    message: response.message,
+                navigate((
+                    '/dashboard'
+                ), {
+                    replace: true,
+                    state: {
+                        authToast: {
+                            type: "success",
+                            title: "Login Berhasil!",
+                            message: response.message,
+                        },
+                    },
                 });
-
-                setTimeout(() => {
-                    navigate(location.state?.from?.pathname || (
-                        response.user.role === 'pelapor' ? '/dashboard/status' : '/dashboard'
-                    ), { replace: true });
-                }, 3200);
                 
             }
 

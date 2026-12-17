@@ -23,7 +23,7 @@ return new class extends Migration
             $table->unsignedInteger('id_jenis');
             $table->text('deskripsi_kejadian');
             $table->string('nama_tempat', 100);
-            $table->string('detail_tempat', 150);
+            $table->string('detail_tempat', 150)->nullable();
             $table->timestamp('waktu_kejadian');
             $table->enum('status', ['menunggu', 'diverifikasi', 'investigasi', 'selesai', 'ditolak']);
             $table->timestamp('tanggal_laporan');

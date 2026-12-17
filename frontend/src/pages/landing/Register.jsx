@@ -18,10 +18,17 @@ function RegisterField({ id, label, children, error }) {
     );
 }
 
+const identityFields = {
+    mahasiswa: { label: 'NPM', digits: 8, placeholder: 'Contoh: 21753042' },
+    dosen: { label: 'NIP', digits: 18, placeholder: 'Contoh: 198501012010011001' },
+    karyawan: { label: 'NIK', digits: 16, placeholder: 'Contoh: 1871010101010001' },
+};
+
 // Menampilkan formulir pendaftaran akun dan umpan balik prosesnya.
 export default function Register() {
     // Menyimpan nilai kata sandi dan status tampil/sembunyinya pada formulir.
     const [password, setPassword] = useState('');
+    const [jabatan, setJabatan] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -39,6 +46,8 @@ export default function Register() {
         const errors = {};
         const identityNumber = values.identityNumber?.trim() || '';
         const identityDigits = identityNumber.replace(/\D/g, '');
+        const identity = identityFields[values.jabatan] ?? null;
+        const identityLabel = identity?.label ?? 'NPM / NIP / NIK';
         const email = values.email?.trim() || '';
         const phone = values.phone?.trim() || '';
         const phoneDigits = phone.replace(/\D/g, '');
@@ -49,12 +58,18 @@ export default function Register() {
             errors.namaLengkap = 'Nama lengkap minimal 3 karakter.';
         }
 
-        if (!identityNumber) {
-            errors.identityNumber = 'NPM wajib diisi.';
-        } else if (!/^[\d\s]+$/.test(identityNumber)) {
-            errors.identityNumber = 'NPM hanya boleh berisi angka.';
-        } else if (identityDigits.length < 8) {
-            errors.identityNumber = 'NPM minimal 8 digit.';
+        if (!values.jabatan) {
+            errors.jabatan = 'Jabatan wajib dipilih.';
+        }
+
+        if (identity) {
+            if (!identityNumber) {
+                errors.identityNumber = `${identityLabel} wajib diisi.`;
+            } else if (!/^\d+$/.test(identityNumber)) {
+                errors.identityNumber = `${identityLabel} hanya boleh berisi angka.`;
+            } else if (identityDigits.length !== identity.digits) {
+                errors.identityNumber = `${identity.label} harus tepat ${identity.digits} digit.`;
+            }
         }
 
         if (!email) {
@@ -113,6 +128,7 @@ export default function Register() {
         try {
             const response = await register({
                 name: values.namaLengkap,
+                jabatan: values.jabatan,
                 username: values.identityNumber,
                 email: values.email,
                 no_hp: values.phone,
@@ -120,19 +136,18 @@ export default function Register() {
             });
 
             if(response.status == "success"){
-                setToast({
-                    isOpen: true,
-                    type: "success",
-                    title: "Registrasi Berhasil!",
-                    message: response?.message,
-                });
-
                 form.reset();
                 setPassword("");
-
-                setTimeout(() => {
-                    navigate('/login');
-                }, 3300);
+                setJabatan("");
+                navigate('/login', {
+                    state: {
+                        toast: {
+                            type: "success",
+                            title: "Registrasi Berhasil!",
+                            message: response?.message,
+                        },
+                    },
+                });
             }
         } catch (error) {
             const resData = error.response?.data;
@@ -161,6 +176,9 @@ export default function Register() {
             setIsSubmitting(false);
         }
     }
+
+    const identityField = identityFields[jabatan];
+    const identityLabel = identityField?.label ?? 'NPM / NIP / NIK';
 
     return (
         <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F8FAFB] px-6 py-20 text-[#111827]">
@@ -205,21 +223,51 @@ export default function Register() {
                         <Icon name="id-card" className="h-4 w-4 shrink-0 text-[#858585]" />
                     </RegisterField>
 
-                    <RegisterField id="identityNumber" label="NPM / NIP / NIK" error={validationErrors.identityNumber}>
-                        <input
-                            id="identityNumber"
-                            name="identityNumber"
-                            type="text"
-                            autoComplete="username"
+                    <RegisterField id="jabatan" label="Jabatan" error={validationErrors.jabatan}>
+                        <select
+                            id="jabatan"
+                            name="jabatan"
                             required
-                            placeholder="Contoh: 21753042 atau 198501..."
-                            aria-invalid={Boolean(validationErrors.identityNumber)}
-                            aria-describedby={validationErrors.identityNumber ? 'identityNumber-error' : undefined}
-                            onChange={handleFieldChange}
-                            className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-[#929292]"
-                        />
-                        <Icon name="id-card" className="h-4 w-4 shrink-0 text-[#858585]" />
+                            value={jabatan}
+                            aria-invalid={Boolean(validationErrors.jabatan)}
+                            aria-describedby={validationErrors.jabatan ? 'jabatan-error' : undefined}
+                            onChange={(event) => {
+                                setJabatan(event.target.value);
+                                handleFieldChange(event);
+                            }}
+                            className="min-w-0 flex-1 appearance-none bg-transparent text-xs outline-none"
+                        >
+                            <option value="" disabled>Pilih Jabatan</option>
+                            <option value="mahasiswa">Mahasiswa</option>
+                            <option value="dosen">Dosen</option>
+                            <option value="karyawan">Karyawan</option>
+                        </select>
+                        <Icon name="chevron-down" className="h-4 w-4 shrink-0 text-[#858585]" />
                     </RegisterField>
+
+                    {identityField && (
+                        <RegisterField id="identityNumber" label={identityLabel} error={validationErrors.identityNumber}>
+                            <input
+                                id="identityNumber"
+                                name="identityNumber"
+                                type="text"
+                                inputMode="numeric"
+                                pattern="[0-9]*"
+                                autoComplete="username"
+                                maxLength={identityField.digits}
+                                required
+                                placeholder={identityField.placeholder}
+                                aria-invalid={Boolean(validationErrors.identityNumber)}
+                                aria-describedby={validationErrors.identityNumber ? 'identityNumber-error' : undefined}
+                                onChange={(event) => {
+                                    event.target.value = event.target.value.replace(/\D/g, '');
+                                    handleFieldChange(event);
+                                }}
+                                className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-[#929292]"
+                            />
+                            <Icon name="id-card" className="h-4 w-4 shrink-0 text-[#858585]" />
+                        </RegisterField>
+                    )}
 
                     <RegisterField id="email" label="Email" error={validationErrors.email}>
                         <input

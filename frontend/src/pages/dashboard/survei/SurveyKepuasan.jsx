@@ -45,8 +45,7 @@ export default function SurveyKepuasan() {
 
 	return (
 		<DashboardLayout>
-			<div className="space-y-6">
-				<div>
+				<div className="mb-6">
 					<h2 className="text-2xl font-bold tracking-tight text-[#0B3C65]">
 						Survei Kepuasan Pelaporan
 					</h2>
@@ -69,6 +68,8 @@ export default function SurveyKepuasan() {
 						data={surveys}
 						columns={columns}
 						initialPageSize={5}
+						pageSizeOptions={[5, 10, 25, 50]}
+						searchPlaceholder="Cari survei atau nomor laporan"
 						infoLabel="survei laporan"
 						emptyMessage={user?.role === 'pelapor'
 							? 'Belum ada laporan Anda yang berstatus selesai.'
@@ -76,7 +77,6 @@ export default function SurveyKepuasan() {
 						isLoading={isLoading}
 					/>
 				)}
-			</div>
 		</DashboardLayout>
 	);
 }

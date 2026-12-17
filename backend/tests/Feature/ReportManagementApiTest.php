@@ -248,6 +248,13 @@ class ReportManagementApiTest extends TestCase
 
         $this->actingAs($petugas, 'web')
             ->patchJson('/api/reports/'.$report->id_laporan, [
+                'status' => 'diverifikasi',
+                'catatan_pelapor' => 'Laporan sedang diverifikasi.',
+            ])
+            ->assertOk();
+
+        $this->actingAs($petugas, 'web')
+            ->patchJson('/api/reports/'.$report->id_laporan, [
                 'status' => 'investigasi',
                 'catatan_pelapor' => 'Pemeriksaan sedang berlangsung.',
                 'catatan_petugas' => 'Koordinasikan pemeriksaan lanjutan.',
@@ -263,6 +270,13 @@ class ReportManagementApiTest extends TestCase
             'status' => 'investigasi',
             'id_petugas' => $petugas->getKey(),
         ]);
+
+        $this->actingAs($petugas, 'web')
+            ->patchJson('/api/reports/'.$report->id_laporan, [
+                'status' => 'ditolak',
+                'catatan_pelapor' => 'Laporan ditolak.',
+            ])
+            ->assertForbidden();
 
         $this->actingAs($petugas, 'web')
             ->patchJson('/api/reports/'.$report->id_laporan.'/assignment', [
@@ -295,7 +309,7 @@ class ReportManagementApiTest extends TestCase
         ]);
     }
 
-    public function test_status_updates_append_audit_rows_and_allow_reopening(): void
+    public function test_status_updates_follow_the_ordered_progression_and_append_audit_rows(): void
     {
         $superadmin = User::factory()->create(['role' => 'superadmin']);
         $reporter = User::factory()->create(['role' => 'pelapor']);
@@ -304,26 +318,38 @@ class ReportManagementApiTest extends TestCase
         $this->actingAs($superadmin, 'web')
             ->patchJson('/api/reports/'.$report->id_laporan, [
                 'status' => 'investigasi',
-                'catatan_pelapor' => 'Penanganan sedang berlangsung.',
-                'catatan_petugas' => 'Periksa bukti tambahan.',
+                'catatan_pelapor' => 'Mencoba melompati tahap verifikasi.',
+            ])
+            ->assertUnprocessable();
+
+        $this->actingAs($superadmin, 'web')
+            ->patchJson('/api/reports/'.$report->id_laporan, [
+                'status' => 'diverifikasi',
+                'catatan_pelapor' => 'Laporan sedang diverifikasi.',
             ])
             ->assertOk();
 
         $this->actingAs($superadmin, 'web')
             ->patchJson('/api/reports/'.$report->id_laporan, [
-                'status' => 'diverifikasi',
-                'catatan_pelapor' => 'Laporan dikembalikan ke tahap verifikasi.',
-                'catatan_petugas' => 'Perlu validasi ulang.',
+                'status' => 'investigasi',
+                'catatan_pelapor' => 'Penanganan sedang berlangsung.',
+                'catatan_petugas' => 'Periksa bukti tambahan.',
             ])
             ->assertOk()
-            ->assertJsonPath('data.report.status', 'diverifikasi')
-            ->assertJsonPath('data.report.riwayat_verifikasi.0.status_verifikasi', 'diverifikasi')
-            ->assertJsonPath('data.report.riwayat_verifikasi.1.status_verifikasi', 'investigasi');
+            ->assertJsonPath('data.report.status', 'investigasi');
+
+        $this->actingAs($superadmin, 'web')
+            ->patchJson('/api/reports/'.$report->id_laporan, [
+                'status' => 'diverifikasi',
+                'catatan_pelapor' => 'Mencoba kembali ke tahap sebelumnya.',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Status laporan hanya dapat diubah ke tahap berikutnya secara berurutan.');
 
         $this->assertDatabaseCount('verifikasi_laporan', 2);
         $this->assertDatabaseHas('laporan', [
             'id_laporan' => $report->id_laporan,
-            'status' => 'diverifikasi',
+            'status' => 'investigasi',
         ]);
         $this->assertDatabaseHas('verifikasi_laporan', [
             'id_laporan' => $report->id_laporan,
@@ -331,6 +357,26 @@ class ReportManagementApiTest extends TestCase
             'status_verifikasi' => 'investigasi',
             'catatan_pelapor' => 'Penanganan sedang berlangsung.',
         ]);
+        $this->assertDatabaseHas('verifikasi_laporan', [
+            'id_laporan' => $report->id_laporan,
+            'status_verifikasi' => 'diverifikasi',
+            'catatan_pelapor' => 'Laporan sedang diverifikasi.',
+        ]);
+    }
+
+    public function test_superadmin_can_reject_an_active_report(): void
+    {
+        $superadmin = User::factory()->create(['role' => 'superadmin']);
+        $reporter = User::factory()->create(['role' => 'pelapor']);
+        $report = $this->createReport($reporter, $this->createJenis(), null);
+
+        $this->actingAs($superadmin, 'web')
+            ->patchJson('/api/reports/'.$report->id_laporan, [
+                'status' => 'ditolak',
+                'catatan_pelapor' => 'Laporan tidak valid.',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.report.status', 'ditolak');
     }
 
     public function test_report_cannot_be_completed_without_a_field_inspection(): void
@@ -338,6 +384,7 @@ class ReportManagementApiTest extends TestCase
         $superadmin = User::factory()->create(['role' => 'superadmin']);
         $reporter = User::factory()->create(['role' => 'pelapor']);
         $report = $this->createReport($reporter, $this->createJenis(), null);
+        $report->update(['status' => 'investigasi']);
 
         $this->actingAs($superadmin, 'web')
             ->patchJson('/api/reports/'.$report->id_laporan, [
@@ -349,7 +396,7 @@ class ReportManagementApiTest extends TestCase
 
         $this->assertDatabaseHas('laporan', [
             'id_laporan' => $report->id_laporan,
-            'status' => 'menunggu',
+            'status' => 'investigasi',
         ]);
         $this->assertDatabaseCount('verifikasi_laporan', 0);
     }
@@ -359,6 +406,7 @@ class ReportManagementApiTest extends TestCase
         $superadmin = User::factory()->create(['role' => 'superadmin']);
         $reporter = User::factory()->create(['role' => 'pelapor']);
         $report = $this->createReport($reporter, $this->createJenis(), null);
+        $report->update(['status' => 'investigasi']);
         $inspection = $this->createBeritaAcara($report, $superadmin);
 
         $this->actingAs($superadmin, 'web')

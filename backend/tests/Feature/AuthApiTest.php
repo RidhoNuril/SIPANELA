@@ -15,7 +15,8 @@ class AuthApiTest extends TestCase
     {
         $response = $this->postJson('/api/register', [
             'name' => 'Test Pelapor',
-            'username' => 'test_pelapor',
+            'jabatan' => 'mahasiswa',
+            'username' => '21753042',
             'email' => 'pelapor@example.com',
             'no_hp' => '08123456789',
             'password' => 'password123',
@@ -27,12 +28,68 @@ class AuthApiTest extends TestCase
             ->assertJsonPath('status', 'success')
             ->assertJsonPath('message', 'Anda telah berhasil daftar.')
             ->assertJsonPath('data.user.role', User::DEFAULT_ROLE)
+            ->assertJsonPath('data.user.jabatan', 'mahasiswa')
             ->assertJsonMissingPath('data.access_token');
 
         $user = User::query()->where('email', 'pelapor@example.com')->firstOrFail();
 
         $this->assertSame(User::DEFAULT_ROLE, $user->role);
+        $this->assertSame('mahasiswa', $user->jabatan);
         $this->assertTrue(Hash::check('password123', $user->password));
+    }
+
+    public function test_registration_requires_a_valid_jabatan(): void
+    {
+        $this->postJson('/api/register', [
+            'name' => 'Test Pelapor',
+            'username' => '21753042',
+            'email' => 'pelapor@example.com',
+            'no_hp' => '08123456789',
+            'password' => 'password123',
+        ])->assertUnprocessable()
+            ->assertJsonPath('data.errors.jabatan.0', 'Jabatan wajib diisi.');
+
+        $this->postJson('/api/register', [
+            'name' => 'Test Pelapor',
+            'jabatan' => 'wirausaha',
+            'username' => '21753042',
+            'email' => 'pelapor@example.com',
+            'no_hp' => '08123456789',
+            'password' => 'password123',
+        ])->assertUnprocessable()
+            ->assertJsonPath('data.errors.jabatan.0', 'Jabatan harus salah satu dari: mahasiswa, dosen, karyawan.');
+    }
+
+    public function test_registration_identity_digits_follow_the_selected_jabatan(): void
+    {
+        $cases = [
+            'mahasiswa' => ['label' => 'NPM', 'valid' => '21753042', 'invalid' => '2175304'],
+            'dosen' => ['label' => 'NIP', 'valid' => '198501012010011001', 'invalid' => '19850101201001100'],
+            'karyawan' => ['label' => 'NIK', 'valid' => '1871010101010001', 'invalid' => '187101010101000'],
+        ];
+
+        foreach ($cases as $jabatan => $case) {
+            $this->postJson('/api/register', [
+                'name' => 'Test Pelapor',
+                'jabatan' => $jabatan,
+                'username' => $case['invalid'],
+                'email' => "{$jabatan}@example.com",
+                'no_hp' => '08123456789',
+                'password' => 'password123',
+            ])->assertUnprocessable()
+                ->assertJsonPath('data.errors.username.0', "{$case['label']} harus tepat " . strlen($case['valid']) . ' digit.');
+
+            $this->postJson('/api/register', [
+                'name' => 'Test Pelapor',
+                'jabatan' => $jabatan,
+                'username' => $case['valid'],
+                'email' => "{$jabatan}@example.com",
+                'no_hp' => '08123456789',
+                'password' => 'password123',
+            ])->assertCreated()
+                ->assertJsonPath('data.user.jabatan', $jabatan)
+                ->assertJsonPath('data.user.username', $case['valid']);
+        }
     }
 
     public function test_superadmin_login_uses_a_session_cookie_and_logout_ends_the_session(): void

@@ -38,6 +38,7 @@ Route::middleware(['auth:sanctum', ConditionalApiResponse::class])->group(functi
     Route::get('/notifications', [ReportController::class, 'notifications']);
     Route::patch('/notifications/read', [ReportController::class, 'markNotificationsAsRead']);
     Route::get('/reports', [ReportController::class, 'index']);
+    Route::get('/reports/statistics', [ReportController::class, 'statistics']);
     Route::get('/reports/assignees', [ReportController::class, 'assignees']);
     Route::patch('/reports/{report}/assignment', [ReportController::class, 'assignPetugas'])->whereNumber('report');
     Route::get('/reports/{report}', [ReportController::class, 'show'])->whereNumber('report');

@@ -20,6 +20,7 @@ const reportStatuses = [
 	{ value: 'selesai', label: 'Selesai' },
 	{ value: 'ditolak', label: 'Ditolak' },
 ];
+const statusProgression = ['menunggu', 'diverifikasi', 'investigasi', 'selesai'];
 
 const statusDescriptions = {
 	menunggu: 'Registrasi aduan baru',
@@ -121,6 +122,7 @@ export default function DetailLaporanMasuk() {
 	// Menyimpan laporan terpilih, status penanganan, dan data petugas.
 	const [report, setReport] = useState(null);
 	const [status, setStatus] = useState('menunggu');
+	const [foundStatus, setFoundStatus] = useState('menunggu');
 	const [petugas, setPetugas] = useState('');
 	const [tingkatPenanganan, setTingkatPenanganan] = useState('');
 	const [assignees, setAssignees] = useState([]);
@@ -128,6 +130,7 @@ export default function DetailLaporanMasuk() {
 	const [catatanPetugas, setCatatanPetugas] = useState('');
 	const reportKey = `${ticketId}:${isSuperAdmin}`;
 	const [loadedReportKey, setLoadedReportKey] = useState(null);
+	const [isHistoryExpanded, setIsHistoryExpanded] = useState(false);
 	const isLoading = loadedReportKey !== reportKey;
 	const [isSaving, setIsSaving] = useState(false);
 	const [isAssigning, setIsAssigning] = useState(false);
@@ -144,6 +147,11 @@ export default function DetailLaporanMasuk() {
 		)
 		: null;
 	const beritaAcara = report?.berita_acara_sidak?.[0] ?? null;
+	// Jika radio 'ditolak' dipilih, gunakan foundStatus sebagai titik acuan urutan agar tidak -1
+	const referenceStatus = status === 'ditolak' ? foundStatus : status;
+	const currentStatusIndex = statusProgression.indexOf(referenceStatus);
+	const nextStatus = currentStatusIndex >= 0 ? statusProgression[currentStatusIndex + 1] : null;
+	const previousStatus = currentStatusIndex >= 0 ? statusProgression[currentStatusIndex - 1] : null;
 	const createBeritaAcaraPath = report
 		? `/dashboard/sidak-lapangan/tambah?id_laporan=${encodeURIComponent(report.id_laporan)}`
 		: '/dashboard/sidak-lapangan/tambah';
@@ -159,6 +167,7 @@ export default function DetailLaporanMasuk() {
 				if (!isActive) return;
 				setReport(foundReport);
 				setErrorMessage('');
+				setFoundStatus(foundReport.status ?? 'menunggu');
 				setStatus(foundReport.status ?? 'menunggu');
 				setPetugas(foundReport.id_petugas ? String(foundReport.id_petugas) : '');
 				setTingkatPenanganan(foundReport.tingkat_penanganan ?? '');
@@ -194,10 +203,6 @@ export default function DetailLaporanMasuk() {
 	// Memvalidasi formulir, mengirim data ke layanan, lalu menampilkan hasilnya.
 	const handleSubmit = async (event) => {
 		event.preventDefault();
-		if (status === 'selesai' && !beritaAcara) {
-			navigate(createBeritaAcaraPath);
-			return;
-		}
 
 		const updates = {
 			status,
@@ -212,6 +217,7 @@ export default function DetailLaporanMasuk() {
 			const updatedReport = await updateReport(report.id_laporan, updates);
 			setReport(updatedReport);
 			setStatus(updatedReport.status ?? status);
+			setFoundStatus(updatedReport.status ?? foundStatus);
 			setCatatanPelapor('');
 			setCatatanPetugas('');
 			setToast({
@@ -251,6 +257,8 @@ export default function DetailLaporanMasuk() {
 				message: 'Penugasan petugas berhasil disimpan.',
 			});
 		} catch (error) {
+			setPetugas('');
+			setTingkatPenanganan('');
 			setToast({
 				type: 'error',
 				title: 'Gagal menyimpan penugasan',
@@ -281,8 +289,8 @@ export default function DetailLaporanMasuk() {
 							peredaran di lingkungan kampus POLINELA.
 						</p>
 					</header>
-					<div aria-hidden="true" className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)]">
-						<div className="space-y-5">
+					<div aria-hidden="true" className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)]">
+						<div className="min-w-0 space-y-5">
 							<section className="rounded-xl border-t-2 border-[#0B3C65] bg-white p-6 shadow-sm">
 								<div className="mb-4 flex items-start gap-3 border-b border-slate-100 pb-3">
 									<Skeleton className="h-12 w-12 shrink-0 rounded-md" />
@@ -385,9 +393,9 @@ export default function DetailLaporanMasuk() {
 							peredaran di lingkungan kampus POLINELA.
 						</p>
 					</header>
-					<div className="w-full">
-						<div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)]">
-							<div>
+					<div className="w-full min-w-0">
+						<div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)]">
+							<div className="min-w-0">
 								<section className="rounded-xl border-t-2 min-w-0 border-[#0B3C65] bg-white p-6 shadow-sm mb-5">
 									<FormSectionTitle
 										icon="clipboard2-check"
@@ -448,41 +456,74 @@ export default function DetailLaporanMasuk() {
 								<section className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
 									<FormSectionTitle
 										icon="clock"
-										title="Riwayat Verifikasi"
+										title="Riwayat Penanganan"
 										description="Catatan status tersimpan sebagai riwayat audit"
 									/>
 									{report.riwayat_verifikasi?.length ? (
-										<ol className="space-y-4">
-											{[...report.riwayat_verifikasi].reverse().map((entry, index) => {
-												const entryStatus = reportStatuses.find((item) => item.value === entry.status_verifikasi);
-												return (
-													<li key={`${entry.tanggal_verifikasi}-${index}`} className="border-l-2 border-[#D8E7F5] pl-4">
-														<div className="flex flex-wrap items-center justify-between gap-2">
-															<h4 className="text-sm font-bold text-[#163B5B]">
-																{entryStatus?.label ?? entry.status_verifikasi}
-															</h4>
-															<time className="text-xs text-slate-500">
-																{formatDateTime(entry.tanggal_verifikasi)}
-															</time>
-														</div>
-														<p className="mt-1 text-xs text-slate-500">
-															Petugas: {entry.petugas || 'Tidak diketahui'}
-														</p>
-														<p className="mt-3 text-xs font-semibold text-slate-700">Catatan untuk Pelapor</p>
-														<p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
-															{entry.catatan_pelapor || '—'}
-														</p>
-														<p className="mt-3 text-xs font-semibold text-slate-700">Catatan untuk Petugas</p>
-														<p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
-															{entry.catatan_petugas || '—'}
-														</p>
-													</li>
-												);
-											})}
-										</ol>
+										<div>
+											<ol className="space-y-4">
+												{(isHistoryExpanded
+													? report.riwayat_verifikasi
+													: report.riwayat_verifikasi.slice(0, 3)
+												).map((entry, index) => {
+													const entryStatus = reportStatuses.find(
+														(item) => item.value === entry.status_verifikasi
+													);
+													const isLatest = index === 0;
+
+													return (
+														<li
+															key={`${entry.tanggal_verifikasi}-${index}`}
+															className={
+																isLatest
+																	? 'rounded-r-lg border-l-4 border-amber-400 bg-amber-50 p-3.5'
+																	: 'border-l-2 border-[#D8E7F5] pl-4'
+															}
+														>
+															<div className="flex flex-wrap items-center justify-between gap-2">
+																<h4 className="text-sm font-bold text-[#163B5B]">
+																	{entryStatus?.label ?? entry.status_verifikasi}
+																</h4>
+																<time className="text-xs text-slate-500">
+																	{formatDateTime(entry.tanggal_verifikasi)}
+																</time>
+															</div>
+															<p className="mt-1 text-xs text-slate-500">
+																Petugas: {entry.petugas || 'Tidak diketahui'}
+															</p>
+															<p className="mt-3 text-xs font-semibold text-slate-700">
+																Catatan untuk Pelapor
+															</p>
+															<p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
+																{entry.catatan_pelapor || '—'}
+															</p>
+															<p className="mt-3 text-xs font-semibold text-slate-700">
+																Catatan untuk Petugas
+															</p>
+															<p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
+																{entry.catatan_petugas || '—'}
+															</p>
+														</li>
+													);
+												})}
+											</ol>
+
+											{report.riwayat_verifikasi.length > 3 && (
+												<button
+													type="button"
+													onClick={() => setIsHistoryExpanded((prev) => !prev)}
+													className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#163B5B] hover:underline"
+												>
+													{isHistoryExpanded
+														? 'Sembunyikan riwayat sebelumnya'
+														: `Tampilkan semua riwayat (${report.riwayat_verifikasi.length - 3} lainnya)`}
+												</button>
+											)}
+										</div>
 									) : (
 										<p className="text-sm text-slate-500">Belum ada riwayat verifikasi.</p>
 									)}
+
 								</section>
 							</div>
 
@@ -540,7 +581,7 @@ export default function DetailLaporanMasuk() {
 									) : (
 										<>
 											<div className="mb-3">
-												<ReadOnlyField label="Petugas yang Ditugaskan" value={report.petugas} />
+												<ReadOnlyField label="Nama Petugas" value={report.petugas} />
 											</div>
 											<ReadOnlyField label="Urgensi Penanganan" value={tingkatPenanganan} />
 										</>
@@ -569,46 +610,93 @@ export default function DetailLaporanMasuk() {
 									<form id="report-status-form" onSubmit={handleSubmit}>
 										<fieldset>
 											<legend className="mb-2 text-sm font-semibold text-[#163B5B]">
-												Ubah Status Tiket
+												Ubah Status Laporan
 											</legend>
-											<div className="grid grid-cols-2 gap-2">
-												{reportStatuses.map((reportStatus) => (
-													<label
-														key={reportStatus.value}
-														className={`flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 text-sm ${status === reportStatus.value
-															? 'border-sky-200 bg-[#EFF5FF] text-[#163B5B]'
-															: 'border-transparent bg-white text-slate-600'
-															}`}
-													>
-														<input
-															type="radio"
-															name="report-status"
-															value={reportStatus.value}
-															checked={status === reportStatus.value}
-															onChange={() => {
-																if (reportStatus.value === 'selesai' && !beritaAcara) {
-																	navigate(createBeritaAcaraPath);
-																	return;
-																}
-																setStatus(reportStatus.value);
-															}}
-															className="mt-0.5 accent-[#0B3C65]"
-														/>
-														<span>
-															<span className="block font-semibold">{reportStatus.label}</span>
-															<span className="mt-0.5 block text-slate-600 text-[10px]">
-																{statusDescriptions[reportStatus.value]}
-															</span>
-														</span>
-													</label>
-												))}
+											<div className="grid sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2">
+												{reportStatuses
+													.filter((reportStatus) => (reportStatus.value !== 'ditolak' || isSuperAdmin))
+													.map((reportStatus) => {
+														const val = reportStatus.value;
+
+														const checkIsDisabled = () => {
+															// 'menunggu' selalu disabled
+															if (val === 'menunggu') return true;
+															
+															// Opsi 'ditolak' selalu bisa dipilih (tidak ikut aturan next/previous)
+															if (val === 'ditolak') return false;
+															
+															// Opsi 'verifikasi' di disabled jika bukan superadmin
+															if (val === 'diverifikasi' && !isSuperAdmin) return true;
+
+															// Opsi 'investigasi' di disabled jika status laporan di database menunggu
+															if (val === 'investigasi' && foundStatus === 'menunggu' ) return true;
+															
+															// Opsi 'investigasi' di disabled jika status laporan di database ditolak
+															if (val === 'investigasi' && foundStatus === 'ditolak') return true;
+
+															// Opsi 'selesai' wajib ada beritaAcara dan status telah di investigasi
+															if (val === 'selesai' && !beritaAcara && foundStatus === 'investigasi') return true;
+
+															// Opsi 'selesai' di disabled jika status masih di verifikasi harus investigasi terlebih dahulu
+															if (val === 'selesai' && foundStatus === 'diverifikasi') return true;
+
+															// Jika database berstatus 'ditolak' dan radio masih 'ditolak',
+															// buka akses ke status proses (selain 'selesai') agar bisa dipulihkan oleh superadmin
+															if (foundStatus === 'ditolak' && status === 'ditolak' && isSuperAdmin) {
+																return val === 'selesai';
+															}
+
+															// Aturan urutan dinamis: hanya bisa maju 1 langkah (nextStatus),
+															// juga bisa mundur 1 langkah ke status sebelumnya (previousStatus)
+															const isAllowedStep =
+																val === status ||
+																val === nextStatus ||
+																val === previousStatus;
+
+															return !isAllowedStep;
+														};
+
+														const isDisabled = checkIsDisabled();
+
+														return (
+															<label
+																key={val}
+																className={`flex items-center gap-2 rounded-lg border p-2.5 text-sm ${isDisabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
+																	} ${status === val
+																		? 'border-sky-200 bg-[#EFF5FF] text-[#163B5B]'
+																		: 'border-transparent bg-white text-slate-600'
+																	}`}
+															>
+																<input
+																	type="radio"
+																	name="report-status"
+																	value={val}
+																	checked={status === val}
+																	disabled={isDisabled}
+																	onChange={() => setStatus(val)}
+																	className="mt-0.5 accent-[#0B3C65]"
+																/>
+																<div className="relative w-full">
+																	<span className="font-semibold block">{reportStatus.label}</span>
+																	<span className="mt-0.5 block text-slate-600 text-[10px]">
+																		{statusDescriptions[val]}
+																	</span>
+																	{foundStatus === val && (
+																		<span className="absolute top-0 right-0 text-xs bg-amber-100 text-amber-800 font-semibold px-1.5 py-0.5 rounded-lg">Saat ini</span>
+																	)}
+																</div>
+															</label>
+														);
+													})}
 											</div>
+
+
 										</fieldset>
 										<div className={`mt-4 rounded-lg p-3 text-sm ${beritaAcara ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`}>
 											<p className="font-medium">
 												{beritaAcara
 													? 'Berita Acara sudah dibuat. '
-													: 'Berita Acara wajib dibuat setelah investigasi dan sebelum status laporan menjadi selesai. '}
+													: 'Status selesai baru bisa dipilih setelah melakukan investigasi dan membuat berita acara. '}
 												<Link
 													to={beritaAcara
 														? `/dashboard/sidak-lapangan/${beritaAcara.id_berita_acara}/edit`

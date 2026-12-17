@@ -16,6 +16,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -51,6 +52,340 @@ class ReportController extends Controller
             ['reports' => $reports->map(fn (Laporan $report): array => $this->reportPayload($report))],
             'Data laporan berhasil diambil.',
         );
+    }
+
+    // Mengambil agregasi statistik dashboard sesuai filter periode (harian, mingguan, bulanan).
+    public function statistics(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        abort_unless(in_array($user->role, ['superadmin', 'petugas'], true), 403);
+
+        $mode = $request->query('mode', 'daily');
+        if (! in_array($mode, ['daily', 'weekly', 'monthly'], true)) {
+            $mode = 'daily';
+        }
+
+        $now = now();
+        $requestedYear = $this->parseIntOrNull($request->query('year'));
+        $requestedMonth = $this->parseIntOrNull($request->query('month'));
+
+        if ($mode === 'daily') {
+            $requestedWeekStart = $this->parseDateOrNull($request->query('week_start'));
+            $start = $requestedWeekStart
+                ? $requestedWeekStart->copy()->startOfWeek(Carbon::MONDAY)->startOfDay()
+                : $now->copy()->startOfWeek(Carbon::MONDAY)->startOfDay();
+            $end = $start->copy()->addDays(6)->endOfDay();
+            $weekStart = $start->copy();
+            $year = $start->year;
+            $month = $start->month;
+        } elseif ($mode === 'weekly') {
+            $year = $this->sanitizeYear($requestedYear, $now->year);
+            $month = $requestedMonth >= 1 && $requestedMonth <= 12 ? $requestedMonth : $now->month;
+            $start = Carbon::create($year, $month, 1)->startOfMonth();
+            $end = $start->copy()->endOfMonth();
+            $weekStart = null;
+        } else {
+            $year = $this->sanitizeYear($requestedYear, $now->year);
+            $month = null;
+            $start = Carbon::create($year, 1, 1)->startOfYear();
+            $end = $start->copy()->endOfYear();
+            $weekStart = null;
+        }
+
+        $query = $this->visibleReportsQuery($request);
+        $periodReports = (clone $query)
+            ->whereBetween('tanggal_laporan', [$start, $end])
+            ->get(['id_laporan', 'id_user', 'id_jenis', 'status', 'tanggal_laporan']);
+
+        $trend = $this->buildTrendBuckets($mode, $start, $end);
+        $cards = ['masuk' => 0, 'selesai' => 0, 'ditolak' => 0, 'total' => 0];
+
+        foreach ($periodReports as $report) {
+            $reportedAt = $report->tanggal_laporan;
+            if ($reportedAt === null) {
+                continue;
+            }
+
+            $cards['total']++;
+            if ($this->isActiveStatus($report->status)) {
+                $cards['masuk']++;
+            }
+            if ($report->status === 'selesai') {
+                $cards['selesai']++;
+            }
+            if ($report->status === 'ditolak') {
+                $cards['ditolak']++;
+            }
+
+            $index = $this->resolveTrendIndex($trend, $mode, $reportedAt, $start);
+            if ($index === null) {
+                continue;
+            }
+
+            if ($this->isActiveStatus($report->status)) {
+                $trend[$index]['masuk']++;
+            }
+            if ($report->status === 'selesai') {
+                $trend[$index]['selesai']++;
+            }
+            if ($report->status === 'ditolak') {
+                $trend[$index]['ditolak']++;
+            }
+        }
+
+        $reporterDistribution = $this->buildReporterDistribution($periodReports);
+        $categoryDistribution = $this->buildCategoryDistribution($periodReports);
+        $availableYears = (clone $query)
+            ->whereNotNull('tanggal_laporan')
+            ->selectRaw('EXTRACT(YEAR FROM tanggal_laporan) AS tahun')
+            ->distinct()
+            ->pluck('tahun')
+            ->map(fn ($value): int => (int) $value)
+            ->sortDesc()
+            ->values()
+            ->all();
+
+        if (! in_array($year, $availableYears, true)) {
+            $availableYears[] = $year;
+            rsort($availableYears);
+        }
+
+        $longMonthNames = [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+        ];
+
+        $periodLabel = match ($mode) {
+            'daily' => $this->formatDateRange($start, $end),
+            'weekly' => $longMonthNames[$month - 1].' '.$year,
+            default => (string) $year,
+        };
+
+        return ApiResponse::success([
+            'mode' => $mode,
+            'period' => [
+                'year' => $year,
+                'month' => $month,
+                'week_start' => $weekStart?->toDateString(),
+                'range_label' => $periodLabel,
+            ],
+            'cards' => $cards,
+            'trend' => $trend,
+            'reporter_distribution' => $reporterDistribution,
+            'reporter_total' => array_sum(array_column($reporterDistribution, 'jumlah')),
+            'category_distribution' => $categoryDistribution,
+            'available_years' => $availableYears,
+        ], 'Statistik dashboard berhasil diambil.');
+    }
+
+    // Membentuk kerangka bucket grafik tren beserta label periodenya.
+    private function buildTrendBuckets(string $mode, Carbon $start, Carbon $end): array
+    {
+        if ($mode === 'daily') {
+            $dayNames = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+            $buckets = [];
+            for ($i = 0; $i < 7; $i++) {
+                $date = $start->copy()->addDays($i);
+                $buckets[] = [
+                    'label' => $dayNames[$i],
+                    'range_label' => $this->formatShortDate($date),
+                    'masuk' => 0,
+                    'selesai' => 0,
+                    'ditolak' => 0,
+                ];
+            }
+
+            return $buckets;
+        }
+
+        if ($mode === 'weekly') {
+            $weekCount = (int) ceil($end->day / 7);
+            $buckets = [];
+            for ($i = 0; $i < $weekCount; $i++) {
+                $weekStart = $start->copy()->addDays($i * 7);
+                $weekEnd = $weekStart->copy()->addDays(6);
+                if ($weekEnd->greaterThan($end)) {
+                    $weekEnd = $end->copy();
+                }
+                $buckets[] = [
+                    'label' => 'Minggu ke-'.($i + 1),
+                    'range_label' => $this->formatShortDate($weekStart).' – '.$this->formatShortDate($weekEnd),
+                    'masuk' => 0,
+                    'selesai' => 0,
+                    'ditolak' => 0,
+                ];
+            }
+
+            return $buckets;
+        }
+
+        $monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        $buckets = [];
+        for ($month = 1; $month <= 12; $month++) {
+            $buckets[] = [
+                'label' => $monthNames[$month - 1],
+                'range_label' => $monthNames[$month - 1].' '.$start->year,
+                'masuk' => 0,
+                'selesai' => 0,
+                'ditolak' => 0,
+            ];
+        }
+
+        return $buckets;
+    }
+
+    // Menentukan indeks bucket grafik untuk satu laporan berdasarkan tanggal laporannya.
+    private function resolveTrendIndex(array $trend, string $mode, Carbon $reportedAt, Carbon $start): ?int
+    {
+        if ($mode === 'daily') {
+            $index = (int) $start->diffInDays($reportedAt->copy()->startOfDay());
+
+            return isset($trend[$index]) ? $index : null;
+        }
+
+        if ($mode === 'weekly') {
+            $index = (int) floor(($reportedAt->day - 1) / 7);
+
+            return isset($trend[$index]) ? $index : null;
+        }
+
+        $index = $reportedAt->month - 1;
+
+        return isset($trend[$index]) ? $index : null;
+    }
+
+    // Menghitung distribusi dan persentase pelapor berdasarkan jabatan.
+    private function buildReporterDistribution($reports): array
+    {
+        $userIdMap = [];
+        foreach ($reports as $report) {
+            if ($report->id_user !== null) {
+                $userIdMap[$report->id_user] = true;
+            }
+        }
+
+        $jabatanByUser = User::query()
+            ->whereIn('id_users', array_keys($userIdMap))
+            ->pluck('jabatan', 'id_users');
+
+        $buckets = [
+            'mahasiswa' => ['label' => 'Mahasiswa', 'jumlah' => 0],
+            'dosen' => ['label' => 'Dosen', 'jumlah' => 0],
+            'karyawan' => ['label' => 'Karyawan', 'jumlah' => 0],
+            'lainnya' => ['label' => 'Tidak Diisi / Lainnya', 'jumlah' => 0],
+        ];
+
+        // Menghitung setiap laporan, termasuk jika pelapor yang sama melapor lebih dari 1 kali.
+        $total = 0;
+        foreach ($reports as $report) {
+            $rawJabatan = strtolower(trim((string) ($jabatanByUser[$report->id_user] ?? '')));
+            $key = array_key_exists($rawJabatan, $buckets) ? $rawJabatan : 'lainnya';
+
+            // total perjabatan
+            $buckets[$key]['jumlah']++;
+
+            // total keseluruhan
+            $total++;
+        }
+
+        $distribution = [];
+        foreach ($buckets as $key => $bucket) {
+            if ($key === 'lainnya' && $bucket['jumlah'] === 0) {
+                continue;
+            }
+            $distribution[] = [
+                'key' => $key,
+                'label' => $bucket['label'],
+                'jumlah' => $bucket['jumlah'],
+                'persentase' => $total > 0 ? round(($bucket['jumlah'] / $total) * 100, 1) : 0.0,
+            ];
+        }
+
+        return $distribution;
+    }
+
+    // Menghitung jumlah laporan per kategori jenis laporan.
+    private function buildCategoryDistribution($reports): array
+    {
+        $counts = [];
+        foreach ($reports as $report) {
+            $counts[$report->id_jenis] = ($counts[$report->id_jenis] ?? 0) + 1;
+        }
+
+        $categories = JenisLaporan::query()
+            ->orderBy('nama_jenis')
+            ->get(['id_jenis', 'nama_jenis']);
+
+        $distribution = $categories->map(fn (JenisLaporan $category): array => [
+            'id_jenis' => $category->id_jenis,
+            'nama_jenis' => $category->nama_jenis,
+            'jumlah' => $counts[$category->id_jenis] ?? 0,
+        ])->values()->all();
+
+        usort($distribution, fn (array $a, array $b): int => $b['jumlah'] <=> $a['jumlah']);
+
+        return $distribution;
+    }
+
+    // Mengecek apakah status laporan termasuk laporan yang masih ditangani.
+    private function isActiveStatus(string $status): bool
+    {
+        return in_array($status, ['menunggu', 'diverifikasi', 'investigasi'], true);
+    }
+
+    // Mengubah query angka menjadi integer atau null bila tidak valid.
+    private function parseIntOrNull(mixed $value): ?int
+    {
+        if ($value === null || ! is_numeric($value)) {
+            return null;
+        }
+
+        return (int) $value;
+    }
+
+    // Mengubah query tanggal menjadi Carbon atau null bila tidak valid.
+    private function parseDateOrNull(mixed $value): ?Carbon
+    {
+        if (! is_string($value) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            return null;
+        }
+
+        try {
+            $date = Carbon::createFromFormat('Y-m-d', $value);
+        } catch (Throwable) {
+            return null;
+        }
+
+        return $date instanceof Carbon ? $date : null;
+    }
+
+    // Memastikan tahun berada pada rentang yang masuk akal.
+    private function sanitizeYear(?int $year, int $fallback): int
+    {
+        if ($year === null || $year < 1900 || $year > 3000) {
+            return $fallback;
+        }
+
+        return $year;
+    }
+
+    // Memformat rentang tanggal secara eksplisit, misalnya "14 Des – 20 Des 2026".
+    private function formatDateRange(Carbon $start, Carbon $end): string
+    {
+        $startLabel = $this->formatShortDate($start);
+        $endLabel = $this->formatShortDate($end).' '.$end->year;
+
+        return $start->year === $end->year
+            ? $startLabel.' – '.$endLabel
+            : $startLabel.' '.$start->year.' – '.$endLabel;
+    }
+
+    // Memformat tanggal singkat berbahasa Indonesia, misalnya "14 Des".
+    private function formatShortDate(Carbon $date): string
+    {
+        $monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+        return $date->day.' '.$monthNames[$date->month - 1];
     }
 
     // Mengambil detail satu data yang boleh diakses dan mengembalikannya dalam response API.
@@ -93,6 +428,7 @@ class ReportController extends Controller
     }
 
     // Memvalidasi dan menyimpan penugasan petugas beserta notifikasi terkait.
+        // Memvalidasi dan menyimpan penugasan petugas beserta notifikasi terkait.
     public function assignPetugas(Request $request, int $report): JsonResponse
     {
         abort_unless($request->user()->role === 'superadmin', 403);
@@ -109,11 +445,21 @@ class ReportController extends Controller
         ]);
 
         // Menjaga operasi database dalam satu kesatuan: semua berhasil atau dibatalkan.
-        DB::transaction(function () use ($report, $validated): void {
+        $errorResponse = DB::transaction(function () use ($report, $validated): ?JsonResponse {
             $reportRecord = Laporan::query()
                 ->whereKey($report)
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            // Cek apakah laporan masih menunggu / belum diverifikasi
+            if ((in_array($reportRecord->status, ['menunggu'], true)) || !$reportRecord->verifikasiLaporan()->exists()) {
+                return ApiResponse::error(
+                    'Verifikasi laporan terlebih dahulu sebelum melakukan penugasan.',
+                    null,
+                    422
+                );
+            }
+
             $wasAssignedTo = $reportRecord->id_petugas;
             $reportRecord->id_petugas = $validated['id_petugas'];
             if (array_key_exists('tingkat_penanganan', $validated)) {
@@ -133,7 +479,13 @@ class ReportController extends Controller
                     'tanggal' => now(),
                 ]);
             }
+
+            return null;
         });
+
+        if ($errorResponse instanceof JsonResponse) {
+            return $errorResponse;
+        }
 
         $report = Laporan::query()
             ->with([
@@ -153,6 +505,7 @@ class ReportController extends Controller
         );
     }
 
+
     // Memvalidasi perubahan, memperbarui data yang dipilih, lalu mengembalikan response API.
     public function update(Request $request, int $report): JsonResponse
     {
@@ -167,6 +520,12 @@ class ReportController extends Controller
 
         // Memastikan bentuk dan batas input sebelum data diproses.
         $validated = $request->validate($rules);
+
+        // Hanya superadmin yang boleh mengubah status menjadi 'diverifikasi' atau 'ditolak'
+        if (in_array($validated['status'] ?? null, ['diverifikasi', 'ditolak'], true) && $user->role !== 'superadmin') {
+            abort(403);
+        }
+
         if (! array_key_exists('status', $validated)
             && (array_key_exists('catatan_pelapor', $validated)
                 || array_key_exists('catatan_petugas', $validated))) {
@@ -177,12 +536,51 @@ class ReportController extends Controller
         }
 
         $missingBeritaAcara = false;
+        $invalidStatusTransition = false;
+
         // Menjaga operasi database dalam satu kesatuan: semua berhasil atau dibatalkan.
-        DB::transaction(function () use ($request, $report, $validated, $user, &$missingBeritaAcara): void {
+        DB::transaction(function () use ($request, $report, $validated, $user, &$missingBeritaAcara, &$invalidStatusTransition): void {
             $report = $this->visibleReportsQuery($request)
                 ->whereKey($report->getKey())
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            $requestedStatus = $validated['status'] ?? null;
+            if ($requestedStatus !== null && $requestedStatus !== $report->status) {
+                if ($report->status === 'selesai') {
+                    // Laporan yang sudah selesai dapat diubah lagi
+                    $invalidStatusTransition = false;
+                } elseif ($requestedStatus === 'ditolak') {
+                    $invalidStatusTransition = in_array($report->status, ['selesai', 'ditolak'], true);
+                } elseif ($report->status === 'ditolak') {
+                    // Status 'ditolak' dapat dipulihkan ke 'diverifikasi' atau 'investigasi'
+                    $invalidStatusTransition = ! in_array($requestedStatus, ['diverifikasi', 'investigasi'], true);
+                } else {
+                    $statusProgression = ['menunggu', 'diverifikasi', 'investigasi', 'selesai'];
+                    $currentStatusIndex = array_search($report->status, $statusProgression, true);
+
+                    $nextStatus = $currentStatusIndex === false
+                        ? null
+                        : ($statusProgression[$currentStatusIndex + 1] ?? null);
+
+                    $previousStatus = ($currentStatusIndex !== false && $currentStatusIndex > 0)
+                        ? ($statusProgression[$currentStatusIndex - 1] ?? null)
+                        : null;
+
+                    $allowedStatuses = [$nextStatus];
+
+                    // Superadmin diizinkan mundur 1 tahap (kecuali kembali ke 'menunggu')
+                    if ($user->role === 'superadmin' && $previousStatus !== 'menunggu') {
+                        $allowedStatuses[] = $previousStatus;
+                    }
+
+                    $invalidStatusTransition = ! in_array($requestedStatus, array_filter($allowedStatuses), true);
+                }
+
+                if ($invalidStatusTransition) {
+                    return;
+                }
+            }
 
             if (($validated['status'] ?? null) === 'selesai'
                 && ! $report->beritaAcaraSidak()->exists()) {
@@ -205,9 +603,16 @@ class ReportController extends Controller
                     'catatan_petugas' => $validated['catatan_petugas'] ?? null,
                     'tanggal_verifikasi' => now(),
                 ]);
-            }
-
+            }            
         });
+
+        if ($invalidStatusTransition) {
+            return ApiResponse::error(
+                'Perpindahan status laporan tidak valid atau melompati tahapan.',
+                null,
+                422,
+            );
+        }
 
         if ($missingBeritaAcara) {
             return ApiResponse::error(
@@ -324,7 +729,7 @@ class ReportController extends Controller
             'description' => ['required', 'string', 'max:2000'],
             'dateTime' => ['required', 'date'],
             'zone' => ['required', 'string', 'max:100'],
-            'specificLocation' => ['required', 'string', 'min:10', 'max:150'],
+            'specificLocation' => ['nullable', 'string', 'min:10', 'max:150'],
             'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,heic,heif', 'extensions:jpg,jpeg,png,heic,heif', 'max:10240'],
         ]);
 
@@ -342,7 +747,7 @@ class ReportController extends Controller
                     'id_jenis' => $jenis->id_jenis,
                     'deskripsi_kejadian' => $validated['description'],
                     'nama_tempat' => $validated['zone'],
-                    'detail_tempat' => $validated['specificLocation'],
+                    'detail_tempat' => $validated['specificLocation'] ?? null,
                     'waktu_kejadian' => $validated['dateTime'],
                     'status' => 'menunggu',
                     'tanggal_laporan' => now(),

@@ -66,12 +66,12 @@ function getStageState(status, stageIndex) {
 function ReportDetail({ icon, label, value }) {
 	return (
 		<div className="flex min-w-0 items-center gap-2.5">
-			<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-700">
-				<Icon name={icon} size={17} />
+			<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-700">
+				<Icon name={icon} size={18} />
 			</span>
 			<div className="min-w-0">
-				<p className="text-[10px] text-slate-500">{label}</p>
-				<p className="truncate text-[11px] font-semibold text-slate-700">{value}</p>
+				<p className="text-[12px] text-slate-600">{label}</p>
+				<p className="break-all text-[12px] font-semibold text-slate-700">{value}</p>
 			</div>
 		</div>
 	);
@@ -126,14 +126,14 @@ export default function ReportStatus({ report }) {
 				<div className="relative">
 					<div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
 						<div>
-							<p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+							<p className="text-[12px] font-semibold uppercase tracking-wider text-slate-500">
 								Laporan #{report.id_laporan} · {report.kategori}
 							</p>
 							<h1 id="report-title" className="mt-1 text-xl font-bold leading-tight text-slate-800 sm:text-2xl">
 								{status.description}
 							</h1>
 						</div>
-						<span className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${status.className}`}>
+						<span className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold ${status.className}`}>
 							<span className="h-1.5 w-1.5 rounded-full bg-current" />
 							{status.label}
 						</span>
@@ -149,12 +149,12 @@ export default function ReportStatus({ report }) {
 			<div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(240px,1fr)]">
 				<section className="rounded-xl border border-slate-100 bg-white p-4 shadow-sm sm:p-5" aria-labelledby="timeline-title">
 					<div className="mb-5 flex items-center gap-2">
-						<span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0B3C65] text-white">
-							<Icon name="activity" size={17} />
+						<span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0B3C65] text-white">
+							<Icon name="activity" size={20} />
 						</span>
 						<div>
-							<h2 id="timeline-title" className="text-sm font-bold text-slate-800">Tahapan Penanganan</h2>
-							<p className="text-[9px] text-slate-500">Mengikuti status terbaru yang tercatat untuk laporan ini.</p>
+							<h2 id="timeline-title" className="text-lg font-bold text-slate-800">Tahapan Penanganan</h2>
+							<p className="text-sm text-slate-500">Mengikuti status terbaru yang tercatat untuk laporan ini.</p>
 						</div>
 					</div>
 
@@ -176,27 +176,27 @@ export default function ReportStatus({ report }) {
 							return (
 								<li key={stage.key} className="relative flex gap-3 pb-5 last:pb-0 sm:gap-4">
 									{index < stages.length - 1 && (
-										<span className={`absolute bottom-0 left-2.75 top-6 w-px ${isComplete ? 'bg-emerald-500' : 'bg-blue-100'}`} aria-hidden="true" />
+										<span className={`absolute bottom-0 left-3.75 top-6 w-px ${isComplete ? 'bg-emerald-500' : 'bg-blue-100'}`} aria-hidden="true" />
 									)}
-									<span className={`relative z-10 mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${markerClass}`}>
-										{isComplete ? <Icon name="check" size={15} /> : isCurrent ? <Icon name="clock" size={14} /> : isDenied ? <Icon name="x" size={14} /> : <span className="h-2 w-2 rounded-full bg-slate-400/50" />}
+									<span className={`relative z-10 mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${markerClass}`}>
+										{isComplete ? <Icon name="check" size={17} /> : isCurrent ? <Icon name="clock" size={17} /> : isDenied ? <Icon name="x" size={17} /> : <span className="h-4 w-4 rounded-full bg-slate-400/50" />}
 									</span>
-									<div className="min-w-0 flex-1">
+									<div className="min-w-0 flex-1 mt-2">
 										<div className="flex flex-wrap items-center gap-2">
 											<h3 className={`text-sm font-bold ${isCurrent ? 'text-slate-800' : isComplete ? 'text-slate-700' : 'text-slate-500'}`}>
 												{stage.title}
 											</h3>
-											{isCurrent && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-semibold text-amber-800">Status Saat Ini</span>}
+											{isCurrent && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Status Saat Ini</span>}
 										</div>
 										{stageVerifications.map((entry, entryIndex) => (
 											<div
 												key={`${entry.tanggal_verifikasi}-${entryIndex}`}
 												className="mt-2 border-l border-blue-100 pl-2.5"
 											>
-												<time className="text-[10px] text-slate-500">
+												<time className="text-xs text-slate-600">
 													{formatDateTime(entry.tanggal_verifikasi)}
 												</time>
-												<p className="mt-0.5 whitespace-pre-wrap text-xs leading-relaxed text-slate-600">
+												<p className="mt-0.5 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
 													<span className="font-semibold text-slate-700">Catatan: </span>
 													{entry.catatan_pelapor?.trim() || 'Belum ada catatan untuk pelapor.'}
 												</p>
@@ -210,7 +210,7 @@ export default function ReportStatus({ report }) {
 
 					{unrenderedVerifications.length > 0 && (
 						<div className="mt-4 border-t border-slate-100 pt-4">
-							<h3 className="text-xs font-semibold text-slate-700">Riwayat status lainnya</h3>
+							<h3 className="text-sm font-semibold text-slate-700">Riwayat status lainnya</h3>
 							<ol className="mt-2 space-y-3">
 								{unrenderedVerifications.map((entry, index) => (
 									<li key={`${entry.tanggal_verifikasi}-${index}`} className="border-l-2 border-[#D8E7F5] pl-3">
@@ -218,11 +218,11 @@ export default function ReportStatus({ report }) {
 											<h4 className="text-xs font-bold text-slate-700">
 												{STATUS_DETAILS[entry.status_verifikasi]?.label ?? entry.status_verifikasi}
 											</h4>
-											<time className="text-[10px] text-slate-500">
+											<time className="text-xs text-slate-600">
 												{formatDateTime(entry.tanggal_verifikasi)}
 											</time>
 										</div>
-										<p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-slate-600">
+										<p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
 											<span className="font-semibold text-slate-700">Catatan: </span>
 											{entry.catatan_pelapor?.trim() || 'Belum ada catatan untuk pelapor.'}
 										</p>
@@ -233,14 +233,14 @@ export default function ReportStatus({ report }) {
 					)}
 
 					<div className="mt-4 border-t border-slate-100 pt-4">
-						<h3 className="text-xs font-semibold text-slate-700">Kronologi laporan</h3>
+						<h3 className="text-sm font-semibold text-slate-700">Kronologi laporan</h3>
 						<p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-slate-600">{report.deskripsi_kejadian}</p>
 					</div>
 				</section>
 
 				<section className="rounded-xl border border-slate-100 bg-white p-4 shadow-sm sm:p-5" aria-labelledby="evidence-title">
-					<h2 id="evidence-title" className="flex items-center gap-1.5 text-sm font-bold text-slate-800">
-						<Icon name="image" size={15} className="text-sky-700" />
+					<h2 id="evidence-title" className="flex items-center gap-1.5 text-lg font-bold text-slate-800">
+						<Icon name="image" size={20} className="text-sky-700" />
 						Bukti Pendukung
 					</h2>
 					{evidence.length > 0 ? (
@@ -250,7 +250,7 @@ export default function ReportStatus({ report }) {
 							))}
 						</div>
 					) : (
-						<p className="mt-3 text-xs leading-relaxed text-slate-500">
+						<p className="mt-3 text-sm leading-relaxed text-slate-500">
 							Belum ada gambar bukti pendukung untuk laporan ini.
 						</p>
 					)}
