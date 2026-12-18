@@ -186,19 +186,19 @@ export default function ReportTrendChart({
 										<div className="flex h-full w-full items-end justify-center space-x-1">
 											{item.masuk > 0 && (
 												<div
-													className="w-3 bg-gray-300 rounded-t-md transition-all duration-300 group-hover:bg-gray-400"
+													className="w-5 bg-gray-300 rounded-t-md transition-all duration-300 group-hover:bg-gray-400"
 													style={{ height: `${Math.max((item.masuk / chartMax) * 100, 4)}%` }}
 												></div>
 											)}
 											{item.selesai > 0 && (
 												<div
-													className="w-3 bg-[#0B3C65] rounded-t-md transition-all duration-300 group-hover:bg-blue-900"
+													className="w-5 bg-[#0B3C65] rounded-t-md transition-all duration-300 group-hover:bg-blue-900"
 													style={{ height: `${Math.max((item.selesai / chartMax) * 100, 4)}%` }}
 												></div>
 											)}
 											{item.ditolak > 0 && (
 												<div
-													className="w-3 bg-rose-600 rounded-t-md transition-all duration-300 group-hover:bg-rose-900"
+													className="w-5 bg-rose-600 rounded-t-md transition-all duration-300 group-hover:bg-rose-900"
 													style={{ height: `${Math.max((item.ditolak / chartMax) * 100, 4)}%` }}
 												></div>
 											)}
