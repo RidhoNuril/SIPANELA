@@ -71,7 +71,7 @@ export default function Sidebar({ isMinimized = false }) {
 				></div>
 			)}
 
-			<aside className={`fixed lg:static min-h-screen inset-y-0 top-0 left-0 z-40 w-72 ${isMinimized ? 'lg:w-20' : 'lg:w-72'} bg-white border-r border-gray-100 p-4 flex flex-col justify-between shrink-0 transition-all duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
+			<aside className={`fixed lg:static min-h-screen max-h-screen overflow-y-auto inset-y-0 top-0 left-0 z-40 w-72 ${isMinimized ? 'lg:w-20' : 'lg:w-72'} bg-white border-r border-gray-100 p-4 flex flex-col justify-between shrink-0 transition-all duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
 				<div className="space-y-8">
 					{/* Logo Section */}
 					<Link to="/" className={`flex items-center space-x-3 lg:mb-8 px-2 ${isMinimized ? 'lg:justify-center lg:space-x-0 lg:px-0' : ''}`}>

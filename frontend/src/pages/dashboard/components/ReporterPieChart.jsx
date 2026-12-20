@@ -17,29 +17,6 @@ export default function ReporterPieChart({ data, periodLabel, isLoading }) {
 	const circumference = 2 * Math.PI * radius;
 	const hasData = total > 0;
 
-	if (isLoading) {
-		return (
-			<div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-xs h-full" role="status" aria-busy="true">
-				<span className="sr-only">Memuat persentase pelapor...</span>
-				<div className="mb-4">
-					<Skeleton className="h-6 w-44" />
-					<Skeleton className="mt-2 h-3 w-64 max-w-full" />
-				</div>
-				<div className="flex flex-col items-center gap-6 sm:flex-row">
-					<Skeleton className="h-44 w-44 shrink-0 rounded-full" />
-					<ul className="w-full space-y-2">
-						{[0, 1, 2].map((index) => (
-							<li key={index} className="flex items-center justify-between rounded-lg px-3 py-2">
-								<Skeleton className="h-4 w-28" />
-								<Skeleton className="h-4 w-24" />
-							</li>
-						))}
-					</ul>
-				</div>
-			</div>
-		);
-	}
-
 	const segments = entries
 		.filter((entry) => entry.jumlah > 0)
 		.reduce((result, entry) => {
@@ -81,7 +58,7 @@ export default function ReporterPieChart({ data, periodLabel, isLoading }) {
 					Belum ada data pelapor pada periode ini.
 				</div>
 			) : (
-				<div className="flex flex-col items-center gap-6 sm:flex-row">
+				<div className="flex flex-col items-center gap-6 xl:flex-row">
 					<div className="relative shrink-0">
 						<svg viewBox="0 0 180 180" className="h-54 w-54 -rotate-90">
 							<circle cx="90" cy="90" r={radius} fill="none" stroke="#F1F5F9" strokeWidth="28" />

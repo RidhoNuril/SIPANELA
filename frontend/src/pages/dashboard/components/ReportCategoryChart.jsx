@@ -12,12 +12,6 @@ export default function ReportCategoryChart({ data, periodLabel, isLoading }) {
 		<div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-xs">
 			<div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
 				<div>
-					{isLoading ? (
-						<>
-											<Skeleton className="h-6 w-44" />
-											<Skeleton className="mt-2 h-3 w-64 max-w-full" />
-						</>
-					) : (
 						<>
 							<h2 className="font-bold text-[#0B3C65] text-lg">Laporan per Kategori</h2>
 							<p className="text-xs text-gray-600 mt-1">
@@ -30,31 +24,14 @@ export default function ReportCategoryChart({ data, periodLabel, isLoading }) {
 								.
 							</p>
 						</>
-					)}
 				</div>
-				{isLoading ? (
-					<Skeleton className="h-6 w-32 shrink-0 rounded-full" />
-				) : (
 					<span className="shrink-0 rounded-full bg-[#EAF1FF] px-3 py-1 text-xs font-semibold text-[#315EAF]">
 						Total {total} laporan
 					</span>
-				)}
 			</div>
 
-			{isLoading ? (
-				<ul className="space-y-4" aria-hidden="true">
-					{[0, 1, 2, 3].map((index) => (
-						<li key={index}>
-							<div className="mb-1.5 flex items-start justify-between gap-3">
-								<Skeleton className="h-4 w-36" />
-								<Skeleton className="h-4 w-24" />
-							</div>
-							<Skeleton className="h-3 w-full rounded-full" />
-						</li>
-					))}
-				</ul>
-			) : entries.length === 0 ? (
-				<div className="grid h-40 place-items-center rounded-xl border border-dashed border-gray-200 text-sm text-gray-500">
+			{entries.length === 0 ? (
+				<div className="grid h-56 place-items-center rounded-xl border border-dashed border-gray-200 text-sm text-gray-500">
 					Belum ada data kategori pada periode ini.
 				</div>
 			) : (
